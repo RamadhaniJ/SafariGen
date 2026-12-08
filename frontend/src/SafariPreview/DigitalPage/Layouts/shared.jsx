@@ -144,6 +144,26 @@ export function MealsLine({ parts }) {
   );
 }
 
+/**
+ * Short letter to the guest under the cover, written in Preview & Edit
+ * (client_info.cover_intro). Shown only when there is one.
+ */
+export function CoverIntro({ clientInfo, className = "" }) {
+  const paragraphs = (clientInfo?.cover_intro || "").split(/\n+/).map((p) => p.trim()).filter(Boolean);
+  if (!paragraphs.length) return null;
+  const agent = clientInfo?.creator_full_name || clientInfo?.company_name;
+  return (
+    <section id="welcome" className={`scroll-mt-20 px-5 py-16 sm:px-8 ${className}`}>
+      <motion.div {...reveal(0, 20)} className="mx-auto max-w-2xl">
+        <div className="space-y-4 text-[17px] leading-relaxed" style={{ ...serif, fontWeight: 400, color: C.cream }}>
+          {paragraphs.map((t, i) => <p key={i}>{t}</p>)}
+        </div>
+        {agent && <p className="mt-6 text-sm font-semibold" style={{ color: C.strong }}>{agent}</p>}
+      </motion.div>
+    </section>
+  );
+}
+
 /** "Your stays": every lodge of the trip in one list (shown near the end of the page). */
 export function LodgeSummary({ days, id = "stays", heading }) {
   const stays = days.filter((d) => d.accommodation_info);

@@ -1,15 +1,17 @@
 import { useEffect, useState, useCallback } from "react";
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import api from "../../../Apis/api";
 import GlobalLoader from "../../../Component/Loader";
 import { toast } from "react-toastify";
 import { User2, Compass, Sparkles, Check, ArrowLeft } from "lucide-react";
+import { roleBase } from "../PreviewEdit/PreviewEditPage";
 import ClientRequestInformationEditingGlobal from "./EditClietRequest";
 import ItinerariesEditingGlobal from "./EditItinerary";
 
 export default function ItineraryEditingCenterGlobal() {
     const { versionId, clientId } = useParams();
     const navigate = useNavigate();
+    const location = useLocation();
 
     const [isLoading, setIsLoading] = useState(true);
     const [editData, setEditData] = useState(null);
@@ -68,6 +70,9 @@ export default function ItineraryEditingCenterGlobal() {
     const steps = [
         { id: 1, label: "Client request information", icon: User2 },
         { id: 2, label: "Day by day itinerary", icon: Compass },
+        // Step 3 has its own full-width page; saving step 2 also goes there.
+        { id: 3, label: "Preview & Edit", icon: Sparkles,
+          go: () => navigate(`${roleBase(location.pathname)}/quotes/preview-edit/${clientId}/${versionId}`) },
     ];
 
     return (
@@ -106,7 +111,7 @@ export default function ItineraryEditingCenterGlobal() {
                             Refine your itinerary
                         </h1>
                         <p className="max-w-prose text-sm leading-relaxed text-[#6B6459]">
-                            Update client details and day-by-day plans in two simple steps.
+                            Update client details and day-by-day plans in two steps, then check texts and photos in Preview & Edit.
                         </p>
                         </div>
 
@@ -129,7 +134,7 @@ export default function ItineraryEditingCenterGlobal() {
                     Step Progress Stepper
                     ========================================== */}
                 <div className="bg-white border border-[#E4DCCB] rounded-sm p-2 shadow-[0_1px_2px_rgba(15,42,46,0.04)]">
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-3 gap-2">
 
                         {steps.map((step, index) => {
                             const Icon = step.icon;
@@ -139,7 +144,7 @@ export default function ItineraryEditingCenterGlobal() {
                             return (
                                 <button
                                     key={step.id}
-                                    onClick={() => setCurrentStep(step.id)}
+                                    onClick={() => (step.go ? step.go() : setCurrentStep(step.id))}
                                     className={`relative group flex items-center gap-3 px-4 py-3.5 rounded-sm transition-all duration-300 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E] ${
                                         isActive
                                             ? "bg-[#E8772E] text-[#0F2A2E] shadow-md shadow-[#E8772E]/25"

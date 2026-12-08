@@ -352,3 +352,97 @@ class StyleSampleTests(PdfCacheTestBase):
         api = APIClient()
         api.force_authenticate(intruder)
         self.assertEqual(api.get(self.url(self.company.id)).status_code, 404)
+
+
+class PreviewEditTests(PdfCacheTestBase):
+    """Preview & Edit (quote builder step 3): this quote's own texts and photos."""
+
+    def setUp(self):
+        super().setUp()
+        from rest_framework.test import APIClient
+        from Users.models import CustomUserModel
+        from Destinations.models import DestinationImage, DestinationDescription
+        self.staff = CustomUserModel.objects.create_user(
+            email="staff@edit.test", password="x-Strong-pass-123", full_name="Staff", role="STAFF", is_active=True
+        )
+        self.staff.companies.add(self.req.client_requested.company)
+        self.api = APIClient()
+        self.api.force_authenticate(self.staff)
+        self.dest.featured_img = "featuredImg/main.jpg"
+        self.dest.save()
+        DestinationImage.objects.create(destination=self.dest, images="destination/lions.jpg")
+        DestinationDescription.objects.create(destination=self.dest, content="Library story.")
+        AccommodationImages.objects.create(accommodation=self.lodge, images="AccommodationImgs/tent.jpg", tag="ROOM")
+        self.url = f"/api/itinerary/content/{self.version.id}/"
+
+    def guest_page(self):
+        url = f"/api/itinerary/preview/client/safari/data/{self.req.id}/{self.version.id}/"
+        with patch("Itinerary.views.schedule_warm"):
+            return Client().get(url).json()
+
+    def save(self, payload):
+        with patch("Itinerary.views.schedule_warm"):
+            return self.api.put(self.url, payload, format="json")
+
+    def test_get_lists_library_choices(self):
+        data = self.api.get(self.url).json()
+        day = data["days"][0]
+        self.assertEqual(day["story_options"], ["Library story."])
+        self.assertEqual([p["path"] for p in day["photo_options"]], ["featuredImg/main.jpg", "destination/lions.jpg"])
+        self.assertIn("AccommodationImgs/tent.jpg", [p["path"] for p in day["lodge_photo_options"]])
+        self.assertEqual(day["edit"]["story"], "")
+
+    def test_saved_edits_reach_the_guest_page(self):
+        r = self.save({
+            "tour_title": "Big Cats Safari",
+            "cover": {"intro": "Dear Ann, here is your trip.", "photo": "featuredImg/main.jpg"},
+            "days": {"1": {"story": "Our own words.", "photos": ["destination/lions.jpg", "featuredImg/main.jpg"],
+                           "lodge_text": "Tents by the river.", "lodge_photos": ["AccommodationImgs/tent.jpg"]}},
+        })
+        self.assertEqual(r.status_code, 200, r.content)
+        page = self.guest_page()
+        info = page["itinerary"]["client_info"]
+        self.assertEqual(info["tour_title"], "Big Cats Safari")
+        self.assertEqual(info["cover_intro"], "Dear Ann, here is your trip.")
+        self.assertTrue(page["hero_image"].endswith("featuredImg/main.jpg"))
+        day = page["itinerary"]["days"][0]
+        self.assertEqual(day["destination_description"], "Our own words.")
+        self.assertTrue(day["destination_info"]["featured_image"].endswith("destination/lions.jpg"))
+        self.assertTrue(day["destination_images"][0].endswith("featuredImg/main.jpg"))
+        self.assertEqual(day["accommodation_description"], "Tents by the river.")
+        self.assertTrue(day["accommodation_info"]["featured_image"].endswith("AccommodationImgs/tent.jpg"))
+        self.req.refresh_from_db()
+        self.assertEqual(self.req.tour_title, "Big Cats Safari")
+
+    def test_photo_outside_the_library_is_refused(self):
+        r = self.save({"days": {"1": {"photos": ["https://evil.example/x.jpg"]}}})
+        self.assertEqual(r.status_code, 400)
+        r = self.save({"cover": {"photo": "../../secret.jpg"}})
+        self.assertEqual(r.status_code, 400)
+        self.version.refresh_from_db()
+        self.assertEqual(self.version.content_edits, {})
+
+    def test_edit_is_dropped_when_the_day_changes_destination(self):
+        self.save({"days": {"1": {"story": "Serengeti words."}}})
+        other = make_destination("Tarangire", "Park")
+        self.day.destination = other
+        self.day.save()
+        day = self.guest_page()["itinerary"]["days"][0]
+        self.assertNotEqual(day["destination_description"], "Serengeti words.")
+
+    def test_saving_changes_the_pdf_fingerprint(self):
+        before = pdf_cache.fingerprint(self.version)
+        self.save({"days": {"1": {"story": "New words."}}})
+        self.version.refresh_from_db()
+        self.assertNotEqual(before, pdf_cache.fingerprint(self.version))
+
+    def test_staff_of_another_company_get_404(self):
+        from rest_framework.test import APIClient
+        from Users.models import CustomUserModel
+        other = CustomUserModel.objects.create_user(
+            email="other@edit.test", password="x-Strong-pass-123", full_name="O", role="STAFF", is_active=True
+        )
+        other.companies.add(Company.objects.create(name="Other Ltd"))
+        api = APIClient()
+        api.force_authenticate(other)
+        self.assertEqual(api.get(self.url).status_code, 404)

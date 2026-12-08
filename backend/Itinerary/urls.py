@@ -5,6 +5,7 @@ from Itinerary.views import ( BulkCreateDayByDayItineraryView,
                                  ListItineraryWithVersionView,
                                   DeleteSpecificItineraryVersionView,
                                   CompanyStyleSampleView,
+                                  QuoteContentEditView,
                                      )
 
 from Itinerary.view_itinerary_edit import (
@@ -36,6 +37,7 @@ urlpatterns = [
      
 
     #================LIST========ITINERARY===============
+    path("content/<uuid:version_id>/", QuoteContentEditView.as_view(), name="quote_content_edit"),
     path("style-sample/<uuid:company_id>/", CompanyStyleSampleView.as_view(), name="company_style_sample"),
     path("list/itinerary/quotes/", ListItineraryWithVersionView.as_view(), name="list_itinerary_to_staff"),
 

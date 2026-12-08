@@ -432,6 +432,10 @@ class ItineraryVersion(models.Model):
     )
 
 
+    # Preview & Edit: this quote's own texts and photos (see Itinerary/content_edits.py).
+    # Empty = everything picked automatically from the library.
+    content_edits = models.JSONField(default=dict, blank=True, help_text="Texts and photos changed in Preview & Edit")
+
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
