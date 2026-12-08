@@ -8,6 +8,7 @@ import {
   TrendingUp, Wallet, Hotel, Download
 } from 'lucide-react';
 import PricingDownloadToPdf from './DownloadPdf';
+import { buildPricingPdf } from './buildPricingPdf';
 import { BTN } from '../DigitalPage/Cinematic/cinematic';
 
 /* ============================================================
@@ -51,15 +52,6 @@ export default function PricingBreakdownPage({ client_id, version_id, safariData
   const tourNights = Math.max(0, tourLength - 1);
   const totalTravellers = client_info?.total_travellers || 1;
  
-  const PDF_STEPS = [
-    "Accessing your secure workspace…",
-    "Collecting your personalized information…",
-    "Creating your tailored document…",
-    "Adding your branding and preferences…",
-    "Building your high-resolution PDF…",
-    "Perfecting the layout and running a quality check…",
-    "Almost done — getting your file ready to download…",
-  ];
 
   const fetchPricingBreakdown = async () => {
     setLoading(true);
@@ -87,49 +79,28 @@ export default function PricingBreakdownPage({ client_id, version_id, safariData
     }, {});
   }, [pricingData]);
 
-  /* ---------- PDF Generation via Django API ---------- */
+  /* ---------- PDF made in the browser from the data on screen (about 1 second) ---------- */
   const handleDownloadPdf = async () => {
-    if (!client_id || client_id === "undefined") {
-      toast.error("Client ID is missing!");
+    if (!pricingData) {
+      toast.error("The prices are still loading. Try again in a moment.");
       return;
     }
-
     setIsGeneratingPdf(true);
-    let step = 0;
-    const toastId = toast.loading(PDF_STEPS[0]);
-
-
-    intervalRef.current = setInterval(() => {
-      step = Math.min(step + 1, PDF_STEPS.length - 1);
-      toast.loading(PDF_STEPS[step], { id: toastId });
-    }, 2500);
-
     try {
-      // Hakikisha URL hii inalingana na base URL ya api yako na Django path
-      const response = await api.get(`itinerary/view/pricing/pdf/${client_id}/${version_id}`, {
-        responseType: "blob",
-        timeout: 120000, // 2 minutes timeout for Playwright
-      });
-
-      const blob = new Blob([response.data], { type: "application/pdf" });
+      const { blob, filename } = await buildPricingPdf(pricingData, client_info || {});
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `Pricing_${client_info?.tour_title?.replace(/\s+/g, '_') || 'Safari'}_${client_info?.tour_code || 'Proposal'}.pdf`;
-
+      link.download = filename;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
-
-      clearInterval(intervalRef.current);
-      toast.success("PDF downloaded successfully! 🔥", { id: toastId });
+      toast.success("Pricing PDF downloaded.");
     } catch (error) {
       console.error("PDF generation error:", error);
-      clearInterval(intervalRef.current);
-      toast.error("Failed to generate PDF. Please try again.", { id: toastId });
+      toast.error("Couldn't make the PDF. Please try again.");
     } finally {
-      clearInterval(intervalRef.current);
       setIsGeneratingPdf(false);
     }
   };
@@ -200,7 +171,7 @@ export default function PricingBreakdownPage({ client_id, version_id, safariData
                   disabled={isGeneratingPdf}
                   className={`${BTN.base} ${BTN.primary} self-start md:self-auto`}
                 >
-                  {isGeneratingPdf ? 'Processing...' : <><Download className="w-4 h-4" /> Download PDF</>}
+                  {isGeneratingPdf ? 'Preparing…' : <><Download className="w-4 h-4" /> Download PDF</>}
                 </button>
               </div>
             </div>
