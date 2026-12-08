@@ -9,7 +9,7 @@ import { toast } from "react-toastify";
 import api from "../../../Apis/api";
 import useItineraryPricingGlobal from "../Hooks/useItineraryPrice";
 import SmartPricingBreakdownGlobal from "../BreakDown/PriceBreakDown";
-import MissingPricesNotice from "../BreakDown/MissingPricesNotice";
+import MissingPricesNotice, { scrollToMissingPrices } from "../BreakDown/MissingPricesNotice";
 
 import {
   Plus, Utensils, Sparkles, Calendar, MapPin, Building2,
@@ -258,8 +258,13 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
     if (e?.preventDefault) e.preventDefault();
 
     // Prices nobody has entered are never guessed: list them instead of saving.
+    if (pricing.isCalculating) {
+      toast.info("The price is still updating. Try Save again in a moment.");
+      return;
+    }
     if (pricing.missing?.length) {
       toast.error(`Can't save yet: ${pricing.missing.length} price${pricing.missing.length > 1 ? "s are" : " is"} missing. See the red list above the price.`);
+      scrollToMissingPrices();
       return;
     }
 
@@ -333,6 +338,13 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
     } catch (error) {
       setSavingMsg("Failed to save.");
       const errData = error.response?.data;
+      if (errData?.missing_prices?.length) {
+        // The server found prices nobody has entered: show them in the red list.
+        pricing.reportSaveRefused(errData.missing_prices);
+        toast.error([].concat(errData.detail || []).join(" ") || "Some prices are missing. See the red list above the price.");
+        setTimeout(() => { setShowSavingModal(false); scrollToMissingPrices(); }, 1500);
+        return;
+      }
       if (errData?.detail){
         toast.error(errData?.detail)
       }else if (errData && typeof errData === "object"){
