@@ -17,11 +17,14 @@ export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 });
 
   const sections = [
-    { id: "overview", label: "Overview" },
-    { id: "route", label: "Route map" },
-    { id: "summary", label: "Day by day" },
-    ...days.map((d) => ({ id: dayId(d), label: `${dayRangeLabel(d)} · ${d.destination_info?.name || "—"}` })),
-    { id: "your-quote", label: "Your quote" },
+    { id: "overview", label: "Overview", short: "Overview" },
+    { id: "route", label: "Map", short: "Map" },
+    ...days.map((d) => ({
+      id: dayId(d),
+      label: `${dayRangeLabel(d)} · ${d.destination_info?.name || "—"}`,
+      short: dayRangeLabel(d).replace(" – ", " & "),
+    })),
+    { id: "your-quote", label: "Contact & price", short: "Contact" },
   ];
 
   useEffect(() => {
@@ -72,7 +75,7 @@ export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice
       <header
         className="fixed inset-x-0 top-0 z-40 transition-colors duration-500"
         style={{
-          background: scrolled ? "rgba(11,15,13,0.82)" : "transparent",
+          background: scrolled ? "rgba(38,40,39,0.82)" : "transparent",
           backdropFilter: scrolled ? "blur(14px)" : "none",
           borderBottom: `1px solid ${scrolled ? C.line : "transparent"}`,
         }}
@@ -82,7 +85,7 @@ export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice
             {clientInfo?.company_logo ? (
               <img src={clientInfo.company_logo} alt="" className="h-9 w-9 rounded-full object-cover ring-1 ring-white/15" />
             ) : (
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold" style={{ background: C.gold, color: C.ink }}>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold" style={{ background: C.deep, color: "#fff" }}>
                 {(clientInfo?.company_name || "S").charAt(0)}
               </span>
             )}
@@ -109,7 +112,7 @@ export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice
               type="button"
               onClick={onOpenPrice}
               className="hidden items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition hover:bg-white/5 sm:inline-flex"
-              style={{ borderColor: "rgba(201,163,91,0.45)", color: C.cream }}
+              style={{ borderColor: "rgba(93,187,130,0.45)", color: C.cream }}
             >
               <Receipt className="h-4 w-4" style={{ color: C.gold }} />
               {money(grandTotal)}
@@ -117,8 +120,8 @@ export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold"
-              style={{ background: C.gold, color: C.ink }}
+              className="inline-flex items-center lg:hidden gap-2 rounded-full px-4 py-2 text-sm font-semibold"
+              style={{ background: C.deep, color: "#fff" }}
               aria-label="Open trip menu"
             >
               <Menu className="h-4 w-4" />
@@ -129,6 +132,45 @@ export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice
         {/* reading progress */}
         <motion.div className="h-[2px] origin-left" style={{ scaleX: progress, background: `linear-gradient(90deg, ${C.gold}, ${C.goldSoft})` }} />
       </header>
+
+      {/* Always-visible day menu down the left edge (computers and tablets in landscape) */}
+      <nav
+        aria-label="Jump to a part of the trip"
+        className="fixed left-0 top-1/2 z-30 hidden -translate-y-1/2 lg:block"
+      >
+        <ol className="relative w-[150px] rounded-r-2xl py-3 backdrop-blur-md" style={{ background: "rgba(32,34,33,0.55)" }}>
+          <span aria-hidden className="absolute bottom-0 right-0 top-0 w-px" style={{ background: "rgba(255,255,255,0.22)" }} />
+          {sections.map((s) => {
+            const isActive = s.id === active;
+            return (
+              <li key={s.id} className="relative">
+                {isActive && (
+                  <motion.span
+                    layoutId="sg-side-active"
+                    className="absolute inset-y-0 left-0 right-[-10px] rounded-r-full"
+                    style={{ background: C.deep, boxShadow: "0 6px 18px -6px rgba(0,0,0,0.5)" }}
+                    transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                  />
+                )}
+                <button
+                  type="button"
+                  onClick={() => go(s.id)}
+                  title={s.label}
+                  className="relative block w-full py-[7px] pr-5 text-right text-[12.5px] transition-colors hover:text-white"
+                  style={{
+                    color: isActive ? "#fff" : "rgba(255,255,255,0.62)",
+                    fontWeight: isActive ? 700 : 500,
+                    textShadow: isActive ? "none" : "0 1px 6px rgba(0,0,0,0.6)",
+                  }}
+                >
+                  {s.short}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+
 
       <AnimatePresence>
         {open && (
@@ -166,7 +208,7 @@ export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice
                     >
                       <span
                         className="absolute -left-[26px] top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full border-2 transition"
-                        style={{ borderColor: isActive ? C.gold : "rgba(243,238,227,0.25)", background: isActive ? C.gold : C.panel }}
+                        style={{ borderColor: isActive ? C.gold : "rgba(255,255,255,0.25)", background: isActive ? C.gold : C.panel }}
                       />
                       <button
                         type="button"
@@ -195,7 +237,7 @@ export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice
                   type="button"
                   onClick={() => { setOpen(false); onConfirm(); }}
                   className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold"
-                  style={{ background: C.gold, color: C.ink }}
+                  style={{ background: C.deep, color: "#fff" }}
                 >
                   <CheckCircle2 className="h-4 w-4" /> Confirm safari
                 </button>

@@ -166,18 +166,18 @@ export default function FooterDigitalSection({
 
   /* ---------------------------- render ----------------------------- */
   return (
-    <footer className="w-full bg-[#16211A] border-t border-[#B98B3E]/20">
+    <footer className="w-full bg-[#202221] border-t border-[#4FAE74]/20">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap');
         .ddw-serif { font-family: 'Fraunces', serif; }
         .ddw-sans { font-family: 'Inter', sans-serif; }
       `}</style>
 
-      <div className="mx-auto max-w-7xl px-6 py-16 sm:py-20 lg:px-10 ddw-sans">
+      <div className="mx-auto max-w-7xl px-6 py-16 sm:py-20 lg:pl-44 lg:pr-10 ddw-sans">
         <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-10">
           {/* ================= Left — Proposal ================= */}
           <div className="lg:col-span-5">
-            {/* <p className="text-sm text-[#B98B3E]">Your safari proposal</p> */}
+            {/* <p className="text-sm text-[#4FAE74]">Your safari proposal</p> */}
 
             <h1 className="mt-4 text-3xl sm:text-4xl leading-tight text-[#FBF8F1]">
               Special {client_info?.tour_title} for{" "}
@@ -195,22 +195,22 @@ export default function FooterDigitalSection({
             <button
               type="button"
               onClick={handlePricingBreakDown}
-              className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#FBF8F1]/60 underline decoration-[#FBF8F1]/25 decoration-1 underline-offset-4 transition-colors hover:text-[#FBF8F1] hover:decoration-[#B98B3E]"
+              className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#FBF8F1]/60 underline decoration-[#FBF8F1]/25 decoration-1 underline-offset-4 transition-colors hover:text-[#FBF8F1] hover:decoration-[#4FAE74]"
             >
               See detailed price breakdown
             </button>
 
-            <div className="mt-8 h-px w-full bg-[#B98B3E]/15" />
+            <div className="mt-8 h-px w-full bg-[#4FAE74]/15" />
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 disabled={downloading}
                 onClick={handleDownloadPdf}
-                className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-[#16211A] transition-all duration-300 ${
+                className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-[#202221] transition-all duration-300 ${
                   downloading
-                    ? "cursor-not-allowed bg-[#B98B3E]/50"
-                    : "cursor-pointer bg-[#B98B3E] hover:bg-[#CBA05A] hover:shadow-lg hover:shadow-[#B98B3E]/20"
+                    ? "cursor-not-allowed bg-[#4FAE74]/50"
+                    : "cursor-pointer bg-[#4FAE74] hover:bg-[#7CC79A] hover:shadow-lg hover:shadow-[#4FAE74]/20"
                 }`}
               >
                 {downloading ? (
@@ -229,7 +229,7 @@ export default function FooterDigitalSection({
               <button
                 type="button"
                 onClick={handleBookingConfirmation}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#FBF8F1]/25 bg-transparent px-6 py-3 text-sm font-semibold text-[#FBF8F1] transition-all duration-300 hover:border-[#FBF8F1] hover:bg-[#FBF8F1] hover:text-[#16211A]"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#FBF8F1]/25 bg-transparent px-6 py-3 text-sm font-semibold text-[#FBF8F1] transition-all duration-300 hover:border-[#FBF8F1] hover:bg-[#FBF8F1] hover:text-[#202221]"
               >
                 Confirm booking
               </button>
@@ -256,7 +256,7 @@ export default function FooterDigitalSection({
                     className="h-full w-full object-contain"
                   />
                 ) : (
-                  <span className="text-2xl font-bold text-[#B98B3E]">
+                  <span className="text-2xl font-bold text-[#4FAE74]">
                     {(client_info?.company_name || "?").charAt(0).toUpperCase()}
                   </span>
                 )}
@@ -327,7 +327,7 @@ export default function FooterDigitalSection({
               ))}
             </ul>
 
-            <div className="mt-8 h-px w-full bg-[#B98B3E]/15" />
+            <div className="mt-8 h-px w-full bg-[#4FAE74]/15" />
             </>
             )}
 
@@ -339,7 +339,7 @@ export default function FooterDigitalSection({
               className="group mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#FBF8F1]"
             >
               Visit our website
-              <ArrowUpRight className="h-4 w-4 text-[#B98B3E] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <ArrowUpRight className="h-4 w-4 text-[#4FAE74] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
             )}
           </div>
@@ -366,7 +366,7 @@ function ContactRow({ Icon, label, value, href }) {
   if (!value) return null;
   const content = (
     <div className="flex items-start gap-3">
-      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#B98B3E]/10 text-[#B98B3E] transition-colors group-hover:bg-[#B98B3E] group-hover:text-[#16211A]">
+      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#4FAE74]/10 text-[#4FAE74] transition-colors group-hover:bg-[#4FAE74] group-hover:text-[#202221]">
         <Icon className="h-4 w-4" />
       </span>
       <div className="min-w-0">

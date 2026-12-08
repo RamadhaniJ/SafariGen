@@ -19,7 +19,6 @@ import { C } from "../Cinematic/cinematic";
 import CinematicHero from "../Cinematic/CinematicHero";
 import DayNavigator from "../Cinematic/DayNavigator";
 import RouteMap from "../Cinematic/RouteMap";
-import SummaryTable from "../Cinematic/SummaryTable";
 import DaySection from "../Cinematic/DaySection";
 
 import PricingBreakdownPage from "../../Pricing/PricingBreakD";
@@ -110,8 +109,7 @@ export default function PreviewDigitalPageItineraryMain() {
         nights={totalNights}
         onExplore={() => document.getElementById("route")?.scrollIntoView({ behavior: "smooth" })}
       />
-      <RouteMap days={days} clientInfo={client_info} mapImage={map_image_url?.map_image} />
-      <SummaryTable days={days} clientInfo={client_info} />
+      <RouteMap days={days} clientInfo={client_info} />
       {days.map((day, i) => (
         <DaySection key={day.id} day={day} index={i} total={days.length} />
       ))}
@@ -132,7 +130,7 @@ export default function PreviewDigitalPageItineraryMain() {
      navigate(`${navigateHelper}/quotes/list/`)
     }}
     aria-label="Close and return to previous page"
-    className="group fixed left-0 top-1/2 z-40 -translate-y-1/2
+    className="group fixed bottom-6 left-0 z-40
                flex flex-col items-center justify-center
                rounded-r-2xl border border-l-0 border-stone-300/60
                bg-white/85 backdrop-blur-xl
@@ -141,7 +139,7 @@ export default function PreviewDigitalPageItineraryMain() {
                transition-all duration-300 ease-out
                hover:bg-white hover:px-2.5
                hover:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.35)]
-               focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B98B3E]/50
+               focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4FAE74]/50
                active:scale-[0.98]"
   >
     <span className="flex flex-col items-center gap-0.5">
@@ -150,7 +148,7 @@ export default function PreviewDigitalPageItineraryMain() {
           key={i}
           className="text-[10px] font-bold uppercase tracking-wider leading-tight
                      text-stone-700 transition-colors duration-200
-                     group-hover:text-[#B98B3E]"
+                     group-hover:text-[#4FAE74]"
         >
           {ch}
         </span>

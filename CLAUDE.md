@@ -107,10 +107,14 @@ frontend/src/
   StaffPages/         Staff dashboard and settings
   GlobalShare/        Shared screens: clients, itinerary create/edit, price breakdown
   SafariPreview/      Digital (web) preview, PDF pages, pricing PDF
-    DigitalPage/Cinematic/  The guest web page ("digital file"): dark cinematic
-                        design with framer-motion scroll animations (hero,
-                        sticky day navigator, animated route map, summary
-                        table, day sections with pinned photos). The old
+    DigitalPage/Cinematic/  The guest web page ("digital file"): charcoal and green
+                        design with framer-motion scroll animations (cover with
+                        title/agent/"Tour preview", top bar + always-visible left
+                        day menu on large screens, "Map" section with a days table
+                        and a real Leaflet map, day sections with pinned photos,
+                        an Activities box and a separate Optional box). Map tiles:
+                        Mapbox if VITE_MAPBOX_PUBLIC_TOKEN is set, else OpenStreetMap.
+                        Colours live in `C` in `Cinematic/cinematic.js`. The old
                         DigitalSections/Header1, HeroSection2, MapSection3,
                         DayByDaySection4 and SubSections/Highlights, Navigations
                         are no longer used (kept until the new page is approved).
