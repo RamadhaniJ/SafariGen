@@ -1,3 +1,4 @@
+from django.core.validators import RegexValidator
 from django.db import models
 from django.contrib.auth.models import BaseUserManager, PermissionsMixin, AbstractBaseUser
 from uuid6 import uuid7
@@ -39,6 +40,9 @@ class CustomBaseUserManager(BaseUserManager):
   
 
 # ==========================================
+HEX_COLOR = RegexValidator(r"^#[0-9A-Fa-f]{6}$", "Use a colour like #1F6B43 (# and 6 letters/numbers).")
+
+
 class Company(models.Model):
     class Meta:
         verbose_name = "company"
@@ -71,6 +75,19 @@ class Company(models.Model):
         "vehicle price per day (USD)",
         max_digits=10, decimal_places=2, blank=True, null=True,
         help_text="Price for one safari vehicle per day (USD). Leave empty to use the SafariGen default.",
+    )
+
+    # Brand colours for this company's guest itinerary (web page and PDF).
+    # Hex like "#1F6B43". Empty = SafariGen's default look.
+    brand_primary_color = models.CharField(
+        "main brand colour", max_length=7, blank=True, default="",
+        validators=[HEX_COLOR],
+        help_text="Buttons, highlight boxes and the route on the map. Hex, e.g. #1F6B43. Empty = default.",
+    )
+    brand_secondary_color = models.CharField(
+        "second brand colour", max_length=7, blank=True, default="",
+        validators=[HEX_COLOR],
+        help_text="Smaller accents: labels, icons, lines. Hex, e.g. #5DBB82. Empty = default.",
     )
 
     # Social media links shown to guests. Leave empty to hide.

@@ -86,6 +86,9 @@ class CompanyOnboardingSerializer(serializers.ModelSerializer):
                      # pricing used for this company's quotes
                      "vehicle_rate_per_day",
 
+                     # brand colours for the guest web page and PDF
+                     "brand_primary_color","brand_secondary_color",
+
                      # shown to guests on quotes and PDFs
                      "address","whatsapp_number",
                      "facebook_url","instagram_url","tiktok_url",
@@ -116,6 +119,14 @@ class CompanyOnboardingSerializer(serializers.ModelSerializer):
                             value = value.strip()
                             if value and not value.lower().startswith(("http://", "https://")):
                                    value = f"https://{value}"
+                            data[field] = value
+              # Brand colours: accept "1f6b43" or "#1f6b43", store "#1F6B43". Empty = default look.
+              for field in ("brand_primary_color", "brand_secondary_color"):
+                     value = data.get(field)
+                     if isinstance(value, str):
+                            value = value.strip().upper()
+                            if value and not value.startswith("#"):
+                                   value = f"#{value}"
                             data[field] = value
               return super().to_internal_value(data)
 

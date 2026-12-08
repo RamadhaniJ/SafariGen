@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { toast } from "react-toastify";
 import api from "../../../Apis/api";
+import { BTN } from "../Cinematic/cinematic";
 import PriceBreakdownSideBarSubSection from "../SubSections/SideBar-Pricing";
 import {
   FacebookIcon,
@@ -166,18 +167,18 @@ export default function FooterDigitalSection({
 
   /* ---------------------------- render ----------------------------- */
   return (
-    <footer className="w-full bg-[#16211A] border-t border-[#B98B3E]/20">
+    <footer className="w-full bg-[#202221] border-t border-brand2/20">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap');
         .ddw-serif { font-family: 'Fraunces', serif; }
         .ddw-sans { font-family: 'Inter', sans-serif; }
       `}</style>
 
-      <div className="mx-auto max-w-7xl px-6 py-16 sm:py-20 lg:px-10 ddw-sans">
+      <div className="mx-auto max-w-7xl px-6 py-16 sm:py-20 lg:pl-44 lg:pr-10 ddw-sans">
         <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-10">
           {/* ================= Left — Proposal ================= */}
           <div className="lg:col-span-5">
-            {/* <p className="text-sm text-[#B98B3E]">Your safari proposal</p> */}
+            {/* <p className="text-sm text-brand2">Your safari proposal</p> */}
 
             <h1 className="mt-4 text-3xl sm:text-4xl leading-tight text-[#FBF8F1]">
               Special {client_info?.tour_title} for{" "}
@@ -195,23 +196,19 @@ export default function FooterDigitalSection({
             <button
               type="button"
               onClick={handlePricingBreakDown}
-              className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#FBF8F1]/60 underline decoration-[#FBF8F1]/25 decoration-1 underline-offset-4 transition-colors hover:text-[#FBF8F1] hover:decoration-[#B98B3E]"
+              className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#FBF8F1]/60 underline decoration-[#FBF8F1]/25 decoration-1 underline-offset-4 transition-colors hover:text-[#FBF8F1] hover:decoration-brand2"
             >
               See detailed price breakdown
             </button>
 
-            <div className="mt-8 h-px w-full bg-[#B98B3E]/15" />
+            <div className="mt-8 h-px w-full bg-brand2/15" />
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 disabled={downloading}
                 onClick={handleDownloadPdf}
-                className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-[#16211A] transition-all duration-300 ${
-                  downloading
-                    ? "cursor-not-allowed bg-[#B98B3E]/50"
-                    : "cursor-pointer bg-[#B98B3E] hover:bg-[#CBA05A] hover:shadow-lg hover:shadow-[#B98B3E]/20"
-                }`}
+                className={`${BTN.base} ${BTN.primary}`}
               >
                 {downloading ? (
                   <>
@@ -229,7 +226,7 @@ export default function FooterDigitalSection({
               <button
                 type="button"
                 onClick={handleBookingConfirmation}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#FBF8F1]/25 bg-transparent px-6 py-3 text-sm font-semibold text-[#FBF8F1] transition-all duration-300 hover:border-[#FBF8F1] hover:bg-[#FBF8F1] hover:text-[#16211A]"
+                className={`${BTN.base} ${BTN.outline}`}
               >
                 Confirm booking
               </button>
@@ -246,9 +243,9 @@ export default function FooterDigitalSection({
             <div className="relative shrink-0">
               <div
                 aria-hidden
-                className="absolute inset-0 rounded-2xl bg-gradient-to-br from-[#FBF8F1]/25 to-transparent blur-md"
+                className="absolute inset-0 rounded-lg bg-gradient-to-br from-[#FBF8F1]/25 to-transparent blur-md"
               />
-              <div className="relative grid h-16 w-16 place-items-center rounded-2xl border border-white/15 bg-[#FBF8F1]/[0.06] p-2 shadow-[0_10px_30px_-14px_rgba(0,0,0,0.9)] transition-transform duration-500 hover:scale-105">
+              <div className="relative grid h-16 w-16 place-items-center rounded-lg border border-white/15 bg-[#FBF8F1]/[0.06] p-2 shadow-[0_10px_30px_-14px_rgba(0,0,0,0.9)] transition-transform duration-500 hover:scale-105">
                 {client_info?.company_logo ? (
                   <img
                     src={client_info.company_logo}
@@ -256,7 +253,7 @@ export default function FooterDigitalSection({
                     className="h-full w-full object-contain"
                   />
                 ) : (
-                  <span className="text-2xl font-bold text-[#B98B3E]">
+                  <span className="text-2xl font-bold text-brand2">
                     {(client_info?.company_name || "?").charAt(0).toUpperCase()}
                   </span>
                 )}
@@ -327,7 +324,7 @@ export default function FooterDigitalSection({
               ))}
             </ul>
 
-            <div className="mt-8 h-px w-full bg-[#B98B3E]/15" />
+            <div className="mt-8 h-px w-full bg-brand2/15" />
             </>
             )}
 
@@ -339,7 +336,7 @@ export default function FooterDigitalSection({
               className="group mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#FBF8F1]"
             >
               Visit our website
-              <ArrowUpRight className="h-4 w-4 text-[#B98B3E] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <ArrowUpRight className="h-4 w-4 text-brand2 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
             )}
           </div>
@@ -366,9 +363,7 @@ function ContactRow({ Icon, label, value, href }) {
   if (!value) return null;
   const content = (
     <div className="flex items-start gap-3">
-      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#B98B3E]/10 text-[#B98B3E] transition-colors group-hover:bg-[#B98B3E] group-hover:text-[#16211A]">
-        <Icon className="h-4 w-4" />
-      </span>
+      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-brand2" />
       <div className="min-w-0">
         <span className="block text-xs text-[#FBF8F1]/40">{label}</span>
         <p className="truncate text-sm font-medium text-[#FBF8F1]/90">

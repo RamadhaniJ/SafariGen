@@ -85,6 +85,9 @@ class AdminManagerCompany(ModelAdmin):
                      "description": "Used for this company's quotes. Leave empty to use the SafariGen default "
                                     "(Settings → Default vehicle price). Changing it re-prices the company's "
                                     "open quotes straight away; accepted, rejected and archived quotes keep their price."}),
+        ("Brand colours (shown to guests)", {"fields": ["brand_primary_color", "brand_secondary_color"],
+                     "description": "Colours of this company's guest web page and PDF. Hex like #1F6B43. "
+                                    "Leave empty for the default look."}),
         ("Contact (shown to guests)", {"fields": ["email", "phone_number", "whatsapp_number", "address", "country", "website"]}),
         ("Social media (shown to guests)", {"fields": ["facebook_url", "instagram_url", "tiktok_url", "youtube_url", "twitter_url", "threads_url"]}),
         ("Verification documents", {"fields": ["certificate_of_incorporation", "tax_id_certificate", "tax_id_number"]}),

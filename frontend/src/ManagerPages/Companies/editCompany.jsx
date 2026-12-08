@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { toast } from "react-toastify";
 import api from "../../Apis/api";
 import { COUNTRIES } from "../../Constants/Countries";
+import { DEFAULTS, brandTheme, contrastWithWhite, isHex } from "../../SafariPreview/brand";
 import {
   Sparkles,
   X,
@@ -22,6 +23,7 @@ import {
   MessageCircle,
   Share2,
   Car,
+  Palette,
 } from "lucide-react";
 
 // Social links shown to guests on quotes and PDFs (each one optional).
@@ -65,6 +67,8 @@ export default function ManagerEditCompanyPoUp({
   const [taxPreview, setTaxPreview] = useState(null);
   const [taxNumber, setTaxNumber] = useState("");
   const [vehicleRate, setVehicleRate] = useState("");
+  const [brandPrimary, setBrandPrimary] = useState("");
+  const [brandSecondary, setBrandSecondary] = useState("");
   const [address, setAddress] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [socials, setSocials] = useState(EMPTY_SOCIALS);
@@ -105,6 +109,8 @@ export default function ManagerEditCompanyPoUp({
     setCountry(company.country || "");
     setTaxNumber(company.tax_id_number || "");
     setVehicleRate(company.vehicle_rate_per_day ?? "");
+    setBrandPrimary(company.brand_primary_color || "");
+    setBrandSecondary(company.brand_secondary_color || "");
     setAddress(company.address || "");
     setWhatsapp(company.whatsapp_number || "");
     setSocials(Object.fromEntries(SOCIAL_FIELDS.map((f) => [f.key, company[f.key] || ""])));
@@ -226,6 +232,12 @@ export default function ManagerEditCompanyPoUp({
       if (!Number.isFinite(n) || n < 0) newErrors.vehicle_rate_per_day = "Enter a price of 0 or more";
     }
 
+    // Brand colours: optional; a 6-digit colour code if filled in.
+    [["brand_primary_color", brandPrimary], ["brand_secondary_color", brandSecondary]].forEach(([key, v]) => {
+      const t = v.trim();
+      if (t && !isHex(t.startsWith("#") ? t : `#${t}`)) newErrors[key] = "Use a colour code like #1F6B43";
+    });
+
     // Social links: a link if filled in (https:// is added automatically).
     SOCIAL_FIELDS.forEach(({ key, label }) => {
       const value = (socials[key] || "").trim();
@@ -261,6 +273,8 @@ export default function ManagerEditCompanyPoUp({
       formData.append("country", country);
       formData.append("tax_id_number", taxNumber);
       formData.append("vehicle_rate_per_day", String(vehicleRate).trim());
+      formData.append("brand_primary_color", brandPrimary.trim());
+      formData.append("brand_secondary_color", brandSecondary.trim());
       formData.append("address", address.trim());
       formData.append("whatsapp_number", whatsapp.trim());
       SOCIAL_FIELDS.forEach(({ key }) => formData.append(key, formatUrl(socials[key] || "")));
@@ -589,6 +603,39 @@ export default function ManagerEditCompanyPoUp({
             </p>
           </div>
 
+          {/* Brand colours for the guest web page and PDF (optional) */}
+          <div className="rounded-2xl border border-[#0F2A2E]/10 bg-[#0F2A2E]/[0.02] p-5 space-y-4">
+            <div>
+              <p className="text-sm font-semibold text-[#0F2A2E] flex items-center gap-2">
+                <Palette className="w-4 h-4" /> Brand colours
+              </p>
+              <p className="text-xs text-[#6B6459] mt-1">
+                Used on your guests' itinerary web page and PDF. Leave empty to keep the SafariGen look.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <ColorField
+                label="Main colour"
+                hint="Buttons, highlight boxes, route on the map"
+                value={brandPrimary}
+                fallback={DEFAULTS.digital.brand}
+                error={errors.brand_primary_color}
+                onChange={(v) => { setBrandPrimary(v); setErrors((p) => ({ ...p, brand_primary_color: null })); }}
+                inputClass={`${inputBase} ${errors.brand_primary_color ? inputErr : inputOk}`}
+              />
+              <ColorField
+                label="Second colour"
+                hint="Small accents: labels, icons, lines"
+                value={brandSecondary}
+                fallback={DEFAULTS.digital.brand2}
+                error={errors.brand_secondary_color}
+                onChange={(v) => { setBrandSecondary(v); setErrors((p) => ({ ...p, brand_secondary_color: null })); }}
+                inputClass={`${inputBase} ${errors.brand_secondary_color ? inputErr : inputOk}`}
+              />
+            </div>
+            <BrandPreview primary={brandPrimary} secondary={brandSecondary} />
+          </div>
+
           {/* Guest-facing contact details & social media (all optional) */}
           <div className="rounded-2xl border border-[#0F2A2E]/10 bg-[#0F2A2E]/[0.02] p-5 space-y-5">
             <div>
@@ -807,6 +854,63 @@ function FilePreview({ name, isCurrent }) {
       <span className="truncate">{name}</span>
       {isCurrent && (
         <span className="text-[10px] italic shrink-0">(current)</span>
+      )}
+    </div>
+  );
+}
+
+/* Colour picker + code box + "Use default" for one brand colour. */
+function ColorField({ label, hint, value, fallback, error, onChange, inputClass }) {
+  const code = value.trim() ? (value.trim().startsWith("#") ? value.trim() : `#${value.trim()}`) : "";
+  return (
+    <Field label={label} error={error} hint={hint}>
+      <div className="flex items-center gap-2">
+        <input
+          type="color"
+          aria-label={`${label} picker`}
+          value={isHex(code) ? code : fallback}
+          onChange={(e) => onChange(e.target.value.toUpperCase())}
+          className="h-11 w-12 shrink-0 cursor-pointer rounded-lg border border-[#0F2A2E]/15 bg-white p-1"
+        />
+        <input
+          type="text"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={`Default (${fallback})`}
+          maxLength={7}
+          className={inputClass}
+        />
+        {value && (
+          <button type="button" onClick={() => onChange("")} className="shrink-0 text-xs font-medium text-[#6B6459] underline hover:text-[#0F2A2E]">
+            Use default
+          </button>
+        )}
+      </div>
+    </Field>
+  );
+}
+
+/* Small sample of how the guest page will look with these colours. */
+function BrandPreview({ primary, secondary }) {
+  const norm = (v) => (v.trim() && !v.trim().startsWith("#") ? `#${v.trim()}` : v.trim());
+  const { hex } = brandTheme(norm(primary), norm(secondary), "digital");
+  const hard = contrastWithWhite(hex.brand) < 3;
+  return (
+    <div className="space-y-2">
+      <p className="text-xs font-medium text-[#6B6459]">Preview</p>
+      <div className="rounded-xl p-4 flex flex-wrap items-center gap-4" style={{ background: "#262827" }}>
+        <span className="rounded-md px-4 py-2 text-sm font-semibold text-white" style={{ background: hex.brand }}>
+          Download quote
+        </span>
+        <span className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: hex.brand2 }}>
+          Your stay · 2 nights
+        </span>
+        <span className="h-1 w-16 rounded" style={{ background: hex.brand2 }} />
+      </div>
+      {hard && (
+        <p className="text-xs text-[#8E2A1F]">
+          This main colour is very light, so white text on buttons will be hard to read. A darker shade works better.
+        </p>
       )}
     </div>
   );

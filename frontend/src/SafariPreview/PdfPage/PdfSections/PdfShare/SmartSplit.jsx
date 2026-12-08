@@ -78,7 +78,7 @@ function SingleBookPage({
         }}
       />
 
-      <CompassRose className={compassClass} stroke="#8A6528" />
+      <CompassRose className={compassClass} stroke="rgb(var(--brand-dark-rgb))" />
       <GrainOverlay opacity={0.035} blend="multiply" />
 
       {/* Rails */}
@@ -97,9 +97,9 @@ function SingleBookPage({
 
         {/* "Continued" indicator on pages 2+ */}
         {pageIdx > 0 && !opener && (
-          <div className="mb-6 flex items-center gap-3 border-b border-[#B98B3E]/35 pb-4">
-            <span className="h-px w-8 bg-[#B98B3E]" />
-            <span className="text-[9.5px] font-bold uppercase tracking-[0.38em] text-[#8A6528]">
+          <div className="mb-6 flex items-center gap-3 border-b border-brand/35 pb-4">
+            <span className="h-px w-8 bg-brand" />
+            <span className="text-[9.5px] font-bold uppercase tracking-[0.38em] text-brand-dark">
               {leftRailLabel} · Continued
             </span>
           </div>

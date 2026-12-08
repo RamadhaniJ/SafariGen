@@ -1,168 +1,223 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
-import { Flag, MapPin, Mountain, Palmtree, Building2, Trees } from "lucide-react";
-import { C, EASE, serif, reveal, buildRouteStops, routePath, placeLabels } from "./cinematic";
+import { Flag, BedDouble } from "lucide-react";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import { themeFor } from "../../brand";
+import { C, serif, reveal, dayId, dayRangeLabel, routeStops, countriesWithFlags } from "./cinematic";
 
-// Wide canvas on desktop; taller, tighter canvas on phones so labels stay readable.
-const WIDE = { W: 1000, H: 620 };
-const TALL = { W: 560, H: 680 };
+// Map tiles. With a public Mapbox key (VITE_MAPBOX_PUBLIC_TOKEN, starts with "pk.") the map uses
+// Mapbox's outdoor style; without one it uses the free OpenStreetMap tiles.
+const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_PUBLIC_TOKEN;
+const TILES = MAPBOX_TOKEN
+  ? {
+      url: `https://api.mapbox.com/styles/v1/mapbox/outdoors-v12/tiles/512/{z}/{x}/{y}@2x?access_token=${MAPBOX_TOKEN}`,
+      options: {
+        tileSize: 512,
+        zoomOffset: -1,
+        attribution: '© <a href="https://www.mapbox.com/about/maps/">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      },
+    }
+  : {
+      url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      options: { maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
+    };
 
-function useCanvas() {
-  const query = "(max-width: 640px)";
-  const [tall, setTall] = useState(() => typeof window !== "undefined" && window.matchMedia(query).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const onChange = () => setTall(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-  return tall ? TALL : WIDE;
-}
+// Pin and route styles (Leaflet draws these itself, outside React).
+const MAP_CSS = `
+.sg-pin{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9999px;
+  background:${C.deep};color:#fff;font:700 13px 'Plus Jakarta Sans',sans-serif;border:3px solid #fff;
+  box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:0;transform:scale(.4);transition:opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1)}
+.sg-show .sg-pin{opacity:1;transform:scale(1)}
+.sg-tip.leaflet-tooltip{background:rgba(32,34,33,.92);color:#fff;border:0;border-radius:8px;padding:5px 9px;
+  font:600 12px 'Plus Jakarta Sans',sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);opacity:0!important;transition:opacity .4s ease}
+.sg-tip.leaflet-tooltip:before{display:none}
+.sg-tip.leaflet-tooltip.sg-show{opacity:1!important}
+.sg-tip small{display:block;font-weight:500;color:${C.goldSoft};font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.sg-route{transition:stroke-dashoffset var(--sg-draw,3s) ease-in-out}
+`;
 
-const TYPE_ICON = { Park: Trees, Mountain: Mountain, Beach: Palmtree, City: Building2 };
-
-/** Route drawn stop by stop when it scrolls into view. */
-export default function RouteMap({ days, clientInfo, mapImage }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, amount: 0.35 });
-  const still = useReducedMotion();
-  const { W, H } = useCanvas();
-  const stops = useMemo(() => buildRouteStops(days, W, H, W < 800 ? 90 : 130), [days, W, H]);
-  const path = useMemo(() => routePath(stops), [stops]);
-  const labels = useMemo(() => placeLabels(stops, W, H), [stops, W, H]);
-
-  // Seconds for the line to reach each stop (used to pop markers in sequence).
-  const drawTime = still ? 0 : Math.min(1.1 * Math.max(stops.length - 1, 1), 5);
-  const stopDelay = (i) => (stops.length > 1 ? (drawTime * i) / (stops.length - 1) : 0);
-
-  if (!stops.length) return null;
+/**
+ * "Map" section: where the trip starts and ends, a table of days with the main
+ * destination and lodge, and a real map with the route drawn stop by stop.
+ */
+export default function RouteMap({ days, clientInfo }) {
+  const { stops, path } = useMemo(() => routeStops(days), [days]);
+  const countries = countriesWithFlags(clientInfo?.country_visited);
+  const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
-    <section id="route" className="relative px-4 py-24 sm:px-8" style={{ background: C.ink }}>
-      <div className="mx-auto max-w-6xl">
-        <motion.p {...reveal(0)} className="text-[11px] font-semibold uppercase tracking-[0.32em]" style={{ color: C.gold }}>
-          The route
-        </motion.p>
-        <motion.h2 {...reveal(0.08)} className="mt-3 text-4xl sm:text-5xl" style={{ ...serif, color: C.cream }}>
-          From {clientInfo?.start_destination || stops[0].name} to {clientInfo?.end_destination || stops[stops.length - 1].name}
-        </motion.h2>
+    <section id="route" className="relative px-4 py-20 sm:px-8 sm:py-24 lg:pl-44" style={{ background: C.band }}>
+      <style>{MAP_CSS}</style>
+      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,420px)_1fr] lg:items-start">
+        {/* Left: start point, days table, end point */}
+        <div>
+          <motion.h2 {...reveal(0)} className="text-4xl sm:text-5xl" style={{ ...serif, color: "#fff" }}>
+            Map
+          </motion.h2>
 
-        <div className="mt-12 grid gap-8 lg:grid-cols-[1fr_300px]">
-          <div>
-          <motion.div
-            ref={ref}
-            {...reveal(0.12, 40)}
-            className="relative overflow-hidden rounded-3xl border"
-            style={{ borderColor: C.line, background: "radial-gradient(120% 90% at 30% 20%, #1a241e 0%, #0f1512 55%, #0B0F0D 100%)" }}
-          >
-            <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label="Map of the safari route">
-              <defs>
-                <pattern id="sgmap-grid" width="50" height="50" patternUnits="userSpaceOnUse">
-                  <path d="M 50 0 L 0 0 0 50" fill="none" stroke="rgba(243,238,227,0.05)" strokeWidth="1" />
-                </pattern>
-                <radialGradient id="sgmap-glow">
-                  <stop offset="0%" stopColor={C.gold} stopOpacity="0.55" />
-                  <stop offset="100%" stopColor={C.gold} stopOpacity="0" />
-                </radialGradient>
-                <linearGradient id="sgmap-line" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor={C.goldSoft} />
-                  <stop offset="100%" stopColor={C.gold} />
-                </linearGradient>
-              </defs>
-              <rect width={W} height={H} fill="url(#sgmap-grid)" />
+          {countries.length > 0 && (
+            <motion.div {...reveal(0.06)} className="mt-6 flex flex-wrap gap-x-4 gap-y-2">
+              {countries.map((c) => (
+                <span key={c.name} className="inline-flex items-center gap-2 text-sm font-semibold" style={{ color: C.cream }}>
+                  {c.flag && <img src={c.flag} alt="" className="h-[14px] w-[21px] rounded-[2px] object-cover" />}
+                  {c.name}
+                </span>
+              ))}
+            </motion.div>
+          )}
 
-              {/* compass */}
-              <g transform={`translate(${W - 70} 70)`} opacity="0.55">
-                <circle r="26" fill="none" stroke="rgba(243,238,227,0.25)" />
-                <path d="M0 -20 L5 0 L0 20 L-5 0 Z" fill={C.gold} />
-                <text y="-32" textAnchor="middle" fontSize="12" fill={C.muted}>N</text>
-              </g>
+          {clientInfo?.start_destination && (
+            <motion.p {...reveal(0.1)} className="mt-4 flex items-center gap-2 text-sm" style={{ color: C.cream }}>
+              <Flag className="h-4 w-4" style={{ color: C.gold }} />
+              <strong>Start point:</strong> {clientInfo.start_destination}
+            </motion.p>
+          )}
 
-              {/* faint full route, then the animated one on top */}
-              {path && <path d={path} fill="none" stroke="rgba(243,238,227,0.10)" strokeWidth="3" strokeDasharray="2 10" strokeLinecap="round" />}
-              {path && (
-                <motion.path
-                  d={path}
-                  fill="none"
-                  stroke="url(#sgmap-line)"
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                  initial={{ pathLength: still ? 1 : 0 }}
-                  animate={inView ? { pathLength: 1 } : {}}
-                  transition={{ duration: drawTime, ease: "easeInOut" }}
-                />
-              )}
-
-              {stops.map((s, i) => {
-                return (
-                  <motion.g
-                    key={s.key}
-                    initial={{ opacity: still ? 1 : 0, scale: still ? 1 : 0.4 }}
-                    animate={inView ? { opacity: 1, scale: 1 } : {}}
-                    transition={{ delay: stopDelay(i), duration: 0.5, ease: EASE }}
-                    style={{ transformOrigin: `${s.x}px ${s.y}px` }}
-                  >
-                    <circle cx={s.x} cy={s.y} r="34" fill="url(#sgmap-glow)" />
-                    {!still && (
-                      <motion.circle
-                        cx={s.x} cy={s.y} r="10" fill="none" stroke={C.gold} strokeWidth="1.5"
-                        animate={inView ? { r: [10, 26], opacity: [0.7, 0] } : {}}
-                        transition={{ delay: stopDelay(i) + 0.4, duration: 2.2, repeat: Infinity, ease: "easeOut" }}
-                      />
-                    )}
-                    <circle cx={s.x} cy={s.y} r="9" fill={s.isStart || s.isEnd ? C.cream : C.gold} stroke={C.ink} strokeWidth="3" />
-                    {labels[i].leader && (
-                      <line x1={s.x} y1={s.y} x2={labels[i].ax} y2={labels[i].ay} stroke="rgba(201,163,91,0.45)" strokeWidth="1.2" />
-                    )}
-                    <g transform={`translate(${labels[i].x} ${labels[i].y})`}>
-                      <text textAnchor={labels[i].anchor} fontSize="17" fontWeight="700" letterSpacing="1.5" fill={C.gold}>
-                        {s.isStart ? "START · " : s.isEnd ? "END · " : ""}DAY {s.days}
-                      </text>
-                      <text y="27" textAnchor={labels[i].anchor} fontSize="25" fill={C.cream} style={serif}>
-                        {s.name}
-                      </text>
-                    </g>
-                  </motion.g>
-                );
-              })}
-            </svg>
-          </motion.div>
-          <p className="mt-3 text-[10px] uppercase tracking-[0.2em]" style={{ color: "rgba(243,238,227,0.35)" }}>
-            Route illustration · not to scale for driving distances
-          </p>
-          </div>
-
-          {/* stop list */}
-          <ol className="space-y-3">
-            {stops.map((s, i) => {
-              const Icon = s.isStart || s.isEnd ? Flag : TYPE_ICON[s.type] || MapPin;
+          <motion.div {...reveal(0.14, 24)} className="mt-5 overflow-hidden rounded-md border" style={{ borderColor: C.line }}>
+            <div className="grid grid-cols-[96px_1fr] gap-4 px-4 py-2.5 text-[12px] font-bold text-white" style={{ background: C.deep }}>
+              <span>Days</span>
+              <span>Main destination</span>
+            </div>
+            {days.map((d, i) => {
+              const pin = stops.find((s) => s.name === d.destination_info?.name);
               return (
-                <motion.li
-                  key={s.key}
-                  {...reveal(0.15 + i * 0.07, 18)}
-                  className="flex items-center gap-4 rounded-2xl border px-4 py-3.5"
-                  style={{ borderColor: C.line, background: C.panel }}
+                <motion.button
+                  type="button"
+                  key={d.id}
+                  onClick={() => go(dayId(d))}
+                  initial={{ opacity: 0, x: -12 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.6 }}
+                  transition={{ duration: 0.45, delay: i * 0.05 }}
+                  className="grid w-full grid-cols-[96px_1fr] gap-4 border-t px-4 py-3 text-left transition hover:bg-white/[0.04]"
+                  style={{ borderColor: C.line }}
                 >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full" style={{ background: "rgba(201,163,91,0.12)" }}>
-                    <Icon className="h-[18px] w-[18px]" style={{ color: C.gold }} />
+                  <span className="flex items-center gap-2 text-sm font-bold" style={{ color: "#fff" }}>
+                    {pin && (
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] text-white" style={{ background: C.deep }}>
+                        {pin.number}
+                      </span>
+                    )}
+                    {dayRangeLabel(d)}
                   </span>
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em]" style={{ color: C.gold }}>Day {s.days}</p>
-                    <p className="truncate text-[15px]" style={{ color: C.cream }}>{s.name}</p>
-                  </div>
-                </motion.li>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold" style={{ color: "#fff" }}>{d.destination_info?.name || "—"}</span>
+                    <span className="mt-0.5 flex items-center gap-1.5 text-[13px]" style={{ color: C.muted }}>
+                      <BedDouble className="h-3.5 w-3.5 shrink-0" />
+                      {d.accommodation_info?.name || "No accommodation"}
+                    </span>
+                  </span>
+                </motion.button>
               );
             })}
-            {mapImage && (
-              <motion.li {...reveal(0.2)}>
-                <a href={mapImage} target="_blank" rel="noreferrer" className="block rounded-2xl border px-4 py-3 text-center text-sm underline-offset-4 hover:underline" style={{ borderColor: C.line, color: C.muted }}>
-                  Open the detailed map
-                </a>
-              </motion.li>
-            )}
-          </ol>
+          </motion.div>
+
+          {clientInfo?.end_destination && (
+            <motion.p {...reveal(0.1)} className="mt-4 flex items-center gap-2 text-sm" style={{ color: C.cream }}>
+              <Flag className="h-4 w-4" style={{ color: C.gold }} />
+              <strong>End point:</strong> {clientInfo.end_destination}
+            </motion.p>
+          )}
         </div>
+
+        {/* Right: the real map */}
+        {stops.length > 0 && (
+          <motion.div {...reveal(0.12, 30)}>
+            <LeafletRoute stops={stops} path={path} routeColor={themeFor(clientInfo, "digital").hex.brand} />
+            <p className="mt-2 text-[11px]" style={{ color: C.muted }}>
+              Numbers show the order of the stops. Drag or use + / − to look around.
+            </p>
+          </motion.div>
+        )}
       </div>
     </section>
+  );
+}
+
+function LeafletRoute({ stops, path, routeColor }) {
+  const box = useRef(null);
+  const holder = useRef(null);
+  const inView = useInView(holder, { once: true, amount: 0.35 });
+  const still = useReducedMotion();
+  const map = useRef(null);
+  const line = useRef(null);
+  const markers = useRef([]);
+
+  // Build the map once.
+  useEffect(() => {
+    if (!box.current || map.current) return undefined;
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    const m = L.map(box.current, {
+      scrollWheelZoom: false,      // page scrolling must not zoom the map
+      dragging: !touch,            // on phones, one finger scrolls the page
+      tap: false,
+      zoomSnap: 0.25,
+      attributionControl: true,
+    });
+    L.tileLayer(TILES.url, TILES.options).addTo(m);
+
+    const bounds = L.latLngBounds(path.length ? path : stops.map((s) => [s.lat, s.lng]));
+    m.fitBounds(bounds.pad(0.18), { maxZoom: 9 });
+
+    if (path.length > 1) {
+      L.polyline(path, { color: "#fff", weight: 7, opacity: 0.75, lineCap: "round", lineJoin: "round" }).addTo(m);
+      line.current = L.polyline(path, {
+        color: routeColor, weight: 4, // SVG lines need a real colour, not a CSS variable lineCap: "round", lineJoin: "round", className: "sg-route",
+      }).addTo(m);
+    }
+
+    markers.current = stops.map((s, i) => {
+      const mk = L.marker([s.lat, s.lng], {
+        icon: L.divIcon({ className: "", html: `<div class="sg-pin">${s.number}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] }),
+        keyboard: false,
+      })
+        .bindTooltip(`<small>Day ${s.dayLabels.join(" & ")}</small>${s.name}`, {
+          permanent: true,
+          direction: i % 2 ? "left" : "right",
+          offset: [i % 2 ? -14 : 14, 0],
+          className: "sg-tip",
+        })
+        .addTo(m);
+      return mk;
+    });
+
+    // Hide the route until it is drawn.
+    const el = line.current?.getElement();
+    if (el && !still) {
+      const len = el.getTotalLength();
+      el.style.strokeDasharray = `${len}`;
+      el.style.strokeDashoffset = `${len}`;
+    }
+    map.current = m;
+    return () => {
+      m.remove();
+      map.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // When the map scrolls into view: draw the route, then pop the pins in order.
+  useEffect(() => {
+    if (!inView || !map.current) return undefined;
+    const drawSeconds = still ? 0 : Math.min(1 * Math.max(stops.length - 1, 1), 4);
+    const el = line.current?.getElement();
+    if (el) {
+      el.style.setProperty("--sg-draw", `${drawSeconds}s`);
+      requestAnimationFrame(() => { el.style.strokeDashoffset = "0"; });
+    }
+    const timers = markers.current.map((mk, i) =>
+      setTimeout(() => {
+        mk.getElement()?.classList.add("sg-show");
+        mk.getTooltip()?.getElement()?.classList.add("sg-show");
+      }, (stops.length > 1 ? (drawSeconds * 1000 * i) / (stops.length - 1) : 0) + 150)
+    );
+    return () => timers.forEach(clearTimeout);
+  }, [inView, still, stops.length]);
+
+  return (
+    <div ref={holder} className="overflow-hidden rounded-md border" style={{ borderColor: C.line }}>
+      <div ref={box} className="h-[420px] w-full sm:h-[520px]" style={{ background: "#d9dfdb" }} role="img" aria-label="Map of the safari route" />
+    </div>
   );
 }

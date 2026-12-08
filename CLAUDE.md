@@ -78,6 +78,12 @@ Other things noticed while reading (not yet fixed):
   `Company` and are edited in Companies → Edit company (or the admin). Never
   hard-code another company's details as a fallback: hide the item when the
   company's own value is empty.
+- Company brand colours: `Company.brand_primary_color` / `brand_secondary_color` (hex, empty =
+  default look), set in Companies → Edit company → Brand colours (or the admin). The guest web
+  page and the guest PDF read them from `client_info.company_brand_primary/secondary`;
+  `frontend/src/SafariPreview/brand.js` turns them into CSS variables, and Tailwind has the colours
+  `brand`, `brand-dark`, `brand2`, `brand2-light` (`tailwind.config.js`). Use those instead of
+  hard-coded greens/golds on guest-facing pages. Defaults: web page green, PDF gold.
 - Logging out doesn't clear the sign-in cookies (`delete_cookie` without
   `samesite="None"`/`secure`), so a stale session keeps showing "Session Ended".
 - Rendering a PDF is slow and uneven (17–108 s locally, 8–9 MB files), mostly
@@ -107,10 +113,14 @@ frontend/src/
   StaffPages/         Staff dashboard and settings
   GlobalShare/        Shared screens: clients, itinerary create/edit, price breakdown
   SafariPreview/      Digital (web) preview, PDF pages, pricing PDF
-    DigitalPage/Cinematic/  The guest web page ("digital file"): dark cinematic
-                        design with framer-motion scroll animations (hero,
-                        sticky day navigator, animated route map, summary
-                        table, day sections with pinned photos). The old
+    DigitalPage/Cinematic/  The guest web page ("digital file"): charcoal and green
+                        design with framer-motion scroll animations (cover with
+                        title/agent/"Tour preview", top bar + always-visible left
+                        day menu on large screens, "Map" section with a days table
+                        and a real Leaflet map, day sections with pinned photos,
+                        an Activities box and a separate Optional box). Map tiles:
+                        Mapbox if VITE_MAPBOX_PUBLIC_TOKEN is set, else OpenStreetMap.
+                        Colours live in `C` in `Cinematic/cinematic.js`. The old
                         DigitalSections/Header1, HeroSection2, MapSection3,
                         DayByDaySection4 and SubSections/Highlights, Navigations
                         are no longer used (kept until the new page is approved).

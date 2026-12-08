@@ -1,16 +1,32 @@
 // Shared look and helpers for the cinematic guest itinerary page.
 
 export const C = {
-  ink: "#0B0F0D",        // page background
-  panel: "#121815",      // cards
-  line: "rgba(243,238,227,0.10)",
-  gold: "#C9A35B",
-  goldSoft: "#E3C98F",
-  cream: "#F3EEE3",
-  muted: "#A8A398",
+  ink: "#262827",        // page background (charcoal)
+  panel: "#2E3130",      // cards
+  band: "#202221",       // darker bands (map, footer)
+  line: "rgba(255,255,255,0.09)",
+  // Brand colours come from the company (Companies → Edit company → Brand colours) via CSS
+  // variables set on the page (see ../../brand.js). Without them: green, as before.
+  gold: "rgb(var(--brand2-rgb))",      // company second colour: small text and icons (name kept so older code still works)
+  goldSoft: "rgb(var(--brand2-light-rgb))",
+  deep: "rgb(var(--brand-rgb))",       // company main colour: filled buttons, active menu item, highlight boxes
+  deepPanel: "rgb(var(--brand-rgb) / 0.22)",
+  cream: "#F5F5F2",      // main text
+  muted: "#AEB2AF",
 };
 
-export const serif = { fontFamily: "'Fraunces', Georgia, 'Times New Roman', serif" };
+// Headings: plain, bold sans (the page used a serif before).
+// Every button on the guest page uses these, so they all share one shape:
+// 6px corners, same height and text size. Pick one colour style per button.
+export const BTN = {
+  base: "inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+  primary: "bg-brand text-white hover:bg-brand-dark",                          // main action (company main colour)
+  outline: "border border-white/30 text-white hover:bg-white/10",               // second action, dark background
+  outlineLight: "border border-stone-300 text-stone-800 hover:bg-stone-100",    // second action, white background
+  icon: "inline-flex items-center justify-center rounded-md p-2 transition-colors", // icon-only (close ✕)
+};
+
+export const serif = { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 700, letterSpacing: "-0.01em" };
 
 // Easing used for every reveal so the page moves as one piece.
 export const EASE = [0.22, 1, 0.36, 1];
@@ -55,140 +71,60 @@ export const money = (value) =>
   );
 
 /* ------------------------------------------------------------------ */
-/* Route map: Web-Mercator projection fitted into an SVG box           */
+/* Route map stops                                                     */
 /* ------------------------------------------------------------------ */
 
-const mercY = (lat) => {
-  const r = (Math.max(-85, Math.min(85, lat)) * Math.PI) / 180;
-  return Math.log(Math.tan(Math.PI / 4 + r / 2));
-};
-
 /**
- * Group consecutive itinerary days into map stops and project them.
- * Returns [{ key, name, days: "1", label, x, y, isStart, isEnd, type }]
+ * The places on the map, in travel order. Days at the same place one after
+ * another become one stop; coming back to an earlier place (e.g. Arusha at the
+ * start and end) reuses that pin and adds the day to its label.
+ * Returns { stops: [{ key, name, lat, lng, dayLabels, number }], path: [[lat, lng], ...] }
  */
-export function buildRouteStops(days, width, height, padding = 130) {
-  const located = (days || []).filter(
-    (d) => d.destination_info && d.destination_info.latitude != null && d.destination_info.longitude != null
-  );
-  if (!located.length) return [];
-
-  // Merge stops at the same place (e.g. two nights split over two rows).
+export function routeStops(days) {
   const stops = [];
-  for (const d of located) {
-    const { name, latitude, longitude, destination_type } = d.destination_info;
-    const prev = stops[stops.length - 1];
-    if (prev && prev.name === name) {
-      prev.dayLabels.push(dayRangeLabel(d).replace("Day ", ""));
+  const path = [];
+  let previous = null;
+  for (const d of days || []) {
+    const info = d.destination_info;
+    if (!info || info.latitude == null || info.longitude == null) continue;
+    const label = dayRangeLabel(d).replace("Day ", "");
+    if (previous && previous.name === info.name) {
+      previous.dayLabels.push(label);
       continue;
     }
-    stops.push({ name, lat: latitude, lng: longitude, type: destination_type, dayLabels: [dayRangeLabel(d).replace("Day ", "")] });
+    let stop = stops.find((s) => s.lat === info.latitude && s.lng === info.longitude);
+    if (stop) {
+      stop.dayLabels.push(label);
+    } else {
+      stop = { key: `${info.name}-${stops.length}`, name: info.name, lat: info.latitude, lng: info.longitude,
+               dayLabels: [label], number: stops.length + 1 };
+      stops.push(stop);
+    }
+    path.push([info.latitude, info.longitude]);
+    previous = stop;
   }
-
-  const xs = stops.map((s) => s.lng);
-  const ys = stops.map((s) => mercY(s.lat));
-  let minX = Math.min(...xs), maxX = Math.max(...xs);
-  let minY = Math.min(...ys), maxY = Math.max(...ys);
-  // Avoid a zero-size box for one-stop trips or stops on a straight line.
-  const spanX = Math.max(maxX - minX, 0.6);
-  const spanY = Math.max(maxY - minY, (0.6 * Math.PI) / 180);
-  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
-  const scaleX = (width - 2 * padding) / spanX;
-  const scaleY = (height - 2 * padding) / ((spanY * 180) / Math.PI);
-  const scale = Math.min(scaleX, scaleY);
-
-  return stops.map((s, i) => ({
-    key: `${s.name}-${i}`,
-    name: s.name,
-    type: s.type,
-    days: s.dayLabels.join(" & "),
-    x: width / 2 + (s.lng - cx) * scale,
-    y: height / 2 - ((mercY(s.lat) - cy) * 180 / Math.PI) * scale,
-    isStart: i === 0,
-    isEnd: i === stops.length - 1 && stops.length > 1,
-  }));
+  return { stops, path };
 }
 
-/** Smooth curved path through the stops (gentle arcs, like a flight/drive route). */
-export function routePath(stops) {
-  if (stops.length < 2) return "";
-  let d = `M ${stops[0].x.toFixed(1)} ${stops[0].y.toFixed(1)}`;
-  for (let i = 1; i < stops.length; i++) {
-    const a = stops[i - 1], b = stops[i];
-    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-    const dx = b.x - a.x, dy = b.y - a.y;
-    const bend = 0.18 * (i % 2 ? 1 : -1);
-    const qx = mx - dy * bend, qy = my + dx * bend;
-    d += ` Q ${qx.toFixed(1)} ${qy.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
-  }
-  return d;
-}
+/* ------------------------------------------------------------------ */
+/* Country flags (small image next to the country name)                */
+/* ------------------------------------------------------------------ */
 
-/**
- * Place each stop's two-line label (DAY n / Place name) so labels don't
- * overlap each other or run off the map. Tries right, left, above, below,
- * then pushes further out with a thin leader line.
- */
-export function placeLabels(stops, width, height) {
-  const charW = 12.5;            // approx. width per character at the label size
-  const placed = [];
-  // Points along the route, so labels avoid sitting on the line itself.
-  const routePts = [];
-  for (let i = 1; i < stops.length; i++) {
-    for (let t = 0; t <= 1; t += 0.04) {
-      routePts.push({ x: stops[i - 1].x + (stops[i].x - stops[i - 1].x) * t, y: stops[i - 1].y + (stops[i].y - stops[i - 1].y) * t });
-    }
-  }
-  const countIn = (pts, b, pad) =>
-    pts.filter((q) => q.x > b.x0 - pad && q.x < b.x1 + pad && q.y > b.y0 - pad && q.y < b.y1 + pad).length;
-  const area = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
-  // Keep clear of the edges and of the caption along the bottom.
-  const inside = (b) => b.x0 >= 8 && b.x1 <= width - 8 && b.y0 >= 8 && b.y1 <= height - 12;
+const COUNTRY_CODES = {
+  tanzania: "tz", zanzibar: "tz", kenya: "ke", uganda: "ug", rwanda: "rw", burundi: "bi",
+  "south africa": "za", botswana: "bw", namibia: "na", zambia: "zm", zimbabwe: "zw",
+  mozambique: "mz", malawi: "mw", ethiopia: "et", madagascar: "mg", "democratic republic of the congo": "cd",
+  congo: "cg", "south sudan": "ss", somalia: "so", seychelles: "sc", mauritius: "mu", egypt: "eg", morocco: "ma",
+};
 
-  return stops.map((s) => {
-    const label = `${s.isStart ? "START · " : s.isEnd ? "END · " : ""}DAY ${s.days}`;
-    const w = Math.max(label.length * 10.5, s.name.length * charW);
-    const h = 46;
-    const options = [];
-    for (const dist of [18, 50, 90, 140]) {
-      const up = s.y - dist - h, down = s.y + dist;
-      options.push(
-        { anchor: "start", x0: s.x + dist, y0: s.y - 26 },                 // right
-        { anchor: "end", x0: s.x - dist - w, y0: s.y - 26 },               // left
-        { anchor: "middle", x0: s.x - w / 2, y0: up },                     // above
-        { anchor: "middle", x0: s.x - w / 2, y0: down },                   // below
-        { anchor: "start", x0: s.x + dist * 0.7, y0: up + dist * 0.3 },    // above-right
-        { anchor: "end", x0: s.x - dist * 0.7 - w, y0: up + dist * 0.3 },  // above-left
-        { anchor: "start", x0: s.x + dist * 0.7, y0: down - dist * 0.3 },  // below-right
-        { anchor: "end", x0: s.x - dist * 0.7 - w, y0: down - dist * 0.3 },// below-left
-      );
-    }
-    let best = null;
-    for (const o of options) {
-      const b = { x0: o.x0, y0: o.y0, x1: o.x0 + w, y1: o.y0 + h };
-      if (!inside(b)) continue;
-      const score =
-        placed.reduce((n, p) => n + area(b, p), 0) * 4 +
-        countIn(stops, b, 10) * 3000 +
-        countIn(routePts, b, 3) * 400 +
-        Math.hypot(b.x0 + w / 2 - s.x, b.y0 + h / 2 - s.y) * 2;
-      if (!best || score < best.score) best = { ...o, b, score };
-    }
-    if (!best) {
-      const b = { x0: s.x + 18, y0: s.y - 26, x1: s.x + 18 + w, y1: s.y + 20 };
-      best = { anchor: "start", b };
-    }
-    const b = best.b;
-    placed.push(b);
-    const tx = best.anchor === "start" ? b.x0 : best.anchor === "end" ? b.x1 : (b.x0 + b.x1) / 2;
-    const dist = Math.hypot((b.x0 + b.x1) / 2 - s.x, (b.y0 + b.y1) / 2 - s.y);
-    return {
-      anchor: best.anchor,
-      x: tx,
-      y: b.y0 + 16,
-      leader: dist > 75,
-      ax: Math.max(b.x0, Math.min(s.x, b.x1)),
-      ay: Math.max(b.y0, Math.min(s.y, b.y1)),
-    };
-  });
+/** Countries named in "Tanzania, Kenya" style text, each with its flag image (or none if unknown). */
+export function countriesWithFlags(text) {
+  return (text || "")
+    .split(/[,&/]| and /i)
+    .map((c) => c.trim())
+    .filter(Boolean)
+    .map((name) => {
+      const code = COUNTRY_CODES[name.toLowerCase()];
+      return { name, flag: code ? `https://flagcdn.com/w40/${code}.png` : null };
+    });
 }

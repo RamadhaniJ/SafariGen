@@ -276,6 +276,20 @@ class PreviewCompanyDetailsTests(PdfCacheTestBase):
             {"name": "Instagram", "url": "https://instagram.com/testsafaris", "handle": "@testsafaris"},
         ])
 
+    def test_preview_includes_company_brand_colours(self):
+        company = self.req.client_requested.company
+        url = f"/api/itinerary/preview/client/safari/data/{self.req.id}/{self.version.id}/"
+        with patch("Itinerary.views.schedule_warm"):
+            info = Client().get(url).json()["itinerary"]["client_info"]
+        self.assertEqual(info["company_brand_primary"], "")      # not set: page uses its default look
+        company.brand_primary_color = "#123456"
+        company.brand_secondary_color = "#ABCDEF"
+        company.save()
+        with patch("Itinerary.views.schedule_warm"):
+            info = Client().get(url).json()["itinerary"]["client_info"]
+        self.assertEqual(info["company_brand_primary"], "#123456")
+        self.assertEqual(info["company_brand_secondary"], "#ABCDEF")
+
     def test_editing_company_details_rebuilds_the_saved_pdf(self):
         pdf_cache.get_or_render(self.version)
         company = self.req.client_requested.company

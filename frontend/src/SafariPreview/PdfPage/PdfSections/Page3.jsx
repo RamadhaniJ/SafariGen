@@ -14,9 +14,9 @@ import PdfBookPage from "./PdfShare/SmartSplit";
 /* ── Chapter opener ── */
 function ChapterOpener({ title, subtitle, icon }) {
   return (
-    <div className="mb-9 border-b border-[#B98B3E]/35 pb-6">
+    <div className="mb-9 border-b border-brand/35 pb-6">
       <h1 className="ddw-serif flex items-center gap-3 text-[38px] font-bold leading-[1.08] tracking-tight text-[#0B1410]">
-        <span className="text-[#B98B3E] [&>svg]:h-7 [&>svg]:w-7">{icon}</span>
+        <span className="text-brand [&>svg]:h-7 [&>svg]:w-7">{icon}</span>
         {title}
       </h1>
 
@@ -30,12 +30,12 @@ function ChapterOpener({ title, subtitle, icon }) {
 /* ── One policy clause (numbered ledger entry) ── */
 function PolicyClause({ number, icon, title, tone = "gold", children }) {
   const isWarn = tone === "warn";
-  const accent = isWarn ? "#9C5B3C" : "#B98B3E";
-  const accentLight = isWarn ? "#E8C4A8" : "#E4C888";
-  const accentDeep = isWarn ? "#7A3F26" : "#8A6528";
+  const accent = isWarn ? "#9C5B3C" : "rgb(var(--brand-rgb))";
+  const accentLight = isWarn ? "#E8C4A8" : "rgb(var(--brand2-rgb))";
+  const accentDeep = isWarn ? "#7A3F26" : "rgb(var(--brand-dark-rgb))";
 
   return (
-    <section className="relative break-inside-avoid border border-[#B98B3E]/35 bg-[#FDFBF6] pl-14 pr-6 py-5">
+    <section className="relative break-inside-avoid border border-brand/35 bg-[#FDFBF6] pl-14 pr-6 py-5">
       {/* Gold left rule */}
       <div
         className="absolute inset-y-0 left-0 w-[3px]"
@@ -62,7 +62,7 @@ function PolicyClause({ number, icon, title, tone = "gold", children }) {
       </div>
 
       {/* Corner flourish */}
-      <span className="absolute right-2 top-2 h-3 w-3 border-r border-t border-[#B98B3E]/45" />
+      <span className="absolute right-2 top-2 h-3 w-3 border-r border-t border-brand/45" />
 
       {/* Content */}
       <div className="flex items-start gap-4">
@@ -105,7 +105,7 @@ function PolicyClause({ number, icon, title, tone = "gold", children }) {
 function Bullet({ children }) {
   return (
     <li className="flex items-start gap-2.5">
-      <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rotate-45 bg-[#B98B3E]" />
+      <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rotate-45 bg-brand" />
       <span className="font-medium text-[#0F1A14]">{children}</span>
     </li>
   );
@@ -114,45 +114,45 @@ function Bullet({ children }) {
 /* ── Closing panel ── */
 function ClosingPanel({ companyName, clientName }) {
   return (
-    <div className="relative break-inside-avoid border border-[#B98B3E]/45 bg-[#0B1410] px-8 py-7 text-center">
+    <div className="relative break-inside-avoid border border-brand/45 bg-[#0B1410] px-8 py-7 text-center">
       {/* Gold top shimmer */}
       <div
         className="absolute inset-x-0 top-0 h-px"
         style={{
           background:
-            "linear-gradient(to right, transparent, #B98B3E 35%, #E4C888 50%, #B98B3E 65%, transparent)",
+            "linear-gradient(to right, transparent, rgb(var(--brand-rgb)) 35%, rgb(var(--brand2-rgb)) 50%, rgb(var(--brand-rgb)) 65%, transparent)",
         }}
       />
 
-      <span className="absolute left-2 top-2 h-3 w-3 border-l border-t border-[#E4C888]/60" />
-      <span className="absolute right-2 top-2 h-3 w-3 border-r border-t border-[#E4C888]/60" />
-      <span className="absolute bottom-2 left-2 h-3 w-3 border-b border-l border-[#E4C888]/60" />
-      <span className="absolute bottom-2 right-2 h-3 w-3 border-b border-r border-[#E4C888]/60" />
+      <span className="absolute left-2 top-2 h-3 w-3 border-l border-t border-brand2/60" />
+      <span className="absolute right-2 top-2 h-3 w-3 border-r border-t border-brand2/60" />
+      <span className="absolute bottom-2 left-2 h-3 w-3 border-b border-l border-brand2/60" />
+      <span className="absolute bottom-2 right-2 h-3 w-3 border-b border-r border-brand2/60" />
 
       <div className="mb-3 flex items-center justify-center gap-3">
-        <span className="h-px w-10 bg-gradient-to-r from-transparent to-[#B98B3E]/70" />
-        <Quote className="h-4 w-4 text-[#E4C888]" />
-        <span className="h-px w-10 bg-gradient-to-l from-transparent to-[#B98B3E]/70" />
+        <span className="h-px w-10 bg-gradient-to-r from-transparent to-brand/70" />
+        <Quote className="h-4 w-4 text-brand2" />
+        <span className="h-px w-10 bg-gradient-to-l from-transparent to-brand/70" />
       </div>
 
       <p className="ddw-serif mx-auto max-w-[145mm] text-[15px] italic leading-relaxed text-[#F8F4EA]/90">
         Thank you for choosing{" "}
-        <span className="not-italic font-semibold text-[#E4C888]">
+        <span className="not-italic font-semibold text-brand2">
           {companyName}
         </span>
         . We look forward to crafting an unforgettable safari experience for you,{" "}
-        <span className="not-italic font-semibold text-[#E4C888]">
+        <span className="not-italic font-semibold text-brand2">
           {clientName}
         </span>
         .
       </p>
 
       <div className="mt-5 flex items-center justify-center gap-3">
-        <span className="h-px w-8 bg-[#B98B3E]/60" />
-        <span className="h-1 w-1 rotate-45 bg-[#B98B3E]" />
-        <span className="h-1.5 w-1.5 rotate-45 border border-[#B98B3E]" />
-        <span className="h-1 w-1 rotate-45 bg-[#B98B3E]" />
-        <span className="h-px w-8 bg-[#B98B3E]/60" />
+        <span className="h-px w-8 bg-brand/60" />
+        <span className="h-1 w-1 rotate-45 bg-brand" />
+        <span className="h-1.5 w-1.5 rotate-45 border border-brand" />
+        <span className="h-1 w-1 rotate-45 bg-brand" />
+        <span className="h-px w-8 bg-brand/60" />
       </div>
     </div>
   );
