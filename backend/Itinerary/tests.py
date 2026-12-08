@@ -920,6 +920,11 @@ class MissingPricesTests(PricingTestCase):
         body = r.json()
         self.assertIn("some prices are missing", str(body["detail"]))
         self.assertIn("Planet Lodge — Triple: no price for 12 Jul 2027", str(body["missing_prices"]))
+        # The screens read this list to show the red box: one object per gap, with a plain message.
+        first = body["missing_prices"][0]
+        self.assertEqual(first["kind"], "ROOM_RATE")
+        self.assertIsInstance(first["message"], str)
+        self.assertIn("no price for 12 Jul 2027", first["message"])
         self.assertFalse(req.itinerary_versions.exists())                 # nothing saved
 
     def test_preview_shows_missing_and_cannot_save(self):

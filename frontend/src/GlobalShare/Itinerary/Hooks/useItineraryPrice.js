@@ -93,12 +93,15 @@ function toScreenShape(data, nightsByDay) {
  * @param commissionPercentage  e.g. 10 for 10%
  * @param clientId    tour request id (defaults to clientInfo.id)
  * @returns pricing in the same shape the screens already use, plus
- *          commissionAmount, grandTotal, perPerson, missing, canSave, isCalculating, error
+ *          commissionAmount, grandTotal, perPerson, missing, canSave, isCalculating, error,
+ *          and reportSaveRefused(list)
  */
 export default function useItineraryPricingGlobal(dayConfigs, clientInfo, commissionPercentage = 0, clientId = null) {
   const [result, setResult] = useState(EMPTY);
   const [isCalculating, setIsCalculating] = useState(false);
   const [error, setError] = useState(null);
+  // Missing prices the server reported when it refused a Save. Shown until the next live result.
+  const [refused, setRefused] = useState([]);
   const requestNo = useRef(0);
 
   const requestId = clientId || clientInfo?.id || null;
@@ -136,6 +139,7 @@ export default function useItineraryPricingGlobal(dayConfigs, clientInfo, commis
         if (mine !== requestNo.current) return;          // a newer change is on its way
         const nightsByDay = new Map(body.days.map((d) => [d.day_number, d.nights]));
         setResult(toScreenShape(resp.data, nightsByDay));
+        setRefused([]);
         setError(null);
       } catch (e) {
         if (controller.signal.aborted || mine !== requestNo.current) return;
@@ -153,5 +157,14 @@ export default function useItineraryPricingGlobal(dayConfigs, clientInfo, commis
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bodyKey]);
 
-  return { ...result, isCalculating, error };
+  const missing = result.missing.length ? result.missing : refused;
+  return {
+    ...result,
+    missing,
+    canSave: result.canSave && !refused.length,
+    isCalculating,
+    error,
+    // Call with the server's `missing_prices` when it refuses a Save, so the red list shows them.
+    reportSaveRefused: (list) => setRefused(Array.isArray(list) ? list : []),
+  };
 }
