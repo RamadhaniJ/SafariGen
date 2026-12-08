@@ -97,6 +97,13 @@ Other things noticed while reading (not yet fixed):
   /api/itinerary/style-sample/<company_id>/` finds the quote, and the guest page accepts
   `?style=&primary=&secondary=&embed=1` to show other styles/colours without saving (`embed=1`
   also skips the sign-in check, like `/print` pages, and hides staff buttons).
+- Preview & Edit (quote builder step 3, `GlobalShare/Itinerary/PreviewEdit/PreviewEditPage.jsx`, route
+  `…/quotes/preview-edit/<clientId>/<versionId>`): after saving days (create or edit) staff land here, see the
+  guest page in a frame (`?embed=1`) and change, per quote, the tour title, a letter under the cover
+  (`client_info.cover_intro`), the cover photo, and each day's story/photos and lodge text/photos. Photos come from
+  the library only. Stored in `ItineraryVersion.content_edits` (`Itinerary/content_edits.py`, API
+  `GET/PUT /api/itinerary/content/<version_id>/`), applied to the guest page and PDF data, and copied to the next
+  version; a day's edit is ignored once that day gets another destination (lodge edits: another lodge).
 - Logging out doesn't clear the sign-in cookies (`delete_cookie` without
   `samesite="None"`/`secure`), so a stale session keeps showing "Session Ended".
 - Rendering a PDF is slow and uneven (17–108 s locally, 8–9 MB files), mostly

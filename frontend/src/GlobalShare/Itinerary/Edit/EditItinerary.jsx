@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { roleBase } from "../PreviewEdit/PreviewEditPage";
 import DestinationComponentGlobal from "../../Components/Destination";
 import AccommodationComponentGlobal from "../../Components/Accommodation";
 import OptionalMealComponentGlobal from "../../Components/Meals";
@@ -71,6 +72,7 @@ const normalizeDay = (day, idx) => {
 // ============================================================
 export default function ItinerariesEditingGlobal({ dataToEdit, clientId, versionId, onBack, onUpdateDays }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const clientInfo = dataToEdit?.client_info || {};
    
   const dataSignature = useMemo(
@@ -333,7 +335,8 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
       setTimeout(() => {
         setShowSavingModal(false);
         toast.success("Itinerary saved successfully!");
-        navigate(`/preview/safari/itinerary/${clientId}/${newVersionId}`);
+        // Step 3: check the texts and photos before sharing.
+        navigate(`${roleBase(location.pathname)}/quotes/preview-edit/${clientId}/${newVersionId}`);
       }, 1500);
     } catch (error) {
       setSavingMsg("Failed to save.");

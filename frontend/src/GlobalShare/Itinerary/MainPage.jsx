@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { roleBase } from "./PreviewEdit/PreviewEditPage";
 
 import AccommodationComponentGlobal from "../Components/Accommodation";
 import ActivitiesComponentGlobal from "../Components/Activities";
@@ -32,6 +33,7 @@ import {
 export default function ItineraryMainGlobal() {
   const { clientId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [clientInfo, setClientInfo] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -412,7 +414,8 @@ export default function ItineraryMainGlobal() {
       setTimeout(() => {
         setShowSavingModal(false);
         toast.success("Itinerary saved successfully!");
-        navigate(`/preview/safari/itinerary/${clientId}/${versionId}`);
+        // Next: Preview & Edit (texts and photos) before sharing.
+        navigate(`${roleBase(location.pathname)}/quotes/preview-edit/${clientId}/${versionId}`);
       }, 1500);
     } catch (error) {
       setSavingMsg("Failed to save.");

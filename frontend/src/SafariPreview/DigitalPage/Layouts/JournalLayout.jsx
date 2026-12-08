@@ -7,12 +7,13 @@ import { motion } from "framer-motion";
 import { MapPin, BedDouble } from "lucide-react";
 import { C, serif, reveal, dayId, dayRangeLabel, nightsLabel, formatLongDate, countriesWithFlags } from "../Cinematic/cinematic";
 import RouteMap from "../Cinematic/RouteMap";
-import { Chip, PhotoStack, ActivityLine, activityRows, MealsLine, LodgeSummary, dayParts, prettyTag } from "./shared";
+import { Chip, CoverIntro, PhotoStack, ActivityLine, activityRows, MealsLine, LodgeSummary, dayParts, prettyTag } from "./shared";
 
 export default function JournalLayout({ clientInfo, days, heroImage, nights }) {
   return (
     <>
       <JournalCover clientInfo={clientInfo} heroImage={heroImage} nights={nights} />
+      <CoverIntro clientInfo={clientInfo} className="lg:pl-44" />
       <div className="px-4 sm:px-8 lg:pl-44">
         <div className="mx-auto max-w-3xl">
           <Chip rule className="mt-14">Map</Chip>

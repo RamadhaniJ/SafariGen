@@ -26,6 +26,7 @@ import DaySection from "../Cinematic/DaySection";
 // Other layouts, chosen by the company's style (looks.js → layout)
 import JournalLayout from "../Layouts/JournalLayout";
 import TimelineLayout from "../Layouts/TimelineLayout";
+import { CoverIntro } from "../Layouts/shared";
 
 import PricingBreakdownPage from "../../Pricing/PricingBreakD";
   
@@ -141,6 +142,7 @@ export default function PreviewDigitalPageItineraryMain() {
             nights={totalNights}
             onExplore={() => document.getElementById("route")?.scrollIntoView({ behavior: "smooth" })}
           />
+          <CoverIntro clientInfo={client_info} />
           <RouteMap days={days} clientInfo={client_info} />
           {days.map((day, i) => (
             <DaySection key={day.id} day={day} index={i} total={days.length} />

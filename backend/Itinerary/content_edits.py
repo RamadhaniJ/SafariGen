@@ -1,0 +1,186 @@
+"""
+Preview & Edit: per-quote changes to the texts and photos the guest sees.
+
+Without edits the guest page picks texts and photos automatically from the destination
+and lodge library (and a random cover photo). Staff can change them for one quote in the
+quote builder's step 3 "Preview & Edit". The changes are stored on the version in
+`ItineraryVersion.content_edits`:
+
+    {
+      "cover": {"intro": "Dear …", "photo": "heroImgs/serengeti.jpg"},
+      "days": {
+        "3": {                                  # day_number
+          "destination_id": "<uuid>",           # the edit only applies while the day keeps
+          "accommodation_id": "<uuid>",         # this destination / lodge
+          "story": "…", "photos": ["destination/a.jpg", …],
+          "lodge_text": "…", "lodge_photos": ["AccommodationImgs/b.jpg", …]
+        }
+      }
+    }
+
+Photos are stored as file names from the library (never outside links). An empty or missing
+value means "automatic". Edits are copied to the next version when the quote is edited again.
+"""
+from django.core.files.storage import default_storage
+from rest_framework import serializers
+
+from Configuration.models import HeroSectionImages
+
+MAX_TEXT = 6000
+MAX_INTRO = 3000
+MAX_PHOTOS = 8
+
+
+def _url(request, name):
+    url = default_storage.url(name)
+    return request.build_absolute_uri(url) if request else url
+
+
+def _photo(request, field, label=""):
+    return {"path": field.name, "url": _url(request, field.name), "label": label}
+
+
+def day_library(day, request=None):
+    """Texts and photos staff can choose from for one day."""
+    dest, lodge = day.destination, day.accommodation
+    lib = {
+        "story_options": [], "photo_options": [],
+        "lodge_text_options": [], "lodge_photo_options": [],
+    }
+    if dest:
+        if dest.featured_img:
+            lib["photo_options"].append(_photo(request, dest.featured_img, "Main photo"))
+        lib["photo_options"] += [_photo(request, i.images) for i in dest.destination_images.all() if i.images]
+        lib["story_options"] = [d.content for d in dest.destination_desc.all() if d.content]
+    if lodge:
+        if lodge.featured_image:
+            lib["lodge_photo_options"].append(_photo(request, lodge.featured_image, "Main photo"))
+        lib["lodge_photo_options"] += [
+            _photo(request, i.images, i.get_tag_display() if hasattr(i, "get_tag_display") else "")
+            for i in lodge.accommodation_images.all() if i.images
+        ]
+        lib["lodge_text_options"] = [d.description for d in lodge.accommodation_desc.all() if d.description]
+    return lib
+
+
+def cover_library(version, request=None):
+    """Cover photo choices: the quote cover photos, then photos of the trip's destinations."""
+    photos = [_photo(request, h.image, h.image_tag or "Cover photo") for h in HeroSectionImages.objects.all() if h.image]
+    seen = {p["path"] for p in photos}
+    for day in version.version_daybyday.select_related("destination").order_by("day_number"):
+        for p in day_library(day, request)["photo_options"]:
+            if p["path"] not in seen:
+                seen.add(p["path"])
+                photos.append({**p, "label": day.destination.name if day.destination else p["label"]})
+    return photos
+
+
+def day_edit(version, day):
+    """This day's saved edit, if it still matches the day's destination and lodge."""
+    edit = ((version.content_edits or {}).get("days") or {}).get(str(day.day_number))
+    if not edit:
+        return {}
+    if str(edit.get("destination_id") or "") != str(day.destination_id or ""):
+        return {}
+    lodge_matches = str(edit.get("accommodation_id") or "") == str(day.accommodation_id or "")
+    return {k: v for k, v in edit.items() if lodge_matches or not k.startswith("lodge_")}
+
+
+def apply_day_edits(version, days, data, request=None):
+    """Put the saved edits into the serialized days (the guest page and PDF data)."""
+    by_number = {d.day_number: d for d in days}
+    for item in data:
+        day = by_number.get(item.get("day_number"))
+        if day is None:
+            continue
+        edit = day_edit(version, day)
+        if edit.get("story"):
+            item["destination_description"] = edit["story"]
+        if edit.get("photos") and item.get("destination_info") is not None:
+            urls = [_url(request, p) for p in edit["photos"]]
+            item["destination_info"] = {**item["destination_info"], "featured_image": urls[0]}
+            item["destination_images"] = urls[1:]
+        if edit.get("lodge_text"):
+            item["accommodation_description"] = edit["lodge_text"]
+        if edit.get("lodge_photos") and item.get("accommodation_info") is not None:
+            urls = [_url(request, p) for p in edit["lodge_photos"]]
+            item["accommodation_info"] = {**item["accommodation_info"], "featured_image": urls[0]}
+            item["accommodation_images"] = urls[1:]
+    return data
+
+
+def cover_photo_url(version, request=None):
+    name = ((version.content_edits or {}).get("cover") or {}).get("photo")
+    return _url(request, name) if name else None
+
+
+def cover_intro(version):
+    return ((version.content_edits or {}).get("cover") or {}).get("intro") or ""
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+def _text(value, limit, label):
+    value = (value or "").strip() if isinstance(value, str) else ""
+    if len(value) > limit:
+        raise serializers.ValidationError({label: f"Keep this under {limit} characters."})
+    return value
+
+
+def _photos(value, allowed, label):
+    if value in (None, ""):
+        return []
+    if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+        raise serializers.ValidationError({label: "Send a list of photos."})
+    if len(value) > MAX_PHOTOS:
+        raise serializers.ValidationError({label: f"Choose at most {MAX_PHOTOS} photos."})
+    bad = [v for v in value if v not in allowed]
+    if bad:
+        raise serializers.ValidationError({label: "Choose photos from the library for this place."})
+    return list(dict.fromkeys(value))  # no duplicates, keep order
+
+
+def clean_edits(version, payload):
+    """Check what staff sent and return the dict to store. Raises ValidationError."""
+    payload = payload or {}
+    cover_in = payload.get("cover") or {}
+    cover_paths = {p["path"] for p in cover_library(version)}
+    cover = {
+        "intro": _text(cover_in.get("intro"), MAX_INTRO, "cover.intro"),
+        "photo": "",
+    }
+    photo = cover_in.get("photo") or ""
+    if photo:
+        if photo not in cover_paths:
+            raise serializers.ValidationError({"cover.photo": "Choose a cover photo from the library."})
+        cover["photo"] = photo
+
+    days_out = {}
+    days = {d.day_number: d for d in version.version_daybyday.select_related("destination", "accommodation")}
+    for key, edit in (payload.get("days") or {}).items():
+        try:
+            day = days[int(key)]
+        except (ValueError, KeyError):
+            raise serializers.ValidationError({"days": f"Day {key} isn't part of this quote."})
+        edit = edit or {}
+        lib = day_library(day)
+        label = f"days.{key}"
+        cleaned = {
+            "destination_id": str(day.destination_id) if day.destination_id else "",
+            "accommodation_id": str(day.accommodation_id) if day.accommodation_id else "",
+            "story": _text(edit.get("story"), MAX_TEXT, f"{label}.story"),
+            "photos": _photos(edit.get("photos"), {p["path"] for p in lib["photo_options"]}, f"{label}.photos"),
+            "lodge_text": _text(edit.get("lodge_text"), MAX_TEXT, f"{label}.lodge_text"),
+            "lodge_photos": _photos(edit.get("lodge_photos"), {p["path"] for p in lib["lodge_photo_options"]}, f"{label}.lodge_photos"),
+        }
+        if any(cleaned[k] for k in ("story", "photos", "lodge_text", "lodge_photos")):
+            days_out[str(day.day_number)] = cleaned
+
+    out = {}
+    if cover["intro"] or cover["photo"]:
+        out["cover"] = cover
+    if days_out:
+        out["days"] = days_out
+    return out

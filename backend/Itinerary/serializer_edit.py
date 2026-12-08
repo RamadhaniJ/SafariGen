@@ -456,6 +456,9 @@ class EditItinerarySerializer(serializers.Serializer):
                 status="DRAFT",
                 is_current=True,
                 based_on=old_version,
+                # Preview & Edit changes carry over (each day's edit only shows while
+                # that day keeps the same destination / lodge).
+                content_edits=old_version.content_edits or {},
                 change_summary=change_summary,
                 created_by=current_user,
                 

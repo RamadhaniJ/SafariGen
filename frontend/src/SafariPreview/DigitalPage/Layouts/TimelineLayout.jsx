@@ -7,12 +7,13 @@ import { motion } from "framer-motion";
 import { MapPin, ArrowDown, BedDouble } from "lucide-react";
 import { C, serif, reveal, dayId, dayRangeLabel, nightsLabel, formatLongDate, countriesWithFlags, EASE } from "../Cinematic/cinematic";
 import RouteMap from "../Cinematic/RouteMap";
-import { Chip, ActivityLine, activityRows, MealsLine, LodgeSummary, dayParts, prettyTag } from "./shared";
+import { Chip, CoverIntro, ActivityLine, activityRows, MealsLine, LodgeSummary, dayParts, prettyTag } from "./shared";
 
 export default function TimelineLayout({ clientInfo, days, heroImage, nights }) {
   return (
     <>
       <TimelineCover clientInfo={clientInfo} heroImage={heroImage} nights={nights} />
+      <CoverIntro clientInfo={clientInfo} />
       <div className="relative">
         {/* the line everything hangs on */}
         <span aria-hidden className="absolute bottom-0 left-5 top-0 w-px bg-fg-strong/15 sm:left-8 lg:left-12" />

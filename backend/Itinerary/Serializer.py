@@ -1,3 +1,4 @@
+from Itinerary.content_edits import apply_day_edits, cover_intro
 from rest_framework import serializers
 from django.db import transaction
 from django.core.exceptions import ValidationError
@@ -189,6 +190,7 @@ class BulkItineraryCreateSerializer(serializers.Serializer):
                 version_number = next_version_number,
                 is_current = True,
                 based_on = latest_version,
+                content_edits = (latest_version.content_edits if latest_version else None) or {},
                 status="DRAFT",
                 change_summary= change_summary,
                 created_by = getattr(self.context.get("request"), "user", None),
@@ -685,6 +687,7 @@ class ClientInformationPreviewSerializer(serializers.ModelSerializer):
     
 
     tour_title = serializers.SerializerMethodField()
+    cover_intro = serializers.SerializerMethodField()   # Preview & Edit: short letter under the cover
     tour_length = serializers.SerializerMethodField()
     tour_start_date = serializers.SerializerMethodField()
     
@@ -723,7 +726,7 @@ class ClientInformationPreviewSerializer(serializers.ModelSerializer):
     class Meta:
         model = ItineraryVersion
         fields = (
-            "tour_code", "tour_title", "tour_length", "tour_start_date",
+            "tour_code", "tour_title", "cover_intro", "tour_length", "tour_start_date",
 
             "safari_grand_total", "price_per_personal",
 
@@ -754,6 +757,9 @@ class ClientInformationPreviewSerializer(serializers.ModelSerializer):
     # NEW METHODS - Fallback kwa snapshot
     def get_tour_title(self, obj):
         return obj.snapshot_tour_title or obj.client_request.tour_title
+
+    def get_cover_intro(self, obj):
+        return cover_intro(obj)
 
     def get_tour_length(self, obj):
         return obj.snapshot_tour_length or obj.client_request.tour_length
@@ -872,9 +878,10 @@ class MainItineraryPreviewSerializer(serializers.Serializer):
         result = []
         for day in all_days:
             serializer = DayByDayPreviewSerializer(day, context = self.context)
-            result.append(serializer.data)
+            result.append(dict(serializer.data))
 
-        return result
+        # Texts and photos staff changed in Preview & Edit replace the automatic ones.
+        return apply_day_edits(obj, list(all_days), result, self.context.get("request"))
 
     
 
