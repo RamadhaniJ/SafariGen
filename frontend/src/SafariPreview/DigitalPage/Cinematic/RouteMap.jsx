@@ -41,20 +41,37 @@ const MAP_CSS = `
  * "Map" section: where the trip starts and ends, a table of days with the main
  * destination and lodge, and a real map with the route drawn stop by stop.
  */
-export default function RouteMap({ days, clientInfo }) {
+/*
+ * stacked:   map on top, table under it, one column (Journal and Timeline layouts)
+ * hideTitle: leave out the big "Map" heading (the layout shows its own label)
+ * plain:     no background band or outer padding (the Timeline layout places it)
+ */
+export default function RouteMap({ days, clientInfo, stacked = false, hideTitle = false, plain = false }) {
   const { stops, path } = useMemo(() => routeStops(days), [days]);
   const countries = countriesWithFlags(clientInfo?.country_visited);
   const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
-    <section id="route" className="relative px-4 py-20 sm:px-8 sm:py-24 lg:pl-44" style={{ background: C.band }}>
+    <section
+      id="route"
+      className={`relative scroll-mt-16 ${plain ? "" : stacked ? "px-4 py-8 sm:px-8 lg:pl-44" : "px-4 py-20 sm:px-8 sm:py-24 lg:pl-44"}`}
+      style={{ background: stacked ? "transparent" : C.band }}
+    >
       <style>{MAP_CSS}</style>
-      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,420px)_1fr] lg:items-start">
+      <div
+        className={
+          stacked
+            ? `flex flex-col-reverse gap-8 ${plain ? "max-w-4xl" : "mx-auto max-w-3xl"}`
+            : "mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,420px)_1fr] lg:items-start"
+        }
+      >
         {/* Left: start point, days table, end point */}
         <div>
-          <motion.h2 {...reveal(0)} className="text-4xl sm:text-5xl" style={{ ...serif, color: C.strong }}>
-            Map
-          </motion.h2>
+          {!hideTitle && (
+            <motion.h2 {...reveal(0)} className="text-4xl sm:text-5xl" style={{ ...serif, color: C.strong }}>
+              Map
+            </motion.h2>
+          )}
 
           {countries.length > 0 && (
             <motion.div {...reveal(0.06)} className="mt-6 flex flex-wrap gap-x-4 gap-y-2">

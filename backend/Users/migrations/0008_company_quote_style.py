@@ -13,6 +13,6 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='company',
             name='quote_style',
-            field=models.CharField(choices=[('dusk', 'Dusk: dark charcoal, modern headings (default)'), ('ivory', 'Ivory: warm light page, classic serif headings'), ('clean', 'Clean: bright light page, bold modern headings')], default='dusk', help_text='Look of the guest web page. Brand colours apply on top of it.', max_length=20, verbose_name='guest page style'),
+            field=models.CharField(choices=[('dusk', 'Dusk: cinematic layout, dark page (default)'), ('ivory', 'Ivory: journal layout, warm light page, serif titles'), ('clean', 'Clean: timeline layout, bright light page')], default='dusk', help_text='Layout and look of the guest web page. Brand colours apply on top of it.', max_length=20, verbose_name='guest page style'),
         ),
     ]

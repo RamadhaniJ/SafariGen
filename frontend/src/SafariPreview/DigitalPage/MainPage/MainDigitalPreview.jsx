@@ -23,6 +23,9 @@ import CinematicHero from "../Cinematic/CinematicHero";
 import DayNavigator from "../Cinematic/DayNavigator";
 import RouteMap from "../Cinematic/RouteMap";
 import DaySection from "../Cinematic/DaySection";
+// Other layouts, chosen by the company's style (looks.js → layout)
+import JournalLayout from "../Layouts/JournalLayout";
+import TimelineLayout from "../Layouts/TimelineLayout";
 
 import PricingBreakdownPage from "../../Pricing/PricingBreakD";
   
@@ -112,17 +115,27 @@ export default function PreviewDigitalPageItineraryMain() {
         onOpenPrice={() => setIsGuestPriceOpen(true)}
         onConfirm={handleConfirm}
         onStaffClose={isStaff ? () => navigate(`${navigateHelper}/quotes/list/`) : null}
+        solid={look.layout === "journal"}
+        sideMenu={look.layout !== "timeline"}
       />
-      <CinematicHero
-        clientInfo={client_info}
-        heroImage={heroPhoto}
-        nights={totalNights}
-        onExplore={() => document.getElementById("route")?.scrollIntoView({ behavior: "smooth" })}
-      />
-      <RouteMap days={days} clientInfo={client_info} />
-      {days.map((day, i) => (
-        <DaySection key={day.id} day={day} index={i} total={days.length} />
-      ))}
+      {look.layout === "journal" ? (
+        <JournalLayout clientInfo={client_info} days={days} heroImage={heroPhoto} nights={totalNights} />
+      ) : look.layout === "timeline" ? (
+        <TimelineLayout clientInfo={client_info} days={days} heroImage={heroPhoto} nights={totalNights} />
+      ) : (
+        <>
+          <CinematicHero
+            clientInfo={client_info}
+            heroImage={heroPhoto}
+            nights={totalNights}
+            onExplore={() => document.getElementById("route")?.scrollIntoView({ behavior: "smooth" })}
+          />
+          <RouteMap days={days} clientInfo={client_info} />
+          {days.map((day, i) => (
+            <DaySection key={day.id} day={day} index={i} total={days.length} />
+          ))}
+        </>
+      )}
       <div id="your-quote">
         <FooterDigitalSection safariData={safariData} client_id={client_id} version_id={version_id} />
       </div>

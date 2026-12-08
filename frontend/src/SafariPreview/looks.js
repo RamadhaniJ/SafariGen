@@ -1,8 +1,9 @@
 // Styles ("looks") for the guest web page.
 //
 // A manager picks one per company in Companies → Edit company → Style
-// (saved as Company.quote_style). A look sets the page background, card and text
-// colours and the heading font. The company's brand colours (brand.js) are applied
+// (saved as Company.quote_style). A look sets the page layout (cinematic / journal /
+// timeline, see DigitalPage/MainPage/MainDigitalPreview.jsx), the background, card
+// and text colours and the heading font. The company's brand colours (brand.js) are applied
 // on top of any look.
 //
 // Pages put lookFor(...).style on their outer element. That sets CSS variables which
@@ -15,8 +16,9 @@ const FONT_SERIF = "'Fraunces', Georgia, serif";
 
 export const LOOKS = {
   dusk: {
+    layout: "cinematic",
     label: "Dusk",
-    description: "Dark charcoal page, modern headings. Today's look.",
+    description: "Cinematic layout: dark page, full-screen photos. Today's look.",
     light: false,
     swatch: { page: "#262827", panel: "#2E3130", text: "#F5F5F2" },
     vars: {
@@ -37,8 +39,9 @@ export const LOOKS = {
     },
   },
   ivory: {
+    layout: "journal",
     label: "Ivory",
-    description: "Warm light page, classic serif headings.",
+    description: "Journal layout: warm light page, framed cover, serif titles, big photos.",
     light: true,
     swatch: { page: "#FAF7F1", panel: "#FFFFFF", text: "#2B2823" },
     vars: {
@@ -60,8 +63,9 @@ export const LOOKS = {
     },
   },
   clean: {
+    layout: "timeline",
     label: "Clean",
-    description: "Bright light page, bold modern headings.",
+    description: "Timeline layout: bright page, full-width cover, days along a line.",
     light: true,
     swatch: { page: "#F6F7F9", panel: "#FFFFFF", text: "#181B20" },
     vars: {

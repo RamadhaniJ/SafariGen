@@ -84,8 +84,10 @@ Other things noticed while reading (not yet fixed):
   `frontend/src/SafariPreview/brand.js` turns them into CSS variables, and Tailwind has the colours
   `brand`, `brand-dark`, `brand2`, `brand2-light` (`tailwind.config.js`). Use those instead of
   hard-coded greens/golds on guest-facing pages. Defaults: web page green, PDF gold.
-- Guest web page styles: `Company.quote_style` = `dusk` (default, today's dark look), `ivory`
-  (light, serif headings) or `clean` (light, bold sans), picked in Companies → Edit company → Style
+- Guest web page styles: `Company.quote_style` = `dusk` (default: Cinematic layout, dark), `ivory`
+  (Journal layout: framed cover, serif titles, stacked photos, lodge overview; `DigitalPage/Layouts/JournalLayout.jsx`)
+  or `clean` (Timeline layout: full-width cover, days along a line; `Layouts/TimelineLayout.jsx`;
+  shared pieces in `Layouts/shared.jsx`), picked in Companies → Edit company → Style
   (or the admin). Sent as `client_info.company_quote_style`; `frontend/src/SafariPreview/looks.js`
   turns it into CSS variables read by `C` in `Cinematic/cinematic.js` and the Tailwind colours
   `page`, `panel`, `band`, `fg`, `fg-strong`, `fg-muted`. Text on photos stays white in every style.
