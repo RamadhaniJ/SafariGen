@@ -4,10 +4,11 @@ import api from '../../Apis/api';
 import GlobalLoader from '../../Component/Loader';
 import {
   Calculator, Users, Calendar, MapPin, Car,
-  Utensils, Activity, FileText, Printer, Sparkles,
+  Utensils, Activity, FileText, Printer, RefreshCw,
   TrendingUp, Wallet, Hotel, Download
 } from 'lucide-react';
 import PricingDownloadToPdf from './DownloadPdf';
+import { BTN } from '../DigitalPage/Cinematic/cinematic';
 
 /* ============================================================
    HELPERS
@@ -146,8 +147,8 @@ export default function PricingBreakdownPage({ client_id, version_id, safariData
           <p className="text-sm text-stone-500 mb-6 leading-relaxed">
             Pricing for this itinerary hasn't been generated.
           </p>
-          <button onClick={fetchPricingBreakdown} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-stone-900 text-white text-sm font-medium hover:bg-stone-800 transition shadow-sm">
-            <Sparkles className="w-4 h-4" /> Generate Pricing
+          <button onClick={fetchPricingBreakdown} className={`${BTN.base} ${BTN.primary}`}>
+            <RefreshCw className="w-4 h-4" /> Generate Pricing
           </button>
         </div>
       </div>
@@ -197,7 +198,7 @@ export default function PricingBreakdownPage({ client_id, version_id, safariData
                 <button
                   onClick={handleDownloadPdf}
                   disabled={isGeneratingPdf}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#1F6B43] text-white text-sm font-semibold hover:bg-[#185436] transition shadow-lg shadow-black/20 self-start md:self-auto disabled:opacity-70 disabled:cursor-not-allowed"
+                  className={`${BTN.base} ${BTN.primary} self-start md:self-auto`}
                 >
                   {isGeneratingPdf ? 'Processing...' : <><Download className="w-4 h-4" /> Download PDF</>}
                 </button>

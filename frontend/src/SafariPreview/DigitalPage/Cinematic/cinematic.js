@@ -14,6 +14,16 @@ export const C = {
 };
 
 // Headings: plain, bold sans (the page used a serif before).
+// Every button on the guest page uses these, so they all share one shape:
+// 6px corners, same height and text size. Pick one colour style per button.
+export const BTN = {
+  base: "inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+  primary: "bg-[#1F6B43] text-white hover:bg-[#185436]",                       // main action
+  outline: "border border-white/30 text-white hover:bg-white/10",               // second action, dark background
+  outlineLight: "border border-stone-300 text-stone-800 hover:bg-stone-100",    // second action, white background
+  icon: "inline-flex items-center justify-center rounded-md p-2 transition-colors", // icon-only (close ✕)
+};
+
 export const serif = { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 700, letterSpacing: "-0.01em" };
 
 // Easing used for every reveal so the page moves as one piece.

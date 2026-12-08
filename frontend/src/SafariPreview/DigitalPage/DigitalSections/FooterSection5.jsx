@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { toast } from "react-toastify";
 import api from "../../../Apis/api";
+import { BTN } from "../Cinematic/cinematic";
 import PriceBreakdownSideBarSubSection from "../SubSections/SideBar-Pricing";
 import {
   FacebookIcon,
@@ -207,11 +208,7 @@ export default function FooterDigitalSection({
                 type="button"
                 disabled={downloading}
                 onClick={handleDownloadPdf}
-                className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-[#202221] transition-all duration-300 ${
-                  downloading
-                    ? "cursor-not-allowed bg-[#4FAE74]/50"
-                    : "cursor-pointer bg-[#4FAE74] hover:bg-[#7CC79A] hover:shadow-lg hover:shadow-[#4FAE74]/20"
-                }`}
+                className={`${BTN.base} ${BTN.primary}`}
               >
                 {downloading ? (
                   <>
@@ -229,7 +226,7 @@ export default function FooterDigitalSection({
               <button
                 type="button"
                 onClick={handleBookingConfirmation}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#FBF8F1]/25 bg-transparent px-6 py-3 text-sm font-semibold text-[#FBF8F1] transition-all duration-300 hover:border-[#FBF8F1] hover:bg-[#FBF8F1] hover:text-[#202221]"
+                className={`${BTN.base} ${BTN.outline}`}
               >
                 Confirm booking
               </button>
@@ -366,9 +363,7 @@ function ContactRow({ Icon, label, value, href }) {
   if (!value) return null;
   const content = (
     <div className="flex items-start gap-3">
-      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#4FAE74]/10 text-[#4FAE74] transition-colors group-hover:bg-[#4FAE74] group-hover:text-[#202221]">
-        <Icon className="h-4 w-4" />
-      </span>
+      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-[#4FAE74]" />
       <div className="min-w-0">
         <span className="block text-xs text-[#FBF8F1]/40">{label}</span>
         <p className="truncate text-sm font-medium text-[#FBF8F1]/90">

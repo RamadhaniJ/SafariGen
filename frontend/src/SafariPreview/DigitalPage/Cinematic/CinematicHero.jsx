@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import { ArrowDown } from "lucide-react";
-import { C, EASE, serif, formatLongDate, countriesWithFlags } from "./cinematic";
+import { C, BTN, EASE, serif, formatLongDate, countriesWithFlags } from "./cinematic";
 
 /**
  * First screen: full photo with a slow zoom, then the essentials on top —
@@ -137,28 +137,20 @@ export default function CinematicHero({ clientInfo, heroImage, nights, onExplore
         )}
       </motion.div>
 
-      {/* round "Tour preview" button that scrolls to the map */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center">
-      <motion.button
-        type="button"
-        onClick={onExplore}
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1.4, duration: 0.8, ease: EASE }}
-        className="group pointer-events-auto flex h-[92px] w-[184px] flex-col items-center justify-center gap-1.5 rounded-t-full border border-b-0 pt-3 text-[11px] font-semibold uppercase tracking-[0.2em] backdrop-blur-md transition hover:bg-white/10"
-        style={{ borderColor: "rgba(255,255,255,0.35)", color: "#fff", background: "rgba(38,40,39,0.35)" }}
-        aria-label="Tour preview: go to the map"
-      >
-        <motion.span
-          animate={still ? {} : { y: [0, 5, 0] }}
-          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-          className="flex h-8 w-8 items-center justify-center rounded-full"
-          style={{ background: C.deep }}
+      {/* "Tour preview" button that scrolls to the map */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-10 z-10 flex justify-center">
+        <motion.button
+          type="button"
+          onClick={onExplore}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1.4, duration: 0.8, ease: EASE }}
+          className={`${BTN.base} ${BTN.primary} pointer-events-auto`}
+          aria-label="Tour preview: go to the map"
         >
-          <ArrowDown className="h-4 w-4 text-white" />
-        </motion.span>
-        Tour preview
-      </motion.button>
+          Tour preview
+          <ArrowDown className="h-4 w-4" />
+        </motion.button>
       </div>
     </section>
   );

@@ -7,6 +7,7 @@ import {
   ChevronRight, Award, Compass, Sun, Moon, Sunrise,
   Calculator, X
 } from "lucide-react";
+import { BTN } from "../Cinematic/cinematic";
 import { AuthenticationContext } from "../../../Apis/AuthProvider";
 import api from "../../../Apis/api";
 import GlobalLoader from "../../../Component/Loader";
@@ -132,16 +133,12 @@ export default function PreviewDigitalPageItineraryMain() {
           type="button"
           onClick={() => setIsPricingOpen(true)}
           aria-label="Open the pricing breakdown (staff only)"
-          className="group fixed bottom-5 right-5 z-40 flex items-center gap-3 rounded-md border py-2.5 pl-2.5 pr-4 text-left shadow-[0_14px_40px_-12px_rgba(0,0,0,0.7)] backdrop-blur-xl transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-          style={{ background: "rgba(31,107,67,0.95)", borderColor: "rgba(255,255,255,0.18)" }}
+          title="Only you can see this button; guests don't"
+          className={`${BTN.base} ${BTN.primary} fixed bottom-5 right-5 z-40 border border-white/20 shadow-lg`}
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded bg-white/15">
-            <Calculator className="h-[18px] w-[18px] text-white" />
-          </span>
-          <span className="leading-tight">
-            <span className="block text-[13.5px] font-bold text-white">Pricing breakdown</span>
-            <span className="block text-[11px] text-white/70">Staff only · hidden from the guest</span>
-          </span>
+          <Calculator className="h-4 w-4" />
+          Pricing breakdown
+          <span className="font-normal text-white/70">· staff only</span>
         </button>
       )}
 

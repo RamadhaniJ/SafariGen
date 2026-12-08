@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
 import { Menu, X, Receipt, CheckCircle2, Copy, Check } from "lucide-react";
 import { toast } from "react-toastify";
-import { C, EASE, serif, dayId, dayRangeLabel, money } from "./cinematic";
+import { C, BTN, EASE, serif, dayId, dayRangeLabel, money } from "./cinematic";
 
 /**
  * Slim bar pinned to the top: company, where you are in the trip, a reading
@@ -111,17 +111,15 @@ export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice
             <button
               type="button"
               onClick={onOpenPrice}
-              className="hidden items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition hover:bg-white/5 sm:inline-flex"
-              style={{ borderColor: "rgba(93,187,130,0.45)", color: C.cream }}
+              className={`${BTN.base} ${BTN.outline} hidden sm:inline-flex`}
             >
-              <Receipt className="h-4 w-4" style={{ color: C.gold }} />
+              <Receipt className="h-4 w-4" />
               {money(grandTotal)}
             </button>
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="inline-flex items-center lg:hidden gap-2 rounded-full px-4 py-2 text-sm font-semibold"
-              style={{ background: C.deep, color: "#fff" }}
+              className={`${BTN.base} ${BTN.primary} lg:hidden`}
               aria-label="Open trip menu"
             >
               <Menu className="h-4 w-4" />
@@ -132,8 +130,7 @@ export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice
                 type="button"
                 onClick={onStaffClose}
                 title="Close the preview and go back to the quotes list (staff only)"
-                className="inline-flex items-center gap-2 rounded-md border px-3.5 py-2 text-sm font-semibold transition hover:bg-white/10"
-                style={{ borderColor: "rgba(255,255,255,0.28)", color: "#fff", background: "rgba(38,40,39,0.55)" }}
+                className={`${BTN.base} ${BTN.outline}`}
               >
                 <X className="h-4 w-4" />
                 <span className="hidden sm:inline">Close</span>
@@ -202,7 +199,7 @@ export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice
                   <p className="text-[11px] uppercase tracking-[0.25em]" style={{ color: C.gold }}>Your journey</p>
                   <p className="mt-1 text-xl" style={{ ...serif, color: C.cream }}>{clientInfo?.tour_title}</p>
                 </div>
-                <button type="button" onClick={() => setOpen(false)} className="rounded-full p-2 hover:bg-white/5" aria-label="Close menu">
+                <button type="button" onClick={() => setOpen(false)} className={`${BTN.icon} hover:bg-white/10`} aria-label="Close menu">
                   <X className="h-5 w-5" style={{ color: C.cream }} />
                 </button>
               </div>
@@ -239,17 +236,15 @@ export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice
                 <button
                   type="button"
                   onClick={() => { setOpen(false); onOpenPrice(); }}
-                  className="flex w-full items-center justify-between rounded-md border px-4 py-3 text-sm font-semibold"
-                  style={{ borderColor: C.line, color: C.cream }}
+                  className={`${BTN.base} ${BTN.outline} w-full !justify-between`}
                 >
-                  <span className="flex items-center gap-2"><Receipt className="h-4 w-4" style={{ color: C.gold }} /> Price details</span>
+                  <span className="flex items-center gap-2"><Receipt className="h-4 w-4" /> Price details</span>
                   {money(grandTotal)}
                 </button>
                 <button
                   type="button"
                   onClick={() => { setOpen(false); onConfirm(); }}
-                  className="flex w-full items-center justify-center gap-2 rounded-md px-4 py-3 text-sm font-bold"
-                  style={{ background: C.deep, color: "#fff" }}
+                  className={`${BTN.base} ${BTN.primary} w-full`}
                 >
                   <CheckCircle2 className="h-4 w-4" /> Confirm safari
                 </button>

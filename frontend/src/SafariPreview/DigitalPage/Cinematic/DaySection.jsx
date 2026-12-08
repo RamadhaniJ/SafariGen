@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import {
-  MapPin, Sparkles, BedDouble, UtensilsCrossed, Route, ArrowRight,
+  MapPin, Plus, BedDouble, Utensils, CalendarDays, ArrowRight,
 } from "lucide-react";
 import { C, serif, reveal, dayId, dayRangeLabel, nightsLabel, splitMeals, firstPhoto, money } from "./cinematic";
 
@@ -66,7 +66,7 @@ export default function DaySection({ day, index, total }) {
         <div className="mx-auto max-w-3xl space-y-5">
           {story.length > 0 && (
             <Card delay={0}>
-              <Eyebrow icon={Route}>{dayRangeLabel(day)} · {nightsLabel(day.nights_number || 1)}</Eyebrow>
+              <Eyebrow icon={CalendarDays}>{dayRangeLabel(day)} · {nightsLabel(day.nights_number || 1)}</Eyebrow>
               <div className="mt-4 space-y-4 text-[16px] leading-relaxed" style={{ color: "rgba(255,255,255,0.86)" }}>
                 {story.map((p, i) => <p key={i}>{p}</p>)}
               </div>
@@ -91,7 +91,7 @@ export default function DaySection({ day, index, total }) {
 
           {(meals.length > 0 || (day.optional_meals || []).length > 0) && (
             <Card delay={0.05}>
-              <Eyebrow icon={UtensilsCrossed}>Meals</Eyebrow>
+              <Eyebrow icon={Utensils}>Meals</Eyebrow>
               {meals.length > 0 && (
                 <div className="mt-4 flex flex-wrap gap-2">
                   {meals.map((m) => (
@@ -101,7 +101,7 @@ export default function DaySection({ day, index, total }) {
               )}
               {(day.optional_meals || []).map((m) => (
                 <p key={m.id} className="mt-4 flex items-center justify-between gap-4 text-sm" style={{ color: C.cream }}>
-                  <span className="flex items-center gap-2"><Sparkles className="h-4 w-4" style={{ color: C.gold }} /> {m.meal_name} <span style={{ color: C.muted }}>(optional)</span></span>
+                  <span className="flex items-center gap-2"><Plus className="h-4 w-4" style={{ color: C.gold }} /> {m.meal_name} <span style={{ color: C.muted }}>(optional)</span></span>
                   {Number(m.price) > 0 && <span style={{ color: C.goldSoft }}>{money(m.price)} per person</span>}
                 </p>
               ))}
@@ -128,9 +128,7 @@ function Card({ children, delay = 0 }) {
 function Eyebrow({ icon: Icon, children }) {
   return (
     <p className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.22em]" style={{ color: C.gold }}>
-      <span className="flex h-7 w-7 items-center justify-center rounded-full" style={{ background: "rgba(93,187,130,0.14)" }}>
-        <Icon className="h-3.5 w-3.5" />
-      </span>
+      <Icon className="h-4 w-4" />
       {children}
     </p>
   );
@@ -160,9 +158,7 @@ function ActivitiesBox({ day, included, optional }) {
       {optional.length > 0 && (
         <div className="p-6 sm:px-8" style={{ background: "rgba(38,40,39,0.92)" }}>
           <p className="flex items-center gap-2.5 text-lg font-bold text-white">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full" style={{ background: C.deep }}>
-              <Sparkles className="h-3.5 w-3.5 text-white" />
-            </span>
+            <Plus className="h-5 w-5 text-white" />
             Optional
           </p>
           <ul className="mt-4 space-y-3.5">
