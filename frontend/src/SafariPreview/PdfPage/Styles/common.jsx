@@ -1,0 +1,123 @@
+// Pieces shared by the three PDF designs (DuskPdf, IvoryPdf, CleanPdf).
+//
+// Page rules (Chromium print):
+// - Every page has no top margin and a bottom margin where the backend draws the footer
+//   (pdf_footer_html in Itinerary/pdf_view.py). `.sheet` starts a new page.
+// - `.pad` adds the top/side space. Its top padding is repeated on every page the block runs
+//   onto (box-decoration-break: clone), so a sheet can open with a full-bleed photo at the
+//   very top of the page and still have a margin on its next pages.
+// - `.pdf-full` is a whole page with no margins (covers): the CSS named page `full`.
+
+export const BRAND = "rgb(var(--brand-rgb))";
+export const BRAND_DARK = "rgb(var(--brand-dark-rgb))";
+export const BRAND2 = "rgb(var(--brand2-rgb))";
+export const brandA = (a) => `rgb(var(--brand-rgb) / ${a})`;
+
+export const pageCss = (paper) => `
+  @page { size: A4; margin: 0 0 58px 0; }
+  @page full { margin: 0; }
+  html, body { background: ${paper} !important; margin: 0; }
+  .pdf-doc { width: 210mm; margin: 0 auto; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+             font-kerning: normal; text-rendering: geometricPrecision; }
+  .pdf-full { page: full; position: relative; width: 210mm; height: 297mm; overflow: hidden; break-before: page; break-after: page; }
+  .pdf-full:first-child, .pdf-doc > style + .pdf-full { break-before: auto; }
+  .pdf-full:last-child { break-after: auto; height: 296mm; }
+  .sheet { break-before: page; position: relative; }
+  .pad { padding: 15mm 18mm 0; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .keep { break-inside: avoid; }
+  .pdf-doc h1, .pdf-doc h2, .pdf-doc h3, .pdf-doc h4 { break-after: avoid; }
+  .pdf-doc img { display: block; }
+  .cols-2 { column-count: 2; column-gap: 8mm; }
+  .cols-2 > * { break-inside: avoid; }
+  .hyph { hyphens: auto; -webkit-hyphens: auto; text-align: justify; }
+  /* empty app boxes after the document (toasts) would otherwise start a blank last page */
+  .Toastify, section[aria-label^="Notifications"] { display: none !important; }
+  @media screen { .pdf-doc { box-shadow: 0 0 0 1px #ddd; } }
+`;
+
+/** Extra web fonts per design. Loaded only on the print page. */
+export const FONT_URLS = {
+  dusk: "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&display=block",
+  ivory: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=block",
+  clean: "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&display=block",
+};
+
+/** Font faces to wait for before the PDF is taken (see DownloadPdf.jsx). */
+export const FONT_FACES = {
+  dusk: ["900 40px 'Playfair Display'", "italic 400 20px 'Playfair Display'", "700 20px 'Playfair Display'"],
+  ivory: ["600 40px 'Cormorant Garamond'", "italic 500 20px 'Cormorant Garamond'", "400 14px 'EB Garamond'", "italic 400 14px 'EB Garamond'"],
+  clean: ["900 40px 'Inter Tight'", "700 20px 'Inter Tight'", "400 14px 'Inter'", "600 14px 'Inter'"],
+};
+
+export const Photo = ({ src, className = "", style }) =>
+  src ? (
+    <img src={src} alt="" loading="eager" decoding="sync" className={`h-full w-full object-cover ${className}`} style={style} />
+  ) : (
+    <div className={`h-full w-full ${className}`} style={{ background: "rgba(0,0,0,0.08)", ...style }} />
+  );
+
+export function Logo({ m, className = "h-10", color = BRAND, style }) {
+  if (m.logo) return <img src={m.logo} alt={m.company} className={`${className} w-auto object-contain`} style={style} />;
+  return <span className="text-[13px] font-bold uppercase tracking-[0.2em]" style={{ color, ...style }}>{m.company}</span>;
+}
+
+export const webHost = (url) => (url || "").replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+
+/**
+ * The route, drawn from the destinations' coordinates (used when the quote has no saved
+ * Mapbox map). `look` sets the colours and font.
+ */
+export function RouteSketch({ route, look }) {
+  const { stops, path } = route;
+  if (!stops.length) return null;
+  const { bg, grid, line = BRAND, dot = BRAND, label, font, halo = bg, dashed = true, gridStep = 10 } = look;
+  const W = 600, H = 340, P = 52;
+  const lats = stops.map((s) => s.lat), lngs = stops.map((s) => s.lng);
+  const [minLat, maxLat, minLng, maxLng] = [Math.min(...lats), Math.max(...lats), Math.min(...lngs), Math.max(...lngs)];
+  const span = Math.max(maxLat - minLat, maxLng - minLng, 0.5);
+  const scale = Math.min((W - 2 * P) / span, (H - 2 * P) / span);
+  const cx = (minLng + maxLng) / 2, cy = (minLat + maxLat) / 2;
+  const xy = (lat, lng) => [W / 2 + (lng - cx) * scale, H / 2 - (lat - cy) * scale];
+  const pts = path.map(([la, ln]) => xy(la, ln).join(",")).join(" ");
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" style={{ background: bg }}>
+      {grid &&
+        Array.from({ length: gridStep + 1 }).map((_, i) => (
+          <g key={i}>
+            <line x1={(i * W) / gridStep} y1="0" x2={(i * W) / gridStep} y2={H} stroke={grid} strokeWidth="0.75" />
+            <line x1="0" y1={(i * H) / gridStep} x2={W} y2={(i * H) / gridStep} stroke={grid} strokeWidth="0.75" />
+          </g>
+        ))}
+      <polyline points={pts} fill="none" stroke={line} strokeWidth="2.5" strokeDasharray={dashed ? "7 6" : undefined} strokeLinecap="round" strokeLinejoin="round" />
+      {stops.map((s) => {
+        const [x, y] = xy(s.lat, s.lng);
+        const right = x < W - 180;
+        return (
+          <g key={s.key}>
+            <circle cx={x} cy={y} r="12" fill={dot} stroke={halo} strokeWidth="3" />
+            <text x={x} y={y + 4.2} textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#fff" fontFamily={font}>{s.number}</text>
+            <text x={right ? x + 19 : x - 19} y={y + 4.5} textAnchor={right ? "start" : "end"} fontSize="13" fontWeight="700"
+              fill={label} fontFamily={font} stroke={halo} strokeWidth="4" paintOrder="stroke">{s.name}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+/** The saved Mapbox map, else the drawn route. */
+export function RouteMap({ m, look, className = "" }) {
+  return (
+    <div className={className}>
+      {m.mapImage ? <img src={m.mapImage} alt="Route map" className="block w-full" /> : <RouteSketch route={m.route} look={look} />}
+    </div>
+  );
+}
+
+/** Letter font size that keeps a long Preview & Edit letter on one page. */
+export const letterSize = (m, base) => {
+  const chars = m.letter.join(" ").length;
+  if (chars > 2200) return base - 2.5;
+  if (chars > 1400) return base - 1.5;
+  return base;
+};

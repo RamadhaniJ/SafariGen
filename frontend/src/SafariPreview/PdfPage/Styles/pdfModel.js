@@ -58,6 +58,46 @@ const addDays = (iso, n) => {
 
 const paragraphs = (text) => (text || "").split(/\n+/).map((p) => p.trim()).filter(Boolean);
 
+// Time-of-day groups for a day's included activities, in the order of the day.
+const MOMENT_ORDER = ["5_FULL_DAY", "1_MORNING", "2_AFTERNOON", "3_EVENING", "4_NIGHT"];
+const MOMENT_LABEL = { "5_FULL_DAY": "Full day", "1_MORNING": "Morning", "2_AFTERNOON": "Afternoon", "3_EVENING": "Evening", "4_NIGHT": "Night" };
+
+function momentsOf(parts) {
+  const groups = new Map();
+  for (const a of parts.included) {
+    const key = MOMENT_ORDER.includes(a.moment) ? a.moment : "";
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push({ id: a.id, name: a.activity_type_name, place: placeOf(a) });
+  }
+  return [...groups.entries()]
+    .sort((x, y) => (MOMENT_ORDER.indexOf(x[0]) + 10) % 10 - (MOMENT_ORDER.indexOf(y[0]) + 10) % 10)
+    .map(([key, items]) => ({ key: key || "day", label: MOMENT_LABEL[key] || "During the day", items }));
+}
+
+function coords(lat, lng) {
+  if (lat == null || lng == null) return "";
+  const f = (v, pos, neg) => {
+    const a = Math.abs(v);
+    const d = Math.floor(a);
+    const m = Math.round((a - d) * 60);
+    return `${d}°${String(m).padStart(2, "0")}′ ${v < 0 ? neg : pos}`;
+  };
+  return `${f(lat, "N", "S")} · ${f(lng, "E", "W")}`;
+}
+
+function firstSentence(text) {
+  const m = (text || "").match(/^(.{40,180}?[.!?])(\s|$)/);
+  return m ? m[1] : "";
+}
+
+export function roman(n) {
+  const map = [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
+  let out = "";
+  let v = Math.max(0, Math.floor(n || 0));
+  for (const [k, r] of map) while (v >= k) { out += r; v -= k; }
+  return out;
+}
+
 export function buildPdfModel(safariData) {
   const it = safariData?.itinerary || {};
   const ci = it.client_info || {};
@@ -87,8 +127,22 @@ export function buildPdfModel(safariData) {
 
   const dayItems = days.map((d) => {
     const parts = dayParts(d);
-    return { day: d, parts, label: dayRangeLabel(d), nights: nightsLabel(parts.nights) };
+    const lastNo = d.day_number + parts.nights - 1;
+    return {
+      day: d,
+      parts,
+      label: dayRangeLabel(d),
+      short: lastNo > d.day_number ? `${d.day_number}–${lastNo}` : String(d.day_number),
+      nights: nightsLabel(parts.nights),
+      moments: momentsOf(parts),
+      coords: coords(parts.dest.latitude, parts.dest.longitude),
+      lodgeText: paragraphs(d.accommodation_description),
+      quote: firstSentence(parts.story[0]),
+    };
   });
+  const places = new Set(dayItems.map((x) => x.parts.dest.name).filter(Boolean));
+  const lodges = new Set(dayItems.map((x) => x.parts.acc?.name).filter(Boolean));
+  const parks = new Set(dayItems.filter((x) => ["Park", "Mountain"].includes(x.parts.dest.destination_type)).map((x) => x.parts.dest.name));
 
   // Optional extras: priced optional activities and meals, in day order.
   const extras = [];
@@ -143,6 +197,15 @@ export function buildPdfModel(safariData) {
     perPerson: Number(prices.price_per_person ?? ci.price_per_personal) || 0,
     mapImage: prices.map_image || "",
     route: routeStops(days),
+    startCoords: dayItems[0]?.coords || "",
+    stats: {
+      days: tourDays,
+      nights: Math.max(0, tourDays - 1),
+      places: places.size,
+      parks: parks.size,
+      lodges: lodges.size,
+    },
+    year: startIso ? Number(startIso.slice(0, 4)) : null,
     days: dayItems,
     extras,
     contacts,

@@ -6,6 +6,20 @@ import { useParams, useSearchParams } from "react-router-dom";
 import api from "../../../Apis/api";
 import PdfStyled from "../Styles/PdfStyled";
 import { buildPdfModel } from "../Styles/pdfModel";
+import { FONT_FACES } from "../Styles/common";
+
+/** Wait for the design's web fonts (stylesheet first, then each face it uses). */
+async function waitForDesignFonts() {
+  const link = document.querySelector("link[data-pdf-fonts]");
+  if (link && !link.sheet) {
+    await new Promise((res) => { link.addEventListener("load", res, { once: true }); link.addEventListener("error", res, { once: true }); });
+  }
+  const style = document.querySelector("[data-pdf-style]")?.getAttribute("data-pdf-style");
+  if (document.fonts) {
+    await Promise.all((FONT_FACES[style] || []).map((f) => document.fonts.load(f).catch(() => null)));
+    await document.fonts.ready;
+  }
+}
 
 // The old one-look PDF sections (../PdfSections/*) are no longer used. Kept until the
 // new per-style PDF (../Styles/PdfStyled.jsx) is approved.
@@ -49,17 +63,13 @@ export default function ItineraryDownloadToPdf() {
               img.onerror = res;
             })
       );
-      Promise.all(promises).then(() => {
-        // Subiri fonts pia
-        if (document.fonts && document.fonts.ready) {
-          document.fonts.ready.then(() => {
-            window.__PDF_READY__ = true;
-            console.log("[PrintPdfPage] ✅ Ready for PDF");
-          });
-        } else {
+      // Kisha subiri fonts za design (zinapakiwa kwenye print page pekee), max 10 s
+      Promise.all(promises)
+        .then(() => Promise.race([waitForDesignFonts(), new Promise((res) => setTimeout(res, 10000))]))
+        .then(() => {
           window.__PDF_READY__ = true;
-        }
-      });
+          console.log("[PrintPdfPage] ✅ Ready for PDF");
+        });
     }
   }, [safariData]);
 
