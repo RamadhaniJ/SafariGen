@@ -57,6 +57,7 @@ export default function FooterDigitalSection({
   client_id,
   version_id,
   onConfirmBooking,
+  booked = false,
 }) {
   const { itinerary } = safariData || {};
   const { client_info = {}, map_image_url = {} } = itinerary || {};
@@ -226,9 +227,10 @@ export default function FooterDigitalSection({
               <button
                 type="button"
                 onClick={handleBookingConfirmation}
-                className={`${BTN.base} ${BTN.outlineTheme}`}
+                disabled={booked}
+                className={`${BTN.base} ${BTN.outlineTheme} disabled:opacity-60`}
               >
-                Confirm booking
+                {booked ? "Booking confirmed ✓" : "Confirm booking"}
               </button>
             </div>
           </div>

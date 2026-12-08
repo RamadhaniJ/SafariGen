@@ -105,6 +105,11 @@ Other things noticed while reading (not yet fixed):
   the library only. Stored in `ItineraryVersion.content_edits` (`Itinerary/content_edits.py`, API
   `GET/PUT /api/itinerary/content/<version_id>/`), applied to the guest page and PDF data, and copied to the next
   version; a day's edit is ignored once that day gets another destination (lodge edits: another lodge).
+- Confirm booking (guest page buttons → `ConfirmBookingDialog.jsx` → `POST /api/itinerary/confirm-booking/<client_request_id>/<version_id>/`,
+  `Itinerary/booking.py`, no sign-in): marks the version ACCEPTED (price frozen), emails the company (company email, else
+  the owner's; copy to the quote's creator; reply goes to the guest) and sends the guest a copy. Clicking an accepted quote
+  again sends nothing. If the company email fails nothing is saved (502). Emails go out from `DEFAULT_FROM_EMAIL`
+  (Gmail SMTP, `EMAIL_HOST_USER`/`EMAIL_HOST_PASSWORD`), shown with the company's name.
 - Logging out doesn't clear the sign-in cookies (`delete_cookie` without
   `samesite="None"`/`secure`), so a stale session keeps showing "Session Ended".
 - Rendering a PDF is slow and uneven (17–108 s locally, 8–9 MB files), mostly

@@ -16,6 +16,7 @@ import GlobalLoader from "../../../Component/Loader";
 
 import FooterDigitalSection from "../DigitalSections/FooterSection5";
 import PriceBreakdownSideBarSubSection from "../SubSections/SideBar-Pricing";
+import ConfirmBookingDialog from "../SubSections/ConfirmBookingDialog";
 
 // Cinematic guest page (dark, full-screen photos, scroll animations)
 import { C } from "../Cinematic/cinematic";
@@ -37,6 +38,8 @@ export default function PreviewDigitalPageItineraryMain() {
 
   const [isPricingOpen, setIsPricingOpen] = useState(false);
   const [isGuestPriceOpen, setIsGuestPriceOpen] = useState(false);
+  const [bookingOpen, setBookingOpen] = useState(false);
+  const [bookedNow, setBookedNow] = useState(false);
   
   const navigate = useNavigate();
   // Style design page previews: ?style=ivory&primary=C46C08&secondary=96BB5D&embed=1
@@ -109,8 +112,13 @@ export default function PreviewDigitalPageItineraryMain() {
 
   const isStaff = !embedded && isAuthenticated && (userRole === "STAFF" || userRole === "MANAGER");
 
-  const handleConfirm = () =>
-    toast.info("Booking feature opening soon! Contact host to confirm instantly.");
+  // Confirm booking: quote becomes Accepted, the company and the guest get an email.
+  const booked = bookedNow || safariData?.version_info?.status === "ACCEPTED";
+  const handleConfirm = () => {
+    if (embedded) return toast.info("This is a preview: booking is turned off here.");
+    setIsGuestPriceOpen(false);
+    setBookingOpen(true);
+  };
 
   // Company style (Dusk / Ivory / Clean) and brand colours (or the default green) for this page.
   const look = lookFor(client_info);
@@ -126,6 +134,7 @@ export default function PreviewDigitalPageItineraryMain() {
         grandTotal={map_image_url?.grand_total}
         onOpenPrice={() => setIsGuestPriceOpen(true)}
         onConfirm={handleConfirm}
+        booked={booked}
         onStaffClose={isStaff ? () => navigate(`${navigateHelper}/quotes/list/`) : null}
         solid={look.layout === "journal"}
         sideMenu={look.layout !== "timeline"}
@@ -150,11 +159,23 @@ export default function PreviewDigitalPageItineraryMain() {
         </>
       )}
       <div id="your-quote">
-        <FooterDigitalSection safariData={{ ...safariData, itinerary: { ...itinerary, client_info } }} client_id={client_id} version_id={version_id} />
+        <FooterDigitalSection safariData={{ ...safariData, itinerary: { ...itinerary, client_info } }} client_id={client_id} version_id={version_id} onConfirmBooking={handleConfirm} booked={booked} />
       </div>
 
       {isGuestPriceOpen && (
-        <PriceBreakdownSideBarSubSection safariData={safariData} onClose={() => setIsGuestPriceOpen(false)} />
+        <PriceBreakdownSideBarSubSection safariData={safariData} onClose={() => setIsGuestPriceOpen(false)} onConfirm={handleConfirm} booked={booked} />
+      )}
+
+      {bookingOpen && (
+        <ConfirmBookingDialog
+          clientInfo={client_info}
+          total={map_image_url?.grand_total}
+          clientId={client_id}
+          versionId={version_id}
+          isStaff={isStaff}
+          onClose={() => setBookingOpen(false)}
+          onConfirmed={() => setBookedNow(true)}
+        />
       )}
 
       
