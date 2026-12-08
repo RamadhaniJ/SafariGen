@@ -52,7 +52,7 @@ export default function RouteMap({ days, clientInfo }) {
       <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,420px)_1fr] lg:items-start">
         {/* Left: start point, days table, end point */}
         <div>
-          <motion.h2 {...reveal(0)} className="text-4xl sm:text-5xl" style={{ ...serif, color: "#fff" }}>
+          <motion.h2 {...reveal(0)} className="text-4xl sm:text-5xl" style={{ ...serif, color: C.strong }}>
             Map
           </motion.h2>
 
@@ -90,10 +90,10 @@ export default function RouteMap({ days, clientInfo }) {
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, amount: 0.6 }}
                   transition={{ duration: 0.45, delay: i * 0.05 }}
-                  className="grid w-full grid-cols-[96px_1fr] gap-4 border-t px-4 py-3 text-left transition hover:bg-white/[0.04]"
+                  className="grid w-full grid-cols-[96px_1fr] gap-4 border-t px-4 py-3 text-left transition hover:bg-fg-strong/[0.04]"
                   style={{ borderColor: C.line }}
                 >
-                  <span className="flex items-center gap-2 text-sm font-bold" style={{ color: "#fff" }}>
+                  <span className="flex items-center gap-2 text-sm font-bold" style={{ color: C.strong }}>
                     {pin && (
                       <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] text-white" style={{ background: C.deep }}>
                         {pin.number}
@@ -102,7 +102,7 @@ export default function RouteMap({ days, clientInfo }) {
                     {dayRangeLabel(d)}
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-sm font-semibold" style={{ color: "#fff" }}>{d.destination_info?.name || "—"}</span>
+                    <span className="block text-sm font-semibold" style={{ color: C.strong }}>{d.destination_info?.name || "—"}</span>
                     <span className="mt-0.5 flex items-center gap-1.5 text-[13px]" style={{ color: C.muted }}>
                       <BedDouble className="h-3.5 w-3.5 shrink-0" />
                       {d.accommodation_info?.name || "No accommodation"}

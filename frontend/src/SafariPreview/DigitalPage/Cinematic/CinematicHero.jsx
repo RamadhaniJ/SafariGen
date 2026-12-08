@@ -33,7 +33,7 @@ export default function CinematicHero({ clientInfo, heroImage, nights, onExplore
   });
 
   return (
-    <section ref={ref} id="overview" className="relative h-[100svh] min-h-[600px] overflow-hidden" style={{ background: C.ink }}>
+    <section ref={ref} id="overview" className="relative h-[100svh] min-h-[600px] overflow-hidden" style={{ background: C.photoBg }}>
       {/* Photo with a slow zoom and parallax */}
       <motion.div className="absolute inset-0" style={{ y: photoY }}>
         {heroImage ? (
@@ -61,7 +61,7 @@ export default function CinematicHero({ clientInfo, heroImage, nights, onExplore
         {countries.length > 0 && (
           <motion.div {...appear(0.15)} className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {countries.map((c) => (
-              <span key={c.name} className="inline-flex items-center gap-2 text-sm font-semibold" style={{ color: C.cream }}>
+              <span key={c.name} className="inline-flex items-center gap-2 text-sm font-semibold" style={{ color: C.onPhoto }}>
                 {c.flag && <img src={c.flag} alt="" className="h-[14px] w-[21px] rounded-[2px] object-cover shadow" />}
                 {c.name}
               </span>
@@ -70,15 +70,15 @@ export default function CinematicHero({ clientInfo, heroImage, nights, onExplore
         )}
 
         {/* length of the tour and who's travelling */}
-        <motion.p {...appear(0.25)} className="mt-3 text-[15px]" style={{ color: C.cream }}>
+        <motion.p {...appear(0.25)} className="mt-3 text-[15px]" style={{ color: C.onPhoto }}>
           {days ? (
             <>
               <strong>{days} Days / {nights} Night{nights === 1 ? "" : "s"}</strong> Tour
             </>
           ) : null}
-          {clientInfo?.total_travellers ? <span style={{ color: C.muted }}> · {clientInfo.total_travellers}</span> : null}
+          {clientInfo?.total_travellers ? <span style={{ color: C.onPhotoMuted }}> · {clientInfo.total_travellers}</span> : null}
           {clientInfo?.tour_start_date ? (
-            <span style={{ color: C.muted }}> · from {formatLongDate(clientInfo.tour_start_date)}</span>
+            <span style={{ color: C.onPhotoMuted }}> · from {formatLongDate(clientInfo.tour_start_date)}</span>
           ) : null}
         </motion.p>
 
@@ -93,7 +93,7 @@ export default function CinematicHero({ clientInfo, heroImage, nights, onExplore
           />
           <h1
             className="max-w-4xl text-[clamp(2.3rem,6.2vw,4.8rem)] leading-[1.04]"
-            style={{ ...serif, fontWeight: 800, color: "#fff", textShadow: "0 2px 24px rgba(0,0,0,0.45)" }}
+            style={{ ...serif, fontWeight: "var(--hero-weight, 800)", color: "#fff", textShadow: "0 2px 24px rgba(0,0,0,0.45)" }}
           >
             {words.map((w, i) => (
               <span key={i} className="inline-block overflow-hidden pb-1 align-bottom">
@@ -111,7 +111,7 @@ export default function CinematicHero({ clientInfo, heroImage, nights, onExplore
         </div>
 
         {guest && (
-          <motion.p {...appear(0.7 + words.length * 0.06)} className="mt-5 text-sm" style={{ color: C.cream }}>
+          <motion.p {...appear(0.7 + words.length * 0.06)} className="mt-5 text-sm" style={{ color: C.onPhoto }}>
             Prepared for <strong>{guest}</strong>
           </motion.p>
         )}
@@ -127,10 +127,10 @@ export default function CinematicHero({ clientInfo, heroImage, nights, onExplore
               </span>
             )}
             <div className="leading-tight">
-              <p className="text-[11px] uppercase tracking-[0.18em]" style={{ color: C.muted }}>Created by</p>
+              <p className="text-[11px] uppercase tracking-[0.18em]" style={{ color: C.onPhotoMuted }}>Created by</p>
               <p className="text-[15px]" style={{ color: "#fff" }}>
                 <strong>{agent || company}</strong>
-                {agent && company ? <span style={{ color: C.muted }}> – {company}</span> : null}
+                {agent && company ? <span style={{ color: C.onPhotoMuted }}> – {company}</span> : null}
               </p>
             </div>
           </motion.div>

@@ -75,7 +75,7 @@ export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice
       <header
         className="fixed inset-x-0 top-0 z-40 transition-colors duration-500"
         style={{
-          background: scrolled ? "rgba(38,40,39,0.82)" : "transparent",
+          background: scrolled ? "rgb(var(--page-rgb) / 0.82)" : "transparent",
           backdropFilter: scrolled ? "blur(14px)" : "none",
           borderBottom: `1px solid ${scrolled ? C.line : "transparent"}`,
         }}
@@ -90,7 +90,7 @@ export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice
               </span>
             )}
             <div className="min-w-0 leading-tight">
-              <p className="truncate text-sm font-semibold" style={{ color: C.cream }}>{clientInfo?.company_name}</p>
+              <p className="truncate text-sm font-semibold" style={{ color: scrolled ? C.cream : C.onPhoto }}>{clientInfo?.company_name}</p>
               <AnimatePresence mode="wait">
                 <motion.p
                   key={current?.id}
@@ -111,7 +111,7 @@ export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice
             <button
               type="button"
               onClick={onOpenPrice}
-              className={`${BTN.base} ${BTN.outline} hidden sm:inline-flex`}
+              className={`${BTN.base} ${scrolled ? BTN.outlineTheme : BTN.outline} hidden sm:inline-flex`}
             >
               <Receipt className="h-4 w-4" />
               {money(grandTotal)}
@@ -130,7 +130,7 @@ export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice
                 type="button"
                 onClick={onStaffClose}
                 title="Close the preview and go back to the quotes list (staff only)"
-                className={`${BTN.base} ${BTN.outline}`}
+                className={`${BTN.base} ${scrolled ? BTN.outlineTheme : BTN.outline}`}
               >
                 <X className="h-4 w-4" />
                 <span className="hidden sm:inline">Close</span>
@@ -147,8 +147,8 @@ export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice
         aria-label="Jump to a part of the trip"
         className="fixed left-0 top-1/2 z-30 hidden -translate-y-1/2 lg:block"
       >
-        <ol className="relative w-[150px] rounded-r-md py-3 backdrop-blur-md" style={{ background: "rgba(32,34,33,0.55)" }}>
-          <span aria-hidden className="absolute bottom-0 right-0 top-0 w-px" style={{ background: "rgba(255,255,255,0.22)" }} />
+        <ol className="relative w-[150px] rounded-r-md py-3 backdrop-blur-md" style={{ background: "var(--sidenav-bg, rgba(32,34,33,0.55))" }}>
+          <span aria-hidden className="absolute bottom-0 right-0 top-0 w-px" style={{ background: "var(--sidenav-line, rgba(255,255,255,0.22))" }} />
           {sections.map((s) => {
             const isActive = s.id === active;
             return (
@@ -167,9 +167,9 @@ export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice
                   title={s.label}
                   className="relative block w-full py-[7px] pr-5 text-right text-[12.5px] transition-colors hover:text-white"
                   style={{
-                    color: isActive ? "#fff" : "rgba(255,255,255,0.62)",
+                    color: isActive ? "#fff" : "rgb(var(--sidenav-fg-rgb, 255 255 255) / 0.62)",
                     fontWeight: isActive ? 700 : 500,
-                    textShadow: isActive ? "none" : "0 1px 6px rgba(0,0,0,0.6)",
+                    textShadow: isActive ? "none" : "var(--sidenav-shadow, 0 1px 6px rgba(0,0,0,0.6))",
                   }}
                 >
                   {s.short}
@@ -199,7 +199,7 @@ export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice
                   <p className="text-[11px] uppercase tracking-[0.25em]" style={{ color: C.gold }}>Your journey</p>
                   <p className="mt-1 text-xl" style={{ ...serif, color: C.cream }}>{clientInfo?.tour_title}</p>
                 </div>
-                <button type="button" onClick={() => setOpen(false)} className={`${BTN.icon} hover:bg-white/10`} aria-label="Close menu">
+                <button type="button" onClick={() => setOpen(false)} className={`${BTN.icon} hover:bg-fg-strong/10`} aria-label="Close menu">
                   <X className="h-5 w-5" style={{ color: C.cream }} />
                 </button>
               </div>
@@ -217,12 +217,12 @@ export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice
                     >
                       <span
                         className="absolute -left-[26px] top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full border-2 transition"
-                        style={{ borderColor: isActive ? C.gold : "rgba(255,255,255,0.25)", background: isActive ? C.gold : C.panel }}
+                        style={{ borderColor: isActive ? C.gold : "rgb(var(--fg-strong-rgb) / 0.25)", background: isActive ? C.gold : C.panel }}
                       />
                       <button
                         type="button"
                         onClick={() => go(s.id)}
-                        className="w-full rounded-lg px-3 py-2.5 text-left text-[15px] transition hover:bg-white/5"
+                        className="w-full rounded-lg px-3 py-2.5 text-left text-[15px] transition hover:bg-fg-strong/5"
                         style={{ color: isActive ? C.cream : C.muted, fontWeight: isActive ? 600 : 400 }}
                       >
                         {s.label}
@@ -236,7 +236,7 @@ export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice
                 <button
                   type="button"
                   onClick={() => { setOpen(false); onOpenPrice(); }}
-                  className={`${BTN.base} ${BTN.outline} w-full !justify-between`}
+                  className={`${BTN.base} ${BTN.outlineTheme} w-full !justify-between`}
                 >
                   <span className="flex items-center gap-2"><Receipt className="h-4 w-4" /> Price details</span>
                   {money(grandTotal)}

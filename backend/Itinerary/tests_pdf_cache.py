@@ -290,6 +290,18 @@ class PreviewCompanyDetailsTests(PdfCacheTestBase):
         self.assertEqual(info["company_brand_primary"], "#123456")
         self.assertEqual(info["company_brand_secondary"], "#ABCDEF")
 
+    def test_preview_includes_company_quote_style(self):
+        company = self.req.client_requested.company
+        url = f"/api/itinerary/preview/client/safari/data/{self.req.id}/{self.version.id}/"
+        with patch("Itinerary.views.schedule_warm"):
+            info = Client().get(url).json()["itinerary"]["client_info"]
+        self.assertEqual(info["company_quote_style"], "dusk")
+        company.quote_style = "clean"
+        company.save()
+        with patch("Itinerary.views.schedule_warm"):
+            info = Client().get(url).json()["itinerary"]["client_info"]
+        self.assertEqual(info["company_quote_style"], "clean")
+
     def test_editing_company_details_rebuilds_the_saved_pdf(self):
         pdf_cache.get_or_render(self.version)
         company = self.req.client_requested.company

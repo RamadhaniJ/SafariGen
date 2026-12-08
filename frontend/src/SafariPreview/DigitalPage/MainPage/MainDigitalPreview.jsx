@@ -8,7 +8,8 @@ import {
   Calculator, X
 } from "lucide-react";
 import { BTN } from "../Cinematic/cinematic";
-import { themeFor } from "../../brand";
+import { brandTheme } from "../../brand";
+import { lookFor } from "../../looks";
 import { AuthenticationContext } from "../../../Apis/AuthProvider";
 import api from "../../../Apis/api";
 import GlobalLoader from "../../../Component/Loader";
@@ -96,11 +97,12 @@ export default function PreviewDigitalPageItineraryMain() {
   const handleConfirm = () =>
     toast.info("Booking feature opening soon! Contact host to confirm instantly.");
 
-  // Company brand colours (or the default green) for everything on this page.
-  const brand = themeFor(safariData?.itinerary?.client_info, "digital");
+  // Company style (Dusk / Ivory / Clean) and brand colours (or the default green) for this page.
+  const look = lookFor(client_info);
+  const brand = brandTheme(client_info?.company_brand_primary, client_info?.company_brand_secondary, look.light ? "digitalLight" : "digital");
 
   return (
-    <div className="relative min-h-screen" style={{ background: C.ink, ...brand.style }}>
+    <div className="relative min-h-screen" style={{ background: C.ink, ...look.style, ...brand.style }}>
 
       {/* --- MAIN ITINERARY CONTENT --- */}
       <DayNavigator

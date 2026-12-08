@@ -84,6 +84,12 @@ Other things noticed while reading (not yet fixed):
   `frontend/src/SafariPreview/brand.js` turns them into CSS variables, and Tailwind has the colours
   `brand`, `brand-dark`, `brand2`, `brand2-light` (`tailwind.config.js`). Use those instead of
   hard-coded greens/golds on guest-facing pages. Defaults: web page green, PDF gold.
+- Guest web page styles: `Company.quote_style` = `dusk` (default, today's dark look), `ivory`
+  (light, serif headings) or `clean` (light, bold sans), picked in Companies → Edit company → Style
+  (or the admin). Sent as `client_info.company_quote_style`; `frontend/src/SafariPreview/looks.js`
+  turns it into CSS variables read by `C` in `Cinematic/cinematic.js` and the Tailwind colours
+  `page`, `panel`, `band`, `fg`, `fg-strong`, `fg-muted`. Text on photos stays white in every style.
+  Use those instead of hard-coded charcoal/white on the guest web page. The PDF doesn't use styles yet.
 - Logging out doesn't clear the sign-in cookies (`delete_cookie` without
   `samesite="None"`/`secure`), so a stale session keeps showing "Session Ended".
 - Rendering a PDF is slow and uneven (17–108 s locally, 8–9 MB files), mostly

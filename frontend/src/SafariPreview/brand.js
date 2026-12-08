@@ -11,6 +11,8 @@
 
 export const DEFAULTS = {
   digital: { brand: "#1F6B43", brandDark: "#185436", brand2: "#5DBB82", brand2Light: "#9FD8B5" },
+  // light guest-page looks (looks.js): darker small accents so they read on a light page
+  digitalLight: { brand: "#1F6B43", brandDark: "#185436", brand2: "#2E7D52", brand2Light: "#256B45" },
   pdf: { brand: "#B98B3E", brandDark: "#8A6528", brand2: "#E4C888", brand2Light: "#F1E3C4" },
 };
 
@@ -41,7 +43,7 @@ export const contrastWithWhite = (hex) => {
 /**
  * @param {string} primary   company main colour ("" = default)
  * @param {string} secondary company second colour ("" = default)
- * @param {"digital"|"pdf"} surface which default look to fall back to
+ * @param {"digital"|"digitalLight"|"pdf"} surface which default look to fall back to
  */
 export function brandTheme(primary, secondary, surface = "digital") {
   const d = DEFAULTS[surface] || DEFAULTS.digital;
@@ -52,7 +54,8 @@ export function brandTheme(primary, secondary, surface = "digital") {
   }
   if (isHex(secondary)) {
     hex.brand2 = secondary.toUpperCase();
-    hex.brand2Light = mix(secondary, "#FFFFFF", 0.45);
+    // softer variant: lighter on dark pages, darker on light pages
+    hex.brand2Light = surface === "digitalLight" ? mix(secondary, "#000000", 0.2) : mix(secondary, "#FFFFFF", 0.45);
   }
   const channels = (h) => toRgb(h).join(" ");
   return {

@@ -3,6 +3,7 @@ import { toast } from "react-toastify";
 import api from "../../Apis/api";
 import { COUNTRIES } from "../../Constants/Countries";
 import { DEFAULTS, brandTheme, contrastWithWhite, isHex } from "../../SafariPreview/brand";
+import { LOOKS, DEFAULT_LOOK } from "../../SafariPreview/looks";
 import {
   Sparkles,
   X,
@@ -24,6 +25,8 @@ import {
   Share2,
   Car,
   Palette,
+  LayoutTemplate,
+  Check,
 } from "lucide-react";
 
 // Social links shown to guests on quotes and PDFs (each one optional).
@@ -69,6 +72,7 @@ export default function ManagerEditCompanyPoUp({
   const [vehicleRate, setVehicleRate] = useState("");
   const [brandPrimary, setBrandPrimary] = useState("");
   const [brandSecondary, setBrandSecondary] = useState("");
+  const [quoteStyle, setQuoteStyle] = useState(DEFAULT_LOOK);
   const [address, setAddress] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [socials, setSocials] = useState(EMPTY_SOCIALS);
@@ -111,6 +115,7 @@ export default function ManagerEditCompanyPoUp({
     setVehicleRate(company.vehicle_rate_per_day ?? "");
     setBrandPrimary(company.brand_primary_color || "");
     setBrandSecondary(company.brand_secondary_color || "");
+    setQuoteStyle(LOOKS[company.quote_style] ? company.quote_style : DEFAULT_LOOK);
     setAddress(company.address || "");
     setWhatsapp(company.whatsapp_number || "");
     setSocials(Object.fromEntries(SOCIAL_FIELDS.map((f) => [f.key, company[f.key] || ""])));
@@ -275,6 +280,7 @@ export default function ManagerEditCompanyPoUp({
       formData.append("vehicle_rate_per_day", String(vehicleRate).trim());
       formData.append("brand_primary_color", brandPrimary.trim());
       formData.append("brand_secondary_color", brandSecondary.trim());
+      formData.append("quote_style", quoteStyle);
       formData.append("address", address.trim());
       formData.append("whatsapp_number", whatsapp.trim());
       SOCIAL_FIELDS.forEach(({ key }) => formData.append(key, formatUrl(socials[key] || "")));
@@ -603,6 +609,31 @@ export default function ManagerEditCompanyPoUp({
             </p>
           </div>
 
+          {/* Style of the guest web page: background, text colours and heading font */}
+          <div className="rounded-2xl border border-[#0F2A2E]/10 bg-[#0F2A2E]/[0.02] p-5 space-y-4">
+            <div>
+              <p className="text-sm font-semibold text-[#0F2A2E] flex items-center gap-2">
+                <LayoutTemplate className="w-4 h-4" /> Style
+              </p>
+              <p className="text-xs text-[#6B6459] mt-1">
+                The look of your guests' itinerary web page. Your brand colours below are used in every style.
+              </p>
+            </div>
+            <div role="radiogroup" aria-label="Guest page style" className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {Object.entries(LOOKS).map(([key, look]) => (
+                <StyleCard
+                  key={key}
+                  look={look}
+                  selected={quoteStyle === key}
+                  onSelect={() => setQuoteStyle(key)}
+                  primary={brandPrimary}
+                  secondary={brandSecondary}
+                />
+              ))}
+            </div>
+            {errors.quote_style && <p className="text-xs text-[#8E2A1F]">{errors.quote_style}</p>}
+          </div>
+
           {/* Brand colours for the guest web page and PDF (optional) */}
           <div className="rounded-2xl border border-[#0F2A2E]/10 bg-[#0F2A2E]/[0.02] p-5 space-y-4">
             <div>
@@ -633,7 +664,7 @@ export default function ManagerEditCompanyPoUp({
                 inputClass={`${inputBase} ${errors.brand_secondary_color ? inputErr : inputOk}`}
               />
             </div>
-            <BrandPreview primary={brandPrimary} secondary={brandSecondary} />
+            <BrandPreview primary={brandPrimary} secondary={brandSecondary} look={LOOKS[quoteStyle]} />
           </div>
 
           {/* Guest-facing contact details & social media (all optional) */}
@@ -891,14 +922,15 @@ function ColorField({ label, hint, value, fallback, error, onChange, inputClass 
 }
 
 /* Small sample of how the guest page will look with these colours. */
-function BrandPreview({ primary, secondary }) {
-  const norm = (v) => (v.trim() && !v.trim().startsWith("#") ? `#${v.trim()}` : v.trim());
-  const { hex } = brandTheme(norm(primary), norm(secondary), "digital");
+const normHex = (v) => (v.trim() && !v.trim().startsWith("#") ? `#${v.trim()}` : v.trim());
+
+function BrandPreview({ primary, secondary, look = LOOKS[DEFAULT_LOOK] }) {
+  const { hex } = brandTheme(normHex(primary), normHex(secondary), look.light ? "digitalLight" : "digital");
   const hard = contrastWithWhite(hex.brand) < 3;
   return (
     <div className="space-y-2">
       <p className="text-xs font-medium text-[#6B6459]">Preview</p>
-      <div className="rounded-xl p-4 flex flex-wrap items-center gap-4" style={{ background: "#262827" }}>
+      <div className="rounded-xl p-4 flex flex-wrap items-center gap-4" style={{ background: look.swatch.page }}>
         <span className="rounded-md px-4 py-2 text-sm font-semibold text-white" style={{ background: hex.brand }}>
           Download quote
         </span>
@@ -913,5 +945,54 @@ function BrandPreview({ primary, secondary }) {
         </p>
       )}
     </div>
+  );
+}
+
+/* One choice in the Style picker: a small sample page in that style, with the company's colours. */
+function StyleCard({ look, selected, onSelect, primary, secondary }) {
+  const { hex } = brandTheme(normHex(primary), normHex(secondary), look.light ? "digitalLight" : "digital");
+  const v = look.vars;
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      onClick={onSelect}
+      className={`relative overflow-hidden rounded-xl border-2 text-left transition ${
+        selected ? "border-[#0F2A2E] shadow-md" : "border-[#0F2A2E]/10 hover:border-[#0F2A2E]/35"
+      }`}
+    >
+      {/* sample page */}
+      <div className="p-3" style={{ background: look.swatch.page }} aria-hidden>
+        <p
+          className="text-[15px] leading-tight"
+          style={{ fontFamily: v["--heading-font"], fontWeight: v["--heading-weight"], letterSpacing: v["--heading-tracking"], color: `rgb(${v["--fg-strong-rgb"]})` }}
+        >
+          Serengeti
+        </p>
+        <p className="mt-1 text-[9px] font-bold uppercase tracking-[0.18em]" style={{ color: hex.brand2 }}>
+          Day 3 · 2 nights
+        </p>
+        <div className="mt-2 rounded-md p-2" style={{ background: look.swatch.panel, border: `1px solid rgb(${v["--fg-strong-rgb"]} / 0.09)` }}>
+          <span className="block h-1.5 w-full rounded" style={{ background: `rgb(${v["--fg-rgb"]} / 0.35)` }} />
+          <span className="mt-1 block h-1.5 w-2/3 rounded" style={{ background: `rgb(${v["--fg-rgb"]} / 0.25)` }} />
+        </div>
+        <span className="mt-2 inline-block rounded px-2 py-1 text-[9px] font-semibold text-white" style={{ background: hex.brand }}>
+          Download quote
+        </span>
+      </div>
+      {/* name */}
+      <div className="flex items-start gap-2 border-t border-[#0F2A2E]/10 bg-white px-3 py-2">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-[#0F2A2E]">{look.label}</p>
+          <p className="text-[11px] leading-snug text-[#6B6459]">{look.description}</p>
+        </div>
+        {selected && (
+          <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0F2A2E] text-white">
+            <Check className="h-3 w-3" />
+          </span>
+        )}
+      </div>
+    </button>
   );
 }
