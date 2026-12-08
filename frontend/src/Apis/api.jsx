@@ -66,8 +66,11 @@ api.interceptors.response.use(
         const detail = String(error.response?.data?.detail || "").toLowerCase();
 
         const onAuthPage = window.location.pathname === "/" || window.location.pathname === "/login";
-        // Style previews (?embed=1) behave like print pages: never log out or redirect.
+        // Pages that only show a quote never log out, redirect or show "Session Ended":
+        // PDF print pages, style previews (?embed=1) and the guest page itself. On the guest
+        // page a visitor who isn't signed in is simply a guest (staff buttons stay hidden).
         const onPrintPage = window.location.pathname.startsWith("/print") ||
+            window.location.pathname.startsWith("/preview/safari/itinerary/") ||
             new URLSearchParams(window.location.search).get("embed") === "1";
 
         const sessionExpired = detail.includes("signed in on another device") || detail.includes("invalid session data");
