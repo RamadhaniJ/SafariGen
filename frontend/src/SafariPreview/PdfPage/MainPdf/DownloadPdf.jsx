@@ -1,35 +1,32 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { themeFor } from "../../brand";
-import { useParams } from "react-router-dom";
+import { lookFor, LOOKS } from "../../looks";
+import { useParams, useSearchParams } from "react-router-dom";
 
 import api from "../../../Apis/api";
-import PdfHeroSection from "../PdfSections/HeroSection";
-import Page2PDFSection from "../PdfSections/Page2";
-import Page3PDFSection from "../PdfSections/Page3";
-import Page4PDFSection from "../PdfSections/Page4";
-import Page5PDFSection from "../PdfSections/Page5";
-import Page6MapPDFSection from "../PdfSections/Page6-Map";
-import Page7PDFDayByDaySection from "../PdfSections/Page7-DaybyDay";
-import Page8PDFCompanyAboutSection from "../PdfSections/Page8-About";
+import PdfStyled from "../Styles/PdfStyled";
+import { buildPdfModel } from "../Styles/pdfModel";
+import { FONT_FACES } from "../Styles/common";
 
-/** 
- * PageWrapper - Kila page ni A4 kamili.
- * Playwright anaheshimu hizi classes kwa page breaks.
- */
-const PageWrapper = ({ children, isLast = false }) => (
-  <div
-    className={`
-      relative bg-white w-full
-      a4-page
-      ${isLast ? "" : "break-after-page"}
-    `}
-  >
-    {children}
-  </div>
-);
- 
+/** Wait for the design's web fonts (stylesheet first, then each face it uses). */
+async function waitForDesignFonts() {
+  const link = document.querySelector("link[data-pdf-fonts]");
+  if (link && !link.sheet) {
+    await new Promise((res) => { link.addEventListener("load", res, { once: true }); link.addEventListener("error", res, { once: true }); });
+  }
+  const style = document.querySelector("[data-pdf-style]")?.getAttribute("data-pdf-style");
+  if (document.fonts) {
+    await Promise.all((FONT_FACES[style] || []).map((f) => document.fonts.load(f).catch(() => null)));
+    await document.fonts.ready;
+  }
+}
+
+// The old one-look PDF sections (../PdfSections/*) are no longer used. Kept until the
+// new per-style PDF (../Styles/PdfStyled.jsx) is approved.
+
 export default function ItineraryDownloadToPdf() {
   const { client_id, version_id } = useParams();
+  const [params] = useSearchParams();
   const [safariData, setSafariData] = useState(null);
   const [error, setError] = useState(null);
 
@@ -66,17 +63,13 @@ export default function ItineraryDownloadToPdf() {
               img.onerror = res;
             })
       );
-      Promise.all(promises).then(() => {
-        // Subiri fonts pia
-        if (document.fonts && document.fonts.ready) {
-          document.fonts.ready.then(() => {
-            window.__PDF_READY__ = true;
-            console.log("[PrintPdfPage] ✅ Ready for PDF");
-          });
-        } else {
+      // Kisha subiri fonts za design (zinapakiwa kwenye print page pekee), max 10 s
+      Promise.all(promises)
+        .then(() => Promise.race([waitForDesignFonts(), new Promise((res) => setTimeout(res, 10000))]))
+        .then(() => {
           window.__PDF_READY__ = true;
-        }
-      });
+          console.log("[PrintPdfPage] ✅ Ready for PDF");
+        });
     }
   }, [safariData]);
 
@@ -92,63 +85,24 @@ export default function ItineraryDownloadToPdf() {
     return <div className="p-8">Loading…</div>;
   }
 
-  // Company brand colours (or the default gold) for every PDF page.
-  const brand = themeFor(safariData?.itinerary?.client_info, "pdf");
+  return <StyledPdf safariData={safariData} params={params} />;
+}
 
-  return (
-    <div className="bg-white" style={brand.style}>
-      <PageWrapper>
-        <PdfHeroSection safariData={safariData} />
-      </PageWrapper>
-
-      <PageWrapper>
-        <Page2PDFSection safariData={safariData} />
-      </PageWrapper>
-
-      <PageWrapper>
-        <Page3PDFSection safariData={safariData} />
-      </PageWrapper>
-
-      <PageWrapper>
-        <Page4PDFSection safariData={safariData} />
-      </PageWrapper>
-
-      <PageWrapper>
-        <Page5PDFSection safariData={safariData} />
-      </PageWrapper>
-
-      <PageWrapper>
-        <Page6MapPDFSection safariData={safariData} />
-      </PageWrapper>
-
-      <PageWrapper>
-        <Page7PDFDayByDaySection safariData={safariData} />
-      </PageWrapper>
-
-      <PageWrapper>
-        <Page8PDFCompanyAboutSection safariData={safariData} />
-      </PageWrapper>
-
-      {/* Back cover */}
-      <PageWrapper isLast>
-        <div className="flex items-center justify-center min-h-[1123px] text-center p-12 space-y-6">
-          <div className="space-y-6">
-            <div className="w-16 h-16 mx-auto rounded-full bg-[#F8F4EA] flex items-center justify-center border border-brand/20">
-              <span className="text-2xl">✨</span>
-            </div>
-            <h2 className="text-4xl font-bold text-[#16211A] ddw-serif">
-              End of Proposal
-            </h2>
-            <div className="h-px w-24 bg-brand mx-auto" />
-            <p className="text-[#6B6153] text-lg max-w-md mx-auto leading-relaxed">
-              We look forward to welcoming you on this incredible journey.
-            </p>
-            <p className="text-sm text-brand font-bold uppercase tracking-widest pt-4">
-              {safariData?.itinerary?.client_info?.company_name}
-            </p>
-          </div>
-        </div>
-      </PageWrapper>
-    </div>
+function StyledPdf({ safariData, params }) {
+  const clientInfo = useMemo(() => {
+    // ?style=&primary=&secondary= show another style/colours without saving (like the guest page)
+    const ci = { ...(safariData?.itinerary?.client_info || {}) };
+    if (LOOKS[params.get("style")]) ci.company_quote_style = params.get("style");
+    if (params.get("primary")) ci.company_brand_primary = params.get("primary");
+    if (params.get("secondary")) ci.company_brand_secondary = params.get("secondary");
+    return ci;
+  }, [safariData, params]);
+  const model = useMemo(
+    () => buildPdfModel({ ...safariData, itinerary: { ...safariData.itinerary, client_info: clientInfo } }),
+    [safariData, clientInfo]
   );
+  const style = lookFor(clientInfo).key;
+  // Company brand colours (or the default gold) for every PDF page.
+  const brand = themeFor(clientInfo, "pdf");
+  return <PdfStyled style={style} m={model} brandStyle={brand.style} />;
 }
