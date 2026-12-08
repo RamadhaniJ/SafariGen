@@ -1,4 +1,5 @@
 from django.urls import path 
+from Itinerary.booking import ConfirmBookingView
 from Itinerary.views import ( BulkCreateDayByDayItineraryView,
                               PreviewClientSafariItineraryView,
                                 PricingBreakdownToStaffView ,
@@ -21,6 +22,7 @@ urlpatterns = [
     # Live price while building/editing (same engine as saving; writes nothing)
     path("price-preview/", ItineraryPricePreviewView.as_view(), name="itinerary_price_preview"),
 
+    path("confirm-booking/<uuid:client_id>/<uuid:version_id>/", ConfirmBookingView.as_view(), name="confirm_booking"),
     path("preview/client/safari/data/<uuid:client_id>/<uuid:version_id>/", PreviewClientSafariItineraryView.as_view(), name="preview_client_safari_day_by_day"),
 
     path("view/pdf/<uuid:client_id>/<uuid:version_id>/", generate_safari_pdf, name="generate_safari_pdf"),

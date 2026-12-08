@@ -10,7 +10,7 @@ import { C, BTN, EASE, serif, dayId, dayRangeLabel, money } from "./cinematic";
  */
 // solid:    bar always has its background (layouts whose cover doesn't fill the screen)
 // sideMenu: show the day menu down the left edge on large screens (off for the Timeline layout)
-export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice, onConfirm, onStaffClose, solid = false, sideMenu = true }) {
+export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice, onConfirm, booked = false, onStaffClose, solid = false, sideMenu = true }) {
   const [active, setActive] = useState("overview");
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -249,9 +249,10 @@ export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice
                 <button
                   type="button"
                   onClick={() => { setOpen(false); onConfirm(); }}
-                  className={`${BTN.base} ${BTN.primary} w-full`}
+                  disabled={booked}
+                  className={`${BTN.base} ${BTN.primary} w-full disabled:opacity-60`}
                 >
-                  <CheckCircle2 className="h-4 w-4" /> Confirm safari
+                  <CheckCircle2 className="h-4 w-4" /> {booked ? "Booking confirmed" : "Confirm safari"}
                 </button>
                 <button type="button" onClick={copyRef} className="flex w-full items-center justify-center gap-2 py-2 text-xs" style={{ color: C.muted }}>
                   {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}

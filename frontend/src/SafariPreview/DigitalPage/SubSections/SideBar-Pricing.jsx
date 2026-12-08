@@ -17,6 +17,8 @@ import { BTN } from "../Cinematic/cinematic";
 export default function PriceBreakdownSideBarSubSection({
   safariData, 
   onClose,
+  onConfirm,
+  booked = false,
 }) {
   const { itinerary } = safariData || {};
   const { client_info, days, map_image_url } = itinerary || {};
@@ -411,11 +413,12 @@ export default function PriceBreakdownSideBarSubSection({
         {/* Sticky footer */}
         <div className="border-t border-stone-200 bg-white px-6 py-4">
           <button
-            onClick={() => toast.success("Booking confirmed!")}
-            className={`${BTN.base} ${BTN.primary} w-full`}
+            onClick={() => (onConfirm ? onConfirm() : toast.info("Booking is turned off here."))}
+            disabled={booked}
+            className={`${BTN.base} ${BTN.primary} w-full disabled:opacity-60`}
           >
             <CheckCircle2 className="h-4 w-4" />
-            Confirm Booking
+            {booked ? "Booking confirmed" : "Confirm Booking"}
           </button>
         </div>
       </div>

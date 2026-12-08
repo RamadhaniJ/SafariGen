@@ -446,3 +446,81 @@ class PreviewEditTests(PdfCacheTestBase):
         api = APIClient()
         api.force_authenticate(other)
         self.assertEqual(api.get(self.url).status_code, 404)
+
+
+@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+                   MAILERS={"default": {"BACKEND": "django.core.mail.backends.locmem.EmailBackend"}},
+                   DEFAULT_FROM_EMAIL="SafariGen <noreply@safarigen.test>",
+                   FRONTEND_URL="https://app.example.test")
+class ConfirmBookingTests(PdfCacheTestBase):
+    """Guest clicks Confirm booking: quote accepted, company and guest emailed once."""
+
+    def setUp(self):
+        super().setUp()
+        from Users.models import CustomUserModel
+        self.staff = CustomUserModel.objects.create_user(
+            email="maker@co.test", password="x-Strong-pass-123", full_name="Maker", role="STAFF", is_active=True
+        )
+        self.version.created_by = self.staff
+        self.version.status = "SENT"
+        self.version.save()
+        company = self.req.client_requested.company
+        company.email = "bookings@co.test"
+        company.save()
+        self.url = f"/api/itinerary/confirm-booking/{self.req.id}/{self.version.id}/"
+
+    def post(self):
+        from django.core import mail
+        mail.outbox = []
+        return Client().post(self.url)
+
+    def test_confirm_marks_accepted_and_emails_company_and_guest(self):
+        from django.core import mail
+        r = self.post()
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertEqual(r.json()["status"], "confirmed")
+        self.version.refresh_from_db()
+        self.assertEqual(self.version.status, "ACCEPTED")
+        self.assertEqual(len(mail.outbox), 2)
+        company_mail, guest_mail = mail.outbox
+        self.assertEqual(company_mail.to, ["bookings@co.test"])
+        self.assertEqual(company_mail.cc, ["maker@co.test"])
+        self.assertEqual(company_mail.reply_to, [self.req.client_requested.email])
+        self.assertIn("Booking confirmed", company_mail.subject)
+        self.assertIn(f"https://app.example.test/preview/safari/itinerary/{self.req.id}/{self.version.id}", company_mail.body)
+        self.assertEqual(guest_mail.to, [self.req.client_requested.email])
+        self.assertEqual(guest_mail.reply_to, ["bookings@co.test"])
+        self.assertIn("Test Safaris Ltd", guest_mail.from_email)
+
+    def test_second_click_sends_nothing(self):
+        from django.core import mail
+        self.post()
+        r = self.post()
+        self.assertEqual(r.json()["status"], "already_confirmed")
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_company_without_email_uses_owner(self):
+        from django.core import mail
+        from Users.models import CustomUserModel
+        company = self.req.client_requested.company
+        company.email = ""
+        company.owner = CustomUserModel.objects.create_user(
+            email="owner@co.test", password="x-Strong-pass-123", full_name="Owner", role="MANAGER", is_active=True
+        )
+        company.save()
+        self.assertEqual(self.post().status_code, 200)
+        self.assertEqual(mail.outbox[0].to, ["owner@co.test"])
+
+    def test_if_company_email_fails_nothing_is_saved(self):
+        with patch("Itinerary.booking.send_company_email", side_effect=OSError("smtp down")):
+            r = self.post()
+        self.assertEqual(r.status_code, 502)
+        self.version.refresh_from_db()
+        self.assertEqual(self.version.status, "SENT")
+
+    def test_old_version_or_wrong_link(self):
+        self.version.is_current = False
+        self.version.save()
+        self.assertEqual(self.post().status_code, 409)
+        bad = f"/api/itinerary/confirm-booking/{self.req.id}/00000000-0000-0000-0000-000000000000/"
+        self.assertEqual(Client().post(bad).status_code, 404)
