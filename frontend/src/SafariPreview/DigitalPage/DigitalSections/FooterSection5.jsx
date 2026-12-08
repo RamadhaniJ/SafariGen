@@ -246,9 +246,9 @@ export default function FooterDigitalSection({
             <div className="relative shrink-0">
               <div
                 aria-hidden
-                className="absolute inset-0 rounded-2xl bg-gradient-to-br from-[#FBF8F1]/25 to-transparent blur-md"
+                className="absolute inset-0 rounded-lg bg-gradient-to-br from-[#FBF8F1]/25 to-transparent blur-md"
               />
-              <div className="relative grid h-16 w-16 place-items-center rounded-2xl border border-white/15 bg-[#FBF8F1]/[0.06] p-2 shadow-[0_10px_30px_-14px_rgba(0,0,0,0.9)] transition-transform duration-500 hover:scale-105">
+              <div className="relative grid h-16 w-16 place-items-center rounded-lg border border-white/15 bg-[#FBF8F1]/[0.06] p-2 shadow-[0_10px_30px_-14px_rgba(0,0,0,0.9)] transition-transform duration-500 hover:scale-105">
                 {client_info?.company_logo ? (
                   <img
                     src={client_info.company_logo}

@@ -76,7 +76,7 @@ export default function DaySection({ day, index, total }) {
           {gallery.length > 0 && (
             <div className={`grid gap-3 ${gallery.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
               {gallery.map((src, i) => (
-                <motion.div key={src} {...reveal(i * 0.08, 24)} className={`overflow-hidden rounded-2xl ${gallery.length === 3 && i === 0 ? "col-span-2" : ""}`}>
+                <motion.div key={src} {...reveal(i * 0.08, 24)} className={`overflow-hidden rounded-md ${gallery.length === 3 && i === 0 ? "col-span-2" : ""}`}>
                   <img src={src} alt="" loading="lazy" className="aspect-[4/3] h-full w-full object-cover transition duration-700 hover:scale-105" />
                 </motion.div>
               ))}
@@ -117,7 +117,7 @@ function Card({ children, delay = 0 }) {
   return (
     <motion.div
       {...reveal(delay, 48)}
-      className="rounded-3xl border p-6 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-8"
+      className="rounded-lg border p-6 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-8"
       style={{ borderColor: C.line, background: "rgba(46,49,48,0.82)" }}
     >
       {children}
@@ -146,7 +146,7 @@ function ActivitiesBox({ day, included, optional }) {
     ...(lodge ? [{ key: "overnight", text: nights > 1 ? `Overnight stay (${nights} nights)` : "Overnight stay", place: lodge }] : []),
   ];
   return (
-    <motion.div {...reveal(0.05, 40)} className="overflow-hidden rounded-2xl shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)]">
+    <motion.div {...reveal(0.05, 40)} className="overflow-hidden rounded-md shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)]">
       <div className="p-6 sm:p-8" style={{ background: "rgba(31,107,67,0.9)" }}>
         <h3 className="text-2xl text-white" style={serif}>
           Activities <span className="font-normal" style={{ opacity: 0.8 }}>{dayRangeLabel(day)}</span>
@@ -211,7 +211,7 @@ function StayCard({ day }) {
   return (
     <motion.div
       {...reveal(0.05, 48)}
-      className="overflow-hidden rounded-3xl border shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)]"
+      className="overflow-hidden rounded-lg border shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)]"
       style={{ borderColor: C.line, background: "rgba(46,49,48,0.9)" }}
     >
       {photos[0] && (
@@ -250,7 +250,7 @@ function StayCard({ day }) {
         {photos.length > 1 && (
           <div className="mt-5 grid grid-cols-3 gap-2">
             {photos.slice(1, 4).map((src) => (
-              <img key={src} src={src} alt="" loading="lazy" className="aspect-square w-full rounded-xl object-cover" />
+              <img key={src} src={src} alt="" loading="lazy" className="aspect-square w-full rounded-md object-cover" />
             ))}
           </div>
         )}

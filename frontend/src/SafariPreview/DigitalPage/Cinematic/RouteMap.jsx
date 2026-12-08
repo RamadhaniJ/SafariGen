@@ -73,7 +73,7 @@ export default function RouteMap({ days, clientInfo }) {
             </motion.p>
           )}
 
-          <motion.div {...reveal(0.14, 24)} className="mt-5 overflow-hidden rounded-xl border" style={{ borderColor: C.line }}>
+          <motion.div {...reveal(0.14, 24)} className="mt-5 overflow-hidden rounded-md border" style={{ borderColor: C.line }}>
             <div className="grid grid-cols-[96px_1fr] gap-4 px-4 py-2.5 text-[12px] font-bold text-white" style={{ background: C.deep }}>
               <span>Days</span>
               <span>Main destination</span>
@@ -215,7 +215,7 @@ function LeafletRoute({ stops, path }) {
   }, [inView, still, stops.length]);
 
   return (
-    <div ref={holder} className="overflow-hidden rounded-xl border" style={{ borderColor: C.line }}>
+    <div ref={holder} className="overflow-hidden rounded-md border" style={{ borderColor: C.line }}>
       <div ref={box} className="h-[420px] w-full sm:h-[520px]" style={{ background: "#d9dfdb" }} role="img" aria-label="Map of the safari route" />
     </div>
   );

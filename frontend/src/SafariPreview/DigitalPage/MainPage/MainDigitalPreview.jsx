@@ -89,6 +89,8 @@ export default function PreviewDigitalPageItineraryMain() {
     days.map((d) => d.destination_info?.featured_image).find(Boolean) ||
     null;
 
+  const isStaff = isAuthenticated && (userRole === "STAFF" || userRole === "MANAGER");
+
   const handleConfirm = () =>
     toast.info("Booking feature opening soon! Contact host to confirm instantly.");
 
@@ -102,6 +104,7 @@ export default function PreviewDigitalPageItineraryMain() {
         grandTotal={map_image_url?.grand_total}
         onOpenPrice={() => setIsGuestPriceOpen(true)}
         onConfirm={handleConfirm}
+        onStaffClose={isStaff ? () => navigate(`${navigateHelper}/quotes/list/`) : null}
       />
       <CinematicHero
         clientInfo={client_info}
@@ -123,102 +126,24 @@ export default function PreviewDigitalPageItineraryMain() {
 
       
 
-      {/* --- VERTICAL CLOSE BUTTON (left edge, staff only) --- */}
-{isAuthenticated && (userRole === "STAFF" || userRole === "MANAGER") && (
-  <button
-    onClick={() => {
-     navigate(`${navigateHelper}/quotes/list/`)
-    }}
-    aria-label="Close and return to previous page"
-    className="group fixed bottom-6 left-0 z-40
-               flex flex-col items-center justify-center
-               rounded-r-2xl border border-l-0 border-stone-300/60
-               bg-white/85 backdrop-blur-xl
-               px-2 py-4
-               shadow-[0_8px_24px_-12px_rgba(0,0,0,0.25)]
-               transition-all duration-300 ease-out
-               hover:bg-white hover:px-2.5
-               hover:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.35)]
-               focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4FAE74]/50
-               active:scale-[0.98]"
-  >
-    <span className="flex flex-col items-center gap-0.5">
-      {"Close".split("").map((ch, i) => (
-        <span
-          key={i}
-          className="text-[10px] font-bold uppercase tracking-wider leading-tight
-                     text-stone-700 transition-colors duration-200
-                     group-hover:text-[#4FAE74]"
+      {/* --- STAFF ONLY: price breakdown button (bottom right) --- */}
+      {isStaff && (
+        <button
+          type="button"
+          onClick={() => setIsPricingOpen(true)}
+          aria-label="Open the pricing breakdown (staff only)"
+          className="group fixed bottom-5 right-5 z-40 flex items-center gap-3 rounded-md border py-2.5 pl-2.5 pr-4 text-left shadow-[0_14px_40px_-12px_rgba(0,0,0,0.7)] backdrop-blur-xl transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          style={{ background: "rgba(31,107,67,0.95)", borderColor: "rgba(255,255,255,0.18)" }}
         >
-          {ch}
-        </span>
-      ))}
-    </span>
-  </button>
-)}
-
-
-
-      {/* --- FLOATING ACTION BUTTON (FAB) FOR STAFF ONLY --- */}
-        {isAuthenticated && (userRole === "STAFF" || userRole === "MANAGER") && (
-          <button
-            onClick={() => setIsPricingOpen(true)}
-            aria-label="View Pricing Breakdown"
-            className="group fixed bottom-4 right-4 z-40 inline-flex items-center gap-2.5 overflow-hidden
-                      rounded-full border border-white/10 bg-white/[0.035] backdrop-blur-xl
-                      px-4 py-3 font-medium text-[#FBF8F1]
-                      shadow-[0_10px_36px_-12px_rgba(0,0,0,0.85),0_2px_8px_-2px_rgba(0,0,0,0.4)]
-                      ring-1 ring-inset ring-white/5
-                      transition-all duration-300 ease-out
-                      hover:-translate-y-1 hover:border-white/20 hover:bg-white/[0.06]
-                      hover:shadow-[0_18px_44px_-14px_rgba(0,0,0,0.9),0_4px_14px_-2px_rgba(0,0,0,0.5)]
-                      focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBF8F1]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent
-                      active:translate-y-0 active:scale-[0.97]
-                      sm:bottom-6 sm:right-6 sm:gap-3 sm:px-5 sm:py-3.5"
-          >
-            {/* ambient top glow */}
-            <span
-              aria-hidden
-              className="pointer-events-none absolute -right-16 -top-16 h-32 w-32 rounded-full bg-[#FBF8F1]/[0.08] blur-3xl opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-            />
-            {/* emerald live glow */}
-            <span
-              aria-hidden
-              className="pointer-events-none absolute -bottom-14 -left-14 h-28 w-28 rounded-full bg-emerald-400/[0.10] blur-3xl"
-            />
-            {/* hairline top highlight */}
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#FBF8F1]/30 to-transparent"
-            />
-
-            {/* shine sweep */}
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-0 -translate-x-full rounded-full bg-gradient-to-r from-transparent via-[#FBF8F1]/10 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full"
-            />
-
-            {/* icon tile */}
-            <span
-              className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full
-                        border border-white/10 bg-[#FBF8F1]/[0.06]
-                        transition-all duration-300 group-hover:border-white/20 group-hover:bg-[#FBF8F1]/[0.10]"
-            >
-              <Calculator className="h-3.5 w-3.5 text-[#FBF8F1]/90 transition-transform duration-500 group-hover:rotate-[18deg] group-hover:scale-110" />
-            </span>
-
-            {/* label */}
-            <span className="relative z-10 hidden text-[13px] tracking-tight whitespace-nowrap sm:inline">
-              View Pricing Breakdown
-            </span>
-
-            {/* pulse dot — live indicator */}
-            <span className="relative z-10 ml-0.5 flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            </span>
-          </button>
-        )}
+          <span className="flex h-9 w-9 items-center justify-center rounded bg-white/15">
+            <Calculator className="h-[18px] w-[18px] text-white" />
+          </span>
+          <span className="leading-tight">
+            <span className="block text-[13.5px] font-bold text-white">Pricing breakdown</span>
+            <span className="block text-[11px] text-white/70">Staff only · hidden from the guest</span>
+          </span>
+        </button>
+      )}
 
 
       {/* --- SLIDE-OVER PRICING PANEL (MODAL) --- */}
@@ -232,28 +157,27 @@ export default function PreviewDigitalPageItineraryMain() {
           ></div>
 
           {/* 2. Slide-over Panel */}
-          <div className="relative w-full max-w-5xl bg-gray-50 h-full shadow-2xl overflow-y-auto animate-in slide-in-from-right duration-300 ease-out">
+          <div className="relative w-full max-w-5xl bg-[#F4F5F3] h-full shadow-2xl overflow-y-auto animate-in slide-in-from-right duration-300 ease-out">
             
             {/* Panel Header (Sticky) */}
-            <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center shadow-sm">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b px-6 py-4" style={{ background: "#262827", borderColor: "rgba(255,255,255,0.09)" }}>
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-blue-100 rounded-lg">
-                  <Calculator className="w-6 h-6 text-blue-600" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-md" style={{ background: "#1F6B43" }}>
+                  <Calculator className="h-5 w-5 text-white" />
                 </div>
-
-                    <div>
-                        <h2 className="text-xl font-bold text-gray-900">Pricing Breakdown</h2>
-                        <p className="text-sm text-gray-500">Internal use only • <span className="font-bold text-zinc-800" >Hidden from client</span></p>
-                   </div>
-
+                <div>
+                  <h2 className="text-lg font-bold text-white">Pricing breakdown</h2>
+                  <p className="text-xs" style={{ color: "#AEB2AF" }}>
+                    Internal use only · <span className="font-semibold text-white">hidden from the guest</span>
+                  </p>
+                </div>
               </div>
-              
               <button
                 onClick={() => setIsPricingOpen(false)}
-                className="p-2 hover:bg-gray-100 rounded-full transition-colors group"
+                className="rounded-md p-2 text-white/70 transition hover:bg-white/10 hover:text-white"
                 aria-label="Close pricing panel"
               >
-                <X className="w-6 h-6 text-gray-500 group-hover:text-red-500 transition-colors" />
+                <X className="h-5 w-5" />
               </button>
             </div>
 

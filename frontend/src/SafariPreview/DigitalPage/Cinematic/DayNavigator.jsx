@@ -8,7 +8,7 @@ import { C, EASE, serif, dayId, dayRangeLabel, money } from "./cinematic";
  * Slim bar pinned to the top: company, where you are in the trip, a reading
  * progress line, and a menu to jump to any day or to the price.
  */
-export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice, onConfirm }) {
+export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice, onConfirm, onStaffClose }) {
   const [active, setActive] = useState("overview");
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -127,6 +127,18 @@ export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice
               <Menu className="h-4 w-4" />
               <span className="hidden sm:inline">Menu</span>
             </button>
+            {onStaffClose && (
+              <button
+                type="button"
+                onClick={onStaffClose}
+                title="Close the preview and go back to the quotes list (staff only)"
+                className="inline-flex items-center gap-2 rounded-md border px-3.5 py-2 text-sm font-semibold transition hover:bg-white/10"
+                style={{ borderColor: "rgba(255,255,255,0.28)", color: "#fff", background: "rgba(38,40,39,0.55)" }}
+              >
+                <X className="h-4 w-4" />
+                <span className="hidden sm:inline">Close</span>
+              </button>
+            )}
           </div>
         </div>
         {/* reading progress */}
@@ -138,7 +150,7 @@ export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice
         aria-label="Jump to a part of the trip"
         className="fixed left-0 top-1/2 z-30 hidden -translate-y-1/2 lg:block"
       >
-        <ol className="relative w-[150px] rounded-r-2xl py-3 backdrop-blur-md" style={{ background: "rgba(32,34,33,0.55)" }}>
+        <ol className="relative w-[150px] rounded-r-md py-3 backdrop-blur-md" style={{ background: "rgba(32,34,33,0.55)" }}>
           <span aria-hidden className="absolute bottom-0 right-0 top-0 w-px" style={{ background: "rgba(255,255,255,0.22)" }} />
           {sections.map((s) => {
             const isActive = s.id === active;
@@ -147,7 +159,7 @@ export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice
                 {isActive && (
                   <motion.span
                     layoutId="sg-side-active"
-                    className="absolute inset-y-0 left-0 right-[-10px] rounded-r-full"
+                    className="absolute inset-y-0 left-0 right-[-10px] rounded-r-md"
                     style={{ background: C.deep, boxShadow: "0 6px 18px -6px rgba(0,0,0,0.5)" }}
                     transition={{ type: "spring", stiffness: 420, damping: 36 }}
                   />
@@ -227,7 +239,7 @@ export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice
                 <button
                   type="button"
                   onClick={() => { setOpen(false); onOpenPrice(); }}
-                  className="flex w-full items-center justify-between rounded-xl border px-4 py-3 text-sm font-semibold"
+                  className="flex w-full items-center justify-between rounded-md border px-4 py-3 text-sm font-semibold"
                   style={{ borderColor: C.line, color: C.cream }}
                 >
                   <span className="flex items-center gap-2"><Receipt className="h-4 w-4" style={{ color: C.gold }} /> Price details</span>
@@ -236,7 +248,7 @@ export default function DayNavigator({ clientInfo, days, grandTotal, onOpenPrice
                 <button
                   type="button"
                   onClick={() => { setOpen(false); onConfirm(); }}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold"
+                  className="flex w-full items-center justify-center gap-2 rounded-md px-4 py-3 text-sm font-bold"
                   style={{ background: C.deep, color: "#fff" }}
                 >
                   <CheckCircle2 className="h-4 w-4" /> Confirm safari
