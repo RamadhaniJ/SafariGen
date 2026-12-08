@@ -2,6 +2,7 @@ import os
 import subprocess
 import tempfile
 import html
+import re
 from django.http import HttpResponse, JsonResponse
 from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeout
 
@@ -13,6 +14,37 @@ from Itinerary.models import ItineraryVersion
 REACT_PRINT_URL = os.getenv("REACT_PRINT_URL", "https://app.safarigen.io/print")
 PDF_TIMEOUT_MS = 180000
 PDF_READY_TIMEOUT_MS = 45000
+
+
+# Footer on every PDF page, matching the company's style (Company.quote_style) and main
+# colour (default gold, like the PDF). Drawn as a small white chip so it reads on the dark
+# full-bleed pages too. Values are already HTML-escaped by the caller.
+PDF_FOOTER_FONTS = {
+    "dusk": "-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif",
+    "ivory": "Georgia, 'Times New Roman', serif",
+    "clean": "-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif",
+}
+
+
+def pdf_footer_html(company_name, tour_code, client_name, style="dusk", primary=""):
+    color = primary if re.fullmatch(r"#[0-9A-Fa-f]{6}", primary or "") else "#B98B3E"
+    font = PDF_FOOTER_FONTS.get(style, PDF_FOOTER_FONTS["dusk"])
+    italic = "italic" if style == "ivory" else "normal"
+    left = " &middot; ".join(x for x in [company_name, f"&#8470;&nbsp;{tour_code}" if tour_code else "", client_name] if x)
+    return f"""
+    <div style="width:100%;box-sizing:border-box;padding:0 40px 10px;font-family:{font};
+                -webkit-print-color-adjust:exact;print-color-adjust:exact;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <span style="background:rgba(255,255,255,0.94);border-radius:9999px;padding:4px 10px;
+                     font-size:8px;letter-spacing:0.14em;text-transform:uppercase;color:#55595C;
+                     font-style:{italic};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:75%;">{left}</span>
+        <span style="background:#fff;border:1px solid {color};border-radius:9999px;padding:3px 10px;
+                     font-size:8.5px;font-weight:700;letter-spacing:0.12em;color:{color};white-space:nowrap;">
+          <span class="pageNumber"></span><span style="opacity:0.45;font-weight:500;"> / </span><span class="totalPages"></span>
+        </span>
+      </div>
+    </div>
+    """
 
 
 
@@ -146,171 +178,17 @@ def render_itinerary_pdf(version):
         print(f"[TIMING] settle: {time.time() - t0:.1f}s")
 
 
-        # ── Footer template (CORRECTED) ──
-        footer_template = f"""
-        <div style="
-            width: 100%;
-            box-sizing: border-box;
-            font-family: Georgia, 'Times New Roman', serif;
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
-        ">
-
-            <!-- ══ Gold shimmer hairline (top edge of footer band) ══ -->
-            <div style="
-                width: 100%;
-                height: 1px;
-                background: linear-gradient(to right,
-                    transparent 0%,
-                    rgba(185,139,62,0.18) 10%,
-                    #B98B3E 35%,
-                    #E4C888 50%,
-                    #B98B3E 65%,
-                    rgba(185,139,62,0.18) 90%,
-                    transparent 100%);
-            "></div>
-
-            <!-- ══ Footer body band (cream, sits BELOW the hairline) ══ -->
-            <div style="
-                width: 100%;
-                box-sizing: border-box;
-                background: transparent;
-                padding: 7px 40px 8px 40px;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 14px;
-            ">
-
-                <!-- ── LEFT: brand · reference ── -->
-                <div style="
-                    display: flex;
-                    align-items: center;
-                    gap: 10px;
-                    white-space: nowrap;
-                    flex-shrink: 0;
-                ">
-                    <span style="
-                        display: inline-block;
-                        width: 5px; height: 5px;
-                        background: #B98B3E;
-                        transform: rotate(45deg);
-                    "></span>
-
-                    <span style="
-                        font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
-                        font-weight: 700;
-                        color: #8A6528;
-                        letter-spacing: 0.18em;
-                        text-transform: uppercase;
-                        font-size: 8.5px;
-                    ">{company_name}</span>
-
-                    <span style="color: rgba(138,101,40,0.55); font-size: 10px; line-height: 1;">·</span>
-
-                    <span style="
-                        font-family: Georgia, 'Times New Roman', serif;
-                        font-style: italic;
-                        color: #8A6528;
-                        font-weight: 700;
-                        font-size: 10.5px;
-                        letter-spacing: 0.06em;
-                    ">№&nbsp;{tour_code}</span>
-                </div>
-
-                <!-- ── CENTER: ornament divider ── -->
-                <div style="
-                    display: flex;
-                    align-items: center;
-                    gap: 6px;
-                    flex: 1;
-                    justify-content: center;
-                    min-width: 0;
-                ">
-                    <span style="
-                        height: 1px;
-                        flex: 1;
-                        max-width: 110px;
-                        background: linear-gradient(to right, transparent, rgba(185,139,62,0.7));
-                    "></span>
-                    <span style="
-                        display: inline-block;
-                        width: 3px; height: 3px;
-                        background: #B98B3E;
-                        transform: rotate(45deg);
-                    "></span>
-                    <span style="
-                        display: inline-block;
-                        width: 5px; height: 5px;
-                        border: 1px solid #B98B3E;
-                        transform: rotate(45deg);
-                    "></span>
-                    <span style="
-                        display: inline-block;
-                        width: 3px; height: 3px;
-                        background: #B98B3E;
-                        transform: rotate(45deg);
-                    "></span>
-                    <span style="
-                        height: 1px;
-                        flex: 1;
-                        max-width: 110px;
-                        background: linear-gradient(to left, transparent, rgba(185,139,62,0.7));
-                    "></span>
-                </div>
-
-                <!-- ── RIGHT: prepared-for · page chip ── -->
-                <div style="
-                    display: flex;
-                    align-items: center;
-                    gap: 10px;
-                    white-space: nowrap;
-                    flex-shrink: 0;
-                ">
-                    <span style="
-                        font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
-                        color: rgba(138,101,40,0.75);
-                        font-size: 8px;
-                        font-weight: 500;
-                        letter-spacing: 0.16em;
-                        text-transform: uppercase;
-                    ">{client_name}</span>
-
-                    <span style="
-                        display: inline-flex;
-                        align-items: center;
-                        gap: 5px;
-                        padding: 3.5px 11px;
-                        background: transparent;
-                        color: #8A6528;
-                        border: 1px solid #B98B3E;
-                        border-radius: 9999px;
-                        font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
-                        font-size: 9px;
-                        font-weight: 700;
-                        letter-spacing: 0.14em;
-                        line-height: 1;
-                    ">
-                        <span style="
-                            display: inline-block;
-                            width: 4px; height: 4px;
-                            background: #B98B3E;
-                            transform: rotate(45deg);
-                        "></span>
-                        <span class="pageNumber"></span>
-                        <span style="opacity: 0.45; font-weight: 500;">/</span>
-                        <span class="totalPages"></span>
-                    </span>
-                </div>
-
-            </div>
-        </div>
-        """
+        company = getattr(client.client_request.client_requested, "company", None)
+        footer_template = pdf_footer_html(
+            company_name, tour_code, client_name,
+            style=getattr(company, "quote_style", "") or "dusk",
+            primary=getattr(company, "brand_primary_color", "") or "",
+        )
 
         pdf_bytes =  page.pdf(
             format="A4",
             print_background=True,
-            prefer_css_page_size=False,
+            prefer_css_page_size=True,  # the print page sets its own margins (full-bleed cover pages)
             display_header_footer=True,
             header_template="<span></span>",
             footer_template=footer_template,

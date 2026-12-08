@@ -93,7 +93,14 @@ Other things noticed while reading (not yet fixed):
   (or the admin). Sent as `client_info.company_quote_style`; `frontend/src/SafariPreview/looks.js`
   turns it into CSS variables read by `C` in `Cinematic/cinematic.js` and the Tailwind colours
   `page`, `panel`, `band`, `fg`, `fg-strong`, `fg-muted`. Text on photos stays white in every style.
-  Use those instead of hard-coded charcoal/white on the guest web page. The PDF doesn't use styles yet.
+  Use those instead of hard-coded charcoal/white on the guest web page.
+- Guest PDF per style: `/print/<client>/<version>` renders `SafariPreview/PdfPage/Styles/PdfStyled.jsx` (content from
+  `pdfModel.js`, same in every style): dusk = dark full-bleed cover/"Day by day" opener/back cover with light reading
+  pages, ivory = framed cover and serif, clean = photo cover and days along a line. Full-bleed pages use the CSS named
+  page `full` (no margin); other pages keep the margin where `pdf_footer_html()` in `Itinerary/pdf_view.py` draws the
+  footer (style font + company main colour). `?style=&primary=&secondary=` previews other looks. Included/not included
+  and terms are still fixed texts in `pdfModel.js`. The old `PdfPage/PdfSections/*` are unused (kept until approved).
+  Bump `PDF_CACHE_VERSION` after changing the PDF design (now 3).
   Style design shows each style as the company's latest quote in a small frame: `GET
   /api/itinerary/style-sample/<company_id>/` finds the quote, and the guest page accepts
   `?style=&primary=&secondary=&embed=1` to show other styles/colours without saving (`embed=1`
