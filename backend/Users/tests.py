@@ -94,6 +94,22 @@ class EditCompanyTests(TestCase):
         self.assertEqual(r.status_code, 400)
         self.assertIn("facebook_url", r.json())
 
+    def test_brand_colours_are_cleaned_saved_and_can_be_cleared(self):
+        r = self.edit(brand_primary_color=" 1f6b43 ", brand_secondary_color="#c8a04a")
+        self.assertEqual(r.status_code, 200, r.content)
+        self.company.refresh_from_db()
+        self.assertEqual(self.company.brand_primary_color, "#1F6B43")
+        self.assertEqual(self.company.brand_secondary_color, "#C8A04A")
+        self.assertEqual(self.edit(brand_primary_color="", brand_secondary_color="").status_code, 200)
+        self.company.refresh_from_db()
+        self.assertEqual(self.company.brand_primary_color, "")   # empty = default look
+
+    def test_invalid_brand_colour_is_rejected(self):
+        for bad in ["green", "#12345", "#GGGGGG"]:
+            r = self.edit(brand_primary_color=bad)
+            self.assertEqual(r.status_code, 400, bad)
+            self.assertIn("brand_primary_color", r.json())
+
     def test_other_managers_cannot_edit(self):
         intruder = make_manager("intruder@x.test")
         client = APIClient()

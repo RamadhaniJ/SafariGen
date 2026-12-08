@@ -3,6 +3,7 @@ import { motion, useInView, useReducedMotion } from "framer-motion";
 import { Flag, BedDouble } from "lucide-react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { themeFor } from "../../brand";
 import { C, serif, reveal, dayId, dayRangeLabel, routeStops, countriesWithFlags } from "./cinematic";
 
 // Map tiles. With a public Mapbox key (VITE_MAPBOX_PUBLIC_TOKEN, starts with "pk.") the map uses
@@ -123,7 +124,7 @@ export default function RouteMap({ days, clientInfo }) {
         {/* Right: the real map */}
         {stops.length > 0 && (
           <motion.div {...reveal(0.12, 30)}>
-            <LeafletRoute stops={stops} path={path} />
+            <LeafletRoute stops={stops} path={path} routeColor={themeFor(clientInfo, "digital").hex.brand} />
             <p className="mt-2 text-[11px]" style={{ color: C.muted }}>
               Numbers show the order of the stops. Drag or use + / − to look around.
             </p>
@@ -134,7 +135,7 @@ export default function RouteMap({ days, clientInfo }) {
   );
 }
 
-function LeafletRoute({ stops, path }) {
+function LeafletRoute({ stops, path, routeColor }) {
   const box = useRef(null);
   const holder = useRef(null);
   const inView = useInView(holder, { once: true, amount: 0.35 });
@@ -162,7 +163,7 @@ function LeafletRoute({ stops, path }) {
     if (path.length > 1) {
       L.polyline(path, { color: "#fff", weight: 7, opacity: 0.75, lineCap: "round", lineJoin: "round" }).addTo(m);
       line.current = L.polyline(path, {
-        color: C.deep, weight: 4, lineCap: "round", lineJoin: "round", className: "sg-route",
+        color: routeColor, weight: 4, // SVG lines need a real colour, not a CSS variable lineCap: "round", lineJoin: "round", className: "sg-route",
       }).addTo(m);
     }
 

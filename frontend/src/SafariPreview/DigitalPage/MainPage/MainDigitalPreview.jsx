@@ -8,6 +8,7 @@ import {
   Calculator, X
 } from "lucide-react";
 import { BTN } from "../Cinematic/cinematic";
+import { themeFor } from "../../brand";
 import { AuthenticationContext } from "../../../Apis/AuthProvider";
 import api from "../../../Apis/api";
 import GlobalLoader from "../../../Component/Loader";
@@ -95,8 +96,11 @@ export default function PreviewDigitalPageItineraryMain() {
   const handleConfirm = () =>
     toast.info("Booking feature opening soon! Contact host to confirm instantly.");
 
+  // Company brand colours (or the default green) for everything on this page.
+  const brand = themeFor(safariData?.itinerary?.client_info, "digital");
+
   return (
-    <div className="relative min-h-screen" style={{ background: C.ink }}>
+    <div className="relative min-h-screen" style={{ background: C.ink, ...brand.style }}>
 
       {/* --- MAIN ITINERARY CONTENT --- */}
       <DayNavigator
@@ -159,7 +163,7 @@ export default function PreviewDigitalPageItineraryMain() {
             {/* Panel Header (Sticky) */}
             <div className="sticky top-0 z-10 flex items-center justify-between border-b px-6 py-4" style={{ background: "#262827", borderColor: "rgba(255,255,255,0.09)" }}>
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-md" style={{ background: "#1F6B43" }}>
+                <div className="flex h-10 w-10 items-center justify-center rounded-md" style={{ background: "rgb(var(--brand-rgb))" }}>
                   <Calculator className="h-5 w-5 text-white" />
                 </div>
                 <div>

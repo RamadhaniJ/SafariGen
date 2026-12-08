@@ -18,9 +18,9 @@ import PdfBookPage from "./PdfShare/SmartSplit";
 /* ── Chapter opener ── */
 function ChapterOpener({ title, titleAccent, subtitle }) {
   return (
-    <div className="mb-8 border-b border-[#B98B3E]/35 pb-6">
+    <div className="mb-8 border-b border-brand/35 pb-6">
       <h1 className="ddw-serif text-[38px] font-bold leading-[1.08] tracking-tight text-[#0B1410]">
-        {title} <span className="italic text-[#B98B3E]">{titleAccent}</span>
+        {title} <span className="italic text-brand">{titleAccent}</span>
       </h1>
 
       <p className="mt-3 max-w-[150mm] text-[13.5px] leading-relaxed text-[#0F1A14]/70">
@@ -35,7 +35,7 @@ function SectionHeader({ icon, title }) {
   return (
     <div className="mb-5">
       <h2 className="ddw-serif flex items-center gap-3 text-[28px] font-bold tracking-tight text-[#0B1410]">
-        <span className="text-[#B98B3E] [&>svg]:h-6 [&>svg]:w-6">{icon}</span>
+        <span className="text-brand [&>svg]:h-6 [&>svg]:w-6">{icon}</span>
         {title}
       </h2>
     </div>
@@ -68,9 +68,9 @@ function ListItem({ ok, text }) {
 function PolicyPanel({ ok, title, items }) {
   const tone = ok ? "#1E5A3B" : "#9C5B3C";
   return (
-    <div className="relative flex flex-col border border-[#B98B3E]/35 bg-[#FDFBF6] p-6 break-inside-avoid">
-      <div className="absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-[#E4C888] via-[#B98B3E] to-[#8A6528]" />
-      <span className="absolute right-2 top-2 h-3 w-3 border-r border-t border-[#B98B3E]/45" />
+    <div className="relative flex flex-col border border-brand/35 bg-[#FDFBF6] p-6 break-inside-avoid">
+      <div className="absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-brand2 via-brand to-brand-dark" />
+      <span className="absolute right-2 top-2 h-3 w-3 border-r border-t border-brand/45" />
 
       <div
         className="mb-4 flex items-center gap-3 border-b pb-3"
@@ -99,7 +99,7 @@ function PolicyPanel({ ok, title, items }) {
         </div>
       </div>
 
-      <ul className="divide-y divide-[#B98B3E]/10">
+      <ul className="divide-y divide-brand/10">
         {items.map((item, idx) => (
           <ListItem key={idx} ok={ok} text={item} />
         ))}
@@ -128,28 +128,28 @@ function CostBreakdownBlock({ clientInfo, mapImageUrl, formatCurrency, onConfirm
     <div>
       <SectionHeader icon={<CreditCard />} title="Cost Breakdown" />
 
-      <div className="relative overflow-hidden border border-[#B98B3E]/40 bg-[#0B1410] text-[#F8F4EA] break-inside-avoid shadow-[0_20px_60px_-30px_rgba(11,20,16,0.7)]">
+      <div className="relative overflow-hidden border border-brand/40 bg-[#0B1410] text-[#F8F4EA] break-inside-avoid shadow-[0_20px_60px_-30px_rgba(11,20,16,0.7)]">
         {/* Gold top shimmer */}
         <div
           className="absolute inset-x-0 top-0 h-px"
           style={{
             background:
-              "linear-gradient(to right, transparent, #B98B3E 35%, #E4C888 50%, #B98B3E 65%, transparent)",
+              "linear-gradient(to right, transparent, rgb(var(--brand-rgb)) 35%, rgb(var(--brand2-rgb)) 50%, rgb(var(--brand-rgb)) 65%, transparent)",
           }}
         />
 
         {/* Corner ticks */}
-        <span className="absolute left-2 top-2 h-3 w-3 border-l border-t border-[#E4C888]/60" />
-        <span className="absolute right-2 top-2 h-3 w-3 border-r border-t border-[#E4C888]/60" />
-        <span className="absolute bottom-2 left-2 h-3 w-3 border-b border-l border-[#E4C888]/60" />
-        <span className="absolute bottom-2 right-2 h-3 w-3 border-b border-r border-[#E4C888]/60" />
+        <span className="absolute left-2 top-2 h-3 w-3 border-l border-t border-brand2/60" />
+        <span className="absolute right-2 top-2 h-3 w-3 border-r border-t border-brand2/60" />
+        <span className="absolute bottom-2 left-2 h-3 w-3 border-b border-l border-brand2/60" />
+        <span className="absolute bottom-2 right-2 h-3 w-3 border-b border-r border-brand2/60" />
 
         {/* Row 1: metrics */}
-        <div className="grid grid-cols-3 divide-x divide-[#B98B3E]/25">
+        <div className="grid grid-cols-3 divide-x divide-brand/25">
           <div className="p-6">
             <div className="mb-2 flex items-center gap-2">
-              <Users className="h-3.5 w-3.5 text-[#B98B3E]" />
-              <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-[#B98B3E]">
+              <Users className="h-3.5 w-3.5 text-brand" />
+              <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-brand">
                 Travellers
               </span>
             </div>
@@ -160,8 +160,8 @@ function CostBreakdownBlock({ clientInfo, mapImageUrl, formatCurrency, onConfirm
 
           <div className="p-6">
             <div className="mb-2 flex items-center gap-2">
-              <UserRound className="h-3.5 w-3.5 text-[#B98B3E]" />
-              <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-[#B98B3E]">
+              <UserRound className="h-3.5 w-3.5 text-brand" />
+              <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-brand">
                 Per Person
               </span>
             </div>
@@ -172,8 +172,8 @@ function CostBreakdownBlock({ clientInfo, mapImageUrl, formatCurrency, onConfirm
 
           <div className="relative p-6">
             <div className="mb-2 flex items-center gap-2">
-              <Banknote className="h-3.5 w-3.5 text-[#E4C888]" />
-              <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-[#E4C888]">
+              <Banknote className="h-3.5 w-3.5 text-brand2" />
+              <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-brand2">
                 Grand Total (USD)
               </span>
             </div>
@@ -184,14 +184,14 @@ function CostBreakdownBlock({ clientInfo, mapImageUrl, formatCurrency, onConfirm
         </div>
 
         {/* Row 2: action bar */}
-        <div className="flex flex-row items-center justify-between gap-4 border-t border-[#B98B3E]/25 bg-[#08130F] px-6 py-4">
+        <div className="flex flex-row items-center justify-between gap-4 border-t border-brand/25 bg-[#08130F] px-6 py-4">
           <div className="flex items-center gap-2.5" />
 
           <button
             onClick={onConfirm}
-            className="group inline-flex shrink-0 items-center gap-2.5 border border-[#B98B3E] bg-[#B98B3E] px-6 py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#0B1410]
+            className="group inline-flex shrink-0 items-center gap-2.5 border border-brand bg-brand px-6 py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#0B1410]
                        transition-all duration-300
-                       hover:bg-[#E4C888] hover:shadow-[0_0_24px_-4px_rgba(185,139,62,0.75)]
+                       hover:bg-brand2 hover:shadow-[0_0_24px_-4px_rgb(var(--brand-rgb)/0.75)]
                        active:scale-[0.97]
                        cursor-pointer"
           >
@@ -293,7 +293,7 @@ export default function Page2PDFSection({ safariData }) {
           subtitle={
             <>
               Prepared exclusively for{" "}
-              <span className="font-semibold text-[#8A6528]">
+              <span className="font-semibold text-brand-dark">
                 {clientName}
               </span>{" "}
               — here is what your journey includes, what it does not, and the

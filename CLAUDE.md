@@ -78,6 +78,12 @@ Other things noticed while reading (not yet fixed):
   `Company` and are edited in Companies → Edit company (or the admin). Never
   hard-code another company's details as a fallback: hide the item when the
   company's own value is empty.
+- Company brand colours: `Company.brand_primary_color` / `brand_secondary_color` (hex, empty =
+  default look), set in Companies → Edit company → Brand colours (or the admin). The guest web
+  page and the guest PDF read them from `client_info.company_brand_primary/secondary`;
+  `frontend/src/SafariPreview/brand.js` turns them into CSS variables, and Tailwind has the colours
+  `brand`, `brand-dark`, `brand2`, `brand2-light` (`tailwind.config.js`). Use those instead of
+  hard-coded greens/golds on guest-facing pages. Defaults: web page green, PDF gold.
 - Logging out doesn't clear the sign-in cookies (`delete_cookie` without
   `samesite="None"`/`secure`), so a stale session keeps showing "Session Ended".
 - Rendering a PDF is slow and uneven (17–108 s locally, 8–9 MB files), mostly

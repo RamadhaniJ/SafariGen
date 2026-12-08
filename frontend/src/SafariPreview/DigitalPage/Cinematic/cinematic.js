@@ -5,10 +5,12 @@ export const C = {
   panel: "#2E3130",      // cards
   band: "#202221",       // darker bands (map, footer)
   line: "rgba(255,255,255,0.09)",
-  gold: "#5DBB82",       // accent green for small text and icons (name kept so older code still works)
-  goldSoft: "#9FD8B5",
-  deep: "#1F6B43",       // filled buttons, active menu item, highlight boxes
-  deepPanel: "rgba(31,107,67,0.22)",
+  // Brand colours come from the company (Companies → Edit company → Brand colours) via CSS
+  // variables set on the page (see ../../brand.js). Without them: green, as before.
+  gold: "rgb(var(--brand2-rgb))",      // company second colour: small text and icons (name kept so older code still works)
+  goldSoft: "rgb(var(--brand2-light-rgb))",
+  deep: "rgb(var(--brand-rgb))",       // company main colour: filled buttons, active menu item, highlight boxes
+  deepPanel: "rgb(var(--brand-rgb) / 0.22)",
   cream: "#F5F5F2",      // main text
   muted: "#AEB2AF",
 };
@@ -18,7 +20,7 @@ export const C = {
 // 6px corners, same height and text size. Pick one colour style per button.
 export const BTN = {
   base: "inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60",
-  primary: "bg-[#1F6B43] text-white hover:bg-[#185436]",                       // main action
+  primary: "bg-brand text-white hover:bg-brand-dark",                          // main action (company main colour)
   outline: "border border-white/30 text-white hover:bg-white/10",               // second action, dark background
   outlineLight: "border border-stone-300 text-stone-800 hover:bg-stone-100",    // second action, white background
   icon: "inline-flex items-center justify-center rounded-md p-2 transition-colors", // icon-only (close ✕)

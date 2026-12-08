@@ -12,12 +12,12 @@ export function GrainOverlay({ opacity = 0.05, blend = "multiply" }) {
 /* ── Compass rose watermark ── */
 export function CompassRose({
   className = "absolute -bottom-28 -right-28 h-[440px] w-[440px] opacity-[0.10]",
-  stroke = "#B98B3E",
+  stroke = "rgb(var(--brand-rgb))",
 }) {
   return (
     <svg viewBox="0 0 400 400" className={`z-[1] ${className}`} aria-hidden="true">
       {[190, 152, 112, 62].map((r) => (
-        <circle key={r} cx="200" cy="200" r={r} fill="none" stroke={stroke} strokeWidth="0.7" />
+        <circle key={r} cx="200" cy="200" r={r} fill="none" style={{ stroke: stroke }} strokeWidth="0.7" />
       ))}
       {Array.from({ length: 24 }).map((_, i) => (
         <line
@@ -26,24 +26,24 @@ export function CompassRose({
           y1="10"
           x2="200"
           y2={i % 6 === 0 ? "26" : "18"}
-          stroke={stroke}
+          style={{ stroke: stroke }}
           strokeWidth="0.7"
           transform={`rotate(${i * 5} 200 200)`}
         />
       ))}
       <path
         d="M200 18 L216 184 L382 200 L216 216 L200 382 L184 216 L18 200 L184 184 Z"
-        fill={stroke}
+        style={{ fill: stroke }}
         opacity="0.45"
       />
-      <circle cx="200" cy="200" r="3.5" fill={stroke} opacity="0.8" />
+      <circle cx="200" cy="200" r="3.5" style={{ fill: stroke }} opacity="0.8" />
     </svg>
   );
 }
 
 /* ── Ornament divider ── */
 export function Ornament({ className = "", tone = "gold" }) {
-  const color = tone === "gold" ? "#B98B3E" : "#F8F4EA";
+  const color = tone === "gold" ? "rgb(var(--brand-rgb))" : "#F8F4EA";
   return (
     <div className={`flex items-center justify-center gap-2 ${className}`}>
       <span
@@ -72,12 +72,12 @@ export function PageRails({
   theme = "dark", // "dark" = hero (gold on dark), "cream" = day pages (gold on cream)
 }) {
   const isDark = theme === "dark";
-  const gold = "#B98B3E";
-  const labelColor = isDark ? "rgba(185,139,62,0.75)" : "rgba(138,101,40,0.75)";
-  const faintColor = isDark ? "rgba(248,244,234,0.40)" : "rgba(138,101,40,0.55)";
+  const gold = "rgb(var(--brand-rgb))";
+  const labelColor = isDark ? "rgb(var(--brand-rgb)/0.75)" : "rgb(var(--brand-dark-rgb)/0.75)";
+  const faintColor = isDark ? "rgba(248,244,234,0.40)" : "rgb(var(--brand-dark-rgb)/0.55)";
   const chipBg = isDark ? "rgba(11,20,16,0.70)" : "transparent";
-  const chipText = "#8A6528";
-  const chipBorder = isDark ? "rgba(185,139,62,0.55)" : "rgba(185,139,62,0.85)";
+  const chipText = "rgb(var(--brand-dark-rgb))";
+  const chipBorder = isDark ? "rgb(var(--brand-rgb)/0.55)" : "rgb(var(--brand-rgb)/0.85)";
 
   return (
     <>
@@ -123,8 +123,8 @@ export function PageRails({
               background: chipBg,
               borderColor: chipBorder,
               boxShadow: isDark
-                ? "0 0 12px -4px rgba(185,139,62,0.55)"
-                : "0 0 10px -6px rgba(138,101,40,0.35)",
+                ? "0 0 12px -4px rgb(var(--brand-rgb)/0.55)"
+                : "0 0 10px -6px rgb(var(--brand-dark-rgb)/0.35)",
             }}
           >
             {rightValue}

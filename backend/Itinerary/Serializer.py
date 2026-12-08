@@ -708,6 +708,8 @@ class ClientInformationPreviewSerializer(serializers.ModelSerializer):
     company_logo = serializers.SerializerMethodField()
     company_address = serializers.ReadOnlyField(source="client_request.client_requested.company.address", allow_null=True)
     company_whatsapp = serializers.ReadOnlyField(source="client_request.client_requested.company.whatsapp_number", allow_null=True)
+    company_brand_primary = serializers.ReadOnlyField(source="client_request.client_requested.company.brand_primary_color", allow_null=True)
+    company_brand_secondary = serializers.ReadOnlyField(source="client_request.client_requested.company.brand_secondary_color", allow_null=True)
     company_socials = serializers.SerializerMethodField()
 
     #____________________________________________________
@@ -737,6 +739,8 @@ class ClientInformationPreviewSerializer(serializers.ModelSerializer):
             "company_logo",
             "company_address",
             "company_whatsapp",
+            "company_brand_primary",
+            "company_brand_secondary",
             "company_socials",
 
 

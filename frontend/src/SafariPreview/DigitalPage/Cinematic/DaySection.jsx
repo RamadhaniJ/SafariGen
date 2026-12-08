@@ -145,7 +145,7 @@ function ActivitiesBox({ day, included, optional }) {
   ];
   return (
     <motion.div {...reveal(0.05, 40)} className="overflow-hidden rounded-md shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)]">
-      <div className="p-6 sm:p-8" style={{ background: "rgba(31,107,67,0.9)" }}>
+      <div className="p-6 sm:p-8" style={{ background: "rgb(var(--brand-rgb) / 0.9)" }}>
         <h3 className="text-2xl text-white" style={serif}>
           Activities <span className="font-normal" style={{ opacity: 0.8 }}>{dayRangeLabel(day)}</span>
         </h3>

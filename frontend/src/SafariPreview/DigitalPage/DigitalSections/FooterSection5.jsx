@@ -167,7 +167,7 @@ export default function FooterDigitalSection({
 
   /* ---------------------------- render ----------------------------- */
   return (
-    <footer className="w-full bg-[#202221] border-t border-[#4FAE74]/20">
+    <footer className="w-full bg-[#202221] border-t border-brand2/20">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap');
         .ddw-serif { font-family: 'Fraunces', serif; }
@@ -178,7 +178,7 @@ export default function FooterDigitalSection({
         <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-10">
           {/* ================= Left — Proposal ================= */}
           <div className="lg:col-span-5">
-            {/* <p className="text-sm text-[#4FAE74]">Your safari proposal</p> */}
+            {/* <p className="text-sm text-brand2">Your safari proposal</p> */}
 
             <h1 className="mt-4 text-3xl sm:text-4xl leading-tight text-[#FBF8F1]">
               Special {client_info?.tour_title} for{" "}
@@ -196,12 +196,12 @@ export default function FooterDigitalSection({
             <button
               type="button"
               onClick={handlePricingBreakDown}
-              className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#FBF8F1]/60 underline decoration-[#FBF8F1]/25 decoration-1 underline-offset-4 transition-colors hover:text-[#FBF8F1] hover:decoration-[#4FAE74]"
+              className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#FBF8F1]/60 underline decoration-[#FBF8F1]/25 decoration-1 underline-offset-4 transition-colors hover:text-[#FBF8F1] hover:decoration-brand2"
             >
               See detailed price breakdown
             </button>
 
-            <div className="mt-8 h-px w-full bg-[#4FAE74]/15" />
+            <div className="mt-8 h-px w-full bg-brand2/15" />
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <button
@@ -253,7 +253,7 @@ export default function FooterDigitalSection({
                     className="h-full w-full object-contain"
                   />
                 ) : (
-                  <span className="text-2xl font-bold text-[#4FAE74]">
+                  <span className="text-2xl font-bold text-brand2">
                     {(client_info?.company_name || "?").charAt(0).toUpperCase()}
                   </span>
                 )}
@@ -324,7 +324,7 @@ export default function FooterDigitalSection({
               ))}
             </ul>
 
-            <div className="mt-8 h-px w-full bg-[#4FAE74]/15" />
+            <div className="mt-8 h-px w-full bg-brand2/15" />
             </>
             )}
 
@@ -336,7 +336,7 @@ export default function FooterDigitalSection({
               className="group mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#FBF8F1]"
             >
               Visit our website
-              <ArrowUpRight className="h-4 w-4 text-[#4FAE74] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <ArrowUpRight className="h-4 w-4 text-brand2 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
             )}
           </div>
@@ -363,7 +363,7 @@ function ContactRow({ Icon, label, value, href }) {
   if (!value) return null;
   const content = (
     <div className="flex items-start gap-3">
-      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-[#4FAE74]" />
+      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-brand2" />
       <div className="min-w-0">
         <span className="block text-xs text-[#FBF8F1]/40">{label}</span>
         <p className="truncate text-sm font-medium text-[#FBF8F1]/90">

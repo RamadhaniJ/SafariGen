@@ -17,18 +17,18 @@ import PdfBookPage from "./PdfShare/SmartSplit";
 /* ── Chapter opener ── */
 function ChapterOpener({ icon, title, subtitle }) {
   return (
-    <div className="mb-8 border-b border-[#B98B3E]/35 pb-6">
+    <div className="mb-8 border-b border-brand/35 pb-6">
       <h1 className="ddw-serif flex flex-wrap items-baseline gap-3 text-[36px] font-bold leading-[1.08] tracking-tight text-[#0B1410]">
-        <span className="text-[#B98B3E] [&>svg]:h-7 [&>svg]:w-7">{icon}</span>
+        <span className="text-brand [&>svg]:h-7 [&>svg]:w-7">{icon}</span>
         <span>{title}</span>
-        <span className="ddw-serif italic font-light text-[#8A6528]">
+        <span className="ddw-serif italic font-light text-brand-dark">
           — Summary
         </span>
       </h1>
 
       {subtitle && (
         <div className="mt-3 flex items-center gap-3">
-          <p className="text-[11.5px] font-medium italic tracking-wide text-[#8A6528]">
+          <p className="text-[11.5px] font-medium italic tracking-wide text-brand-dark">
             {subtitle}
           </p>
         </div>
@@ -57,11 +57,11 @@ function LedgerRow({ day }) {
   })();
 
   return (
-    <tr className="group border-b border-[#B98B3E]/12 last:border-b-0 hover:bg-[#FCE9DA]/30 transition-colors duration-200 align-top">
+    <tr className="group border-b border-brand/12 last:border-b-0 hover:bg-[#FCE9DA]/30 transition-colors duration-200 align-top">
       <td className="py-4 pl-6 pr-4">
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center gap-2">
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center border border-[#B98B3E]/45 bg-[#B98B3E]/[0.08] text-[#8A6528]">
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center border border-brand/45 bg-brand/[0.08] text-brand-dark">
               <Calendar className="h-2.5 w-2.5" />
             </span>
             <span className="ddw-serif text-[14px] font-bold text-[#0B1410] whitespace-nowrap">
@@ -76,7 +76,7 @@ function LedgerRow({ day }) {
 
       <td className="py-4 px-4">
         <div className="flex items-center gap-2 text-[12.5px] font-medium text-[#0F1A14]/85">
-          <MapPin className="h-3.5 w-3.5 shrink-0 text-[#B98B3E]" />
+          <MapPin className="h-3.5 w-3.5 shrink-0 text-brand" />
           <span>{day.destination_info?.name || "—"}</span>
         </div>
       </td>
@@ -84,7 +84,7 @@ function LedgerRow({ day }) {
       <td className="py-4 px-4">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
-            <Hotel className="h-3.5 w-3.5 shrink-0 text-[#B98B3E]" />
+            <Hotel className="h-3.5 w-3.5 shrink-0 text-brand" />
             <span className="ddw-serif text-[13px] font-bold leading-snug text-[#0B1410]">
               {day.accommodation_info?.name || "No Accommodation"}
             </span>
@@ -92,7 +92,7 @@ function LedgerRow({ day }) {
 
           {rooms && (
             <div className="flex items-center gap-1.5 pl-5 text-[10.5px] tracking-wide text-[#6B6153]">
-              <BedDouble className="h-3 w-3 shrink-0 text-[#B98B3E]/70" />
+              <BedDouble className="h-3 w-3 shrink-0 text-brand/70" />
               <span>{rooms}</span>
             </div>
           )}
@@ -112,21 +112,21 @@ function LedgerRow({ day }) {
 /* ── Ledger table (chunk of days) ── */
 function LedgerTable({ days, isLastChunk, totalDays, totalNights }) {
   return (
-    <div className="relative break-inside-avoid border border-[#B98B3E]/40 bg-[#FDFBF6] shadow-[0_10px_40px_-25px_rgba(11,20,16,0.5)]">
+    <div className="relative break-inside-avoid border border-brand/40 bg-[#FDFBF6] shadow-[0_10px_40px_-25px_rgba(11,20,16,0.5)]">
       {/* Gold top shimmer */}
       <div
         className="absolute inset-x-0 top-0 h-px"
         style={{
           background:
-            "linear-gradient(to right, transparent, #B98B3E 35%, #E4C888 50%, #B98B3E 65%, transparent)",
+            "linear-gradient(to right, transparent, rgb(var(--brand-rgb)) 35%, rgb(var(--brand2-rgb)) 50%, rgb(var(--brand-rgb)) 65%, transparent)",
         }}
       />
 
       {/* Corner ticks */}
-      <span className="absolute left-2 top-2 h-3 w-3 border-l border-t border-[#B98B3E]/60" />
-      <span className="absolute right-2 top-2 h-3 w-3 border-r border-t border-[#B98B3E]/60" />
-      <span className="absolute bottom-2 left-2 h-3 w-3 border-b border-l border-[#B98B3E]/60" />
-      <span className="absolute bottom-2 right-2 h-3 w-3 border-b border-r border-[#B98B3E]/60" />
+      <span className="absolute left-2 top-2 h-3 w-3 border-l border-t border-brand/60" />
+      <span className="absolute right-2 top-2 h-3 w-3 border-r border-t border-brand/60" />
+      <span className="absolute bottom-2 left-2 h-3 w-3 border-b border-l border-brand/60" />
+      <span className="absolute bottom-2 right-2 h-3 w-3 border-b border-r border-brand/60" />
 
       <table className="w-full border-collapse text-left">
         <thead>
@@ -139,7 +139,7 @@ function LedgerTable({ days, isLastChunk, totalDays, totalNights }) {
             ].map((h, i) => (
               <th
                 key={i}
-                className={`border-b border-[#B98B3E]/35 py-3.5 ${
+                className={`border-b border-brand/35 py-3.5 ${
                   i === 0
                     ? "pl-6 pr-4"
                     : i === 3
@@ -147,8 +147,8 @@ function LedgerTable({ days, isLastChunk, totalDays, totalNights }) {
                     : "px-4"
                 } text-${h.align}`}
               >
-                <span className="inline-flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.32em] text-[#E4C888]">
-                  <span className="h-1 w-1 rotate-45 bg-[#B98B3E]" />
+                <span className="inline-flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.32em] text-brand2">
+                  <span className="h-1 w-1 rotate-45 bg-brand" />
                   {h.label}
                 </span>
               </th>
@@ -165,8 +165,8 @@ function LedgerTable({ days, isLastChunk, totalDays, totalNights }) {
 
       {/* Footer strip only on last chunk */}
       {isLastChunk && (
-        <div className="flex items-center justify-between border-t border-[#B98B3E]/35 bg-[#0B1410]/[0.03] px-6 py-3">
-          <span className="text-[9px] font-bold uppercase tracking-[0.32em] text-[#8A6528]">
+        <div className="flex items-center justify-between border-t border-brand/35 bg-[#0B1410]/[0.03] px-6 py-3">
+          <span className="text-[9px] font-bold uppercase tracking-[0.32em] text-brand-dark">
             Total Journey
           </span>
           <span className="ddw-serif text-[13px] font-bold text-[#0B1410]">
@@ -181,9 +181,9 @@ function LedgerTable({ days, isLastChunk, totalDays, totalNights }) {
 /* ── Empty state ── */
 function EmptyState() {
   return (
-    <div className="relative break-inside-avoid border border-dashed border-[#B98B3E]/45 bg-[#FDFBF6] px-10 py-14 text-center">
-      <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center border border-[#B98B3E]/55 bg-[#B98B3E]/[0.08]">
-        <Compass className="h-6 w-6 text-[#B98B3E]" />
+    <div className="relative break-inside-avoid border border-dashed border-brand/45 bg-[#FDFBF6] px-10 py-14 text-center">
+      <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center border border-brand/55 bg-brand/[0.08]">
+        <Compass className="h-6 w-6 text-brand" />
       </div>
       <p className="ddw-serif mb-2 text-[18px] font-bold text-[#0B1410]">
         No days scheduled yet
@@ -199,17 +199,17 @@ function EmptyState() {
 /* ── Trip highlights ── */
 function TripHighlights({ highlights }) {
   return (
-    <div className="relative break-inside-avoid border border-[#B98B3E]/35 bg-[#FDFBF6] px-6 py-5">
-      <div className="absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-[#E4C888] via-[#B98B3E] to-[#8A6528]" />
-      <span className="absolute right-2 top-2 h-3 w-3 border-r border-t border-[#B98B3E]/45" />
+    <div className="relative break-inside-avoid border border-brand/35 bg-[#FDFBF6] px-6 py-5">
+      <div className="absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-brand2 via-brand to-brand-dark" />
+      <span className="absolute right-2 top-2 h-3 w-3 border-r border-t border-brand/45" />
 
       <div className="mb-4 flex items-center gap-3">
-        <Compass className="h-3.5 w-3.5 text-[#B98B3E]" />
-        <span className="text-[9px] font-bold uppercase tracking-[0.32em] text-[#8A6528]">
+        <Compass className="h-3.5 w-3.5 text-brand" />
+        <span className="text-[9px] font-bold uppercase tracking-[0.32em] text-brand-dark">
           Trip Highlights
         </span>
-        <span className="h-px flex-1 bg-[#B98B3E]/35" />
-        <span className="text-[9px] font-bold uppercase tracking-[0.28em] text-[#8A6528]/70">
+        <span className="h-px flex-1 bg-brand/35" />
+        <span className="text-[9px] font-bold uppercase tracking-[0.28em] text-brand-dark/70">
           {highlights.length} Destinations
         </span>
       </div>
@@ -218,9 +218,9 @@ function TripHighlights({ highlights }) {
         {highlights.map((dest, i) => (
           <span
             key={i}
-            className="inline-flex items-center gap-2 border border-[#B98B3E]/40 bg-[#F8F4EA] px-3.5 py-1.5 text-[11.5px] font-semibold tracking-wide text-[#0B1410] transition-colors hover:border-[#B98B3E]/75 hover:bg-[#FCE9DA]/45"
+            className="inline-flex items-center gap-2 border border-brand/40 bg-[#F8F4EA] px-3.5 py-1.5 text-[11.5px] font-semibold tracking-wide text-[#0B1410] transition-colors hover:border-brand/75 hover:bg-[#FCE9DA]/45"
           >
-            <span className="h-1.5 w-1.5 shrink-0 rotate-45 bg-[#B98B3E]" />
+            <span className="h-1.5 w-1.5 shrink-0 rotate-45 bg-brand" />
             <span className="ddw-serif">{dest}</span>
           </span>
         ))}
@@ -232,22 +232,22 @@ function TripHighlights({ highlights }) {
 /* ── CTA panel ── */
 function CTAPanel({ clientName, tourCode }) {
   return (
-    <div className="relative break-inside-avoid border border-[#B98B3E]/45 bg-[#0B1410] px-7 py-5">
+    <div className="relative break-inside-avoid border border-brand/45 bg-[#0B1410] px-7 py-5">
       <div
         className="absolute inset-x-0 top-0 h-px"
         style={{
           background:
-            "linear-gradient(to right, transparent, #B98B3E 35%, #E4C888 50%, #B98B3E 65%, transparent)",
+            "linear-gradient(to right, transparent, rgb(var(--brand-rgb)) 35%, rgb(var(--brand2-rgb)) 50%, rgb(var(--brand-rgb)) 65%, transparent)",
         }}
       />
-      <span className="absolute left-2 top-2 h-3 w-3 border-l border-t border-[#E4C888]/60" />
-      <span className="absolute right-2 top-2 h-3 w-3 border-r border-t border-[#E4C888]/60" />
+      <span className="absolute left-2 top-2 h-3 w-3 border-l border-t border-brand2/60" />
+      <span className="absolute right-2 top-2 h-3 w-3 border-r border-t border-brand2/60" />
 
       <div className="flex items-center justify-between gap-6">
         <div className="flex items-center gap-3">
-          <Sparkles className="h-4 w-4 shrink-0 text-[#E4C888]" />
+          <Sparkles className="h-4 w-4 shrink-0 text-brand2" />
           <div>
-            <p className="text-[9px] font-bold uppercase tracking-[0.32em] text-[#E4C888]">
+            <p className="text-[9px] font-bold uppercase tracking-[0.32em] text-brand2">
               Prepared Exclusively For
             </p>
             <p className="ddw-serif text-[14px] leading-tight text-[#F8F4EA]/90">
@@ -256,7 +256,7 @@ function CTAPanel({ clientName, tourCode }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.22em] text-[#E4C888]">
+        <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.22em] text-brand2">
           <span>{tourCode}</span>
           <ArrowRight className="h-3.5 w-3.5" />
         </div>
