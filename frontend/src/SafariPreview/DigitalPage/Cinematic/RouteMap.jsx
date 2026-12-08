@@ -41,20 +41,37 @@ const MAP_CSS = `
  * "Map" section: where the trip starts and ends, a table of days with the main
  * destination and lodge, and a real map with the route drawn stop by stop.
  */
-export default function RouteMap({ days, clientInfo }) {
+/*
+ * stacked:   map on top, table under it, one column (Journal and Timeline layouts)
+ * hideTitle: leave out the big "Map" heading (the layout shows its own label)
+ * plain:     no background band or outer padding (the Timeline layout places it)
+ */
+export default function RouteMap({ days, clientInfo, stacked = false, hideTitle = false, plain = false }) {
   const { stops, path } = useMemo(() => routeStops(days), [days]);
   const countries = countriesWithFlags(clientInfo?.country_visited);
   const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
-    <section id="route" className="relative px-4 py-20 sm:px-8 sm:py-24 lg:pl-44" style={{ background: C.band }}>
+    <section
+      id="route"
+      className={`relative scroll-mt-16 ${plain ? "" : stacked ? "px-4 py-8 sm:px-8 lg:pl-44" : "px-4 py-20 sm:px-8 sm:py-24 lg:pl-44"}`}
+      style={{ background: stacked ? "transparent" : C.band }}
+    >
       <style>{MAP_CSS}</style>
-      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,420px)_1fr] lg:items-start">
+      <div
+        className={
+          stacked
+            ? `flex flex-col-reverse gap-8 ${plain ? "max-w-4xl" : "mx-auto max-w-3xl"}`
+            : "mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,420px)_1fr] lg:items-start"
+        }
+      >
         {/* Left: start point, days table, end point */}
         <div>
-          <motion.h2 {...reveal(0)} className="text-4xl sm:text-5xl" style={{ ...serif, color: "#fff" }}>
-            Map
-          </motion.h2>
+          {!hideTitle && (
+            <motion.h2 {...reveal(0)} className="text-4xl sm:text-5xl" style={{ ...serif, color: C.strong }}>
+              Map
+            </motion.h2>
+          )}
 
           {countries.length > 0 && (
             <motion.div {...reveal(0.06)} className="mt-6 flex flex-wrap gap-x-4 gap-y-2">
@@ -90,10 +107,10 @@ export default function RouteMap({ days, clientInfo }) {
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, amount: 0.6 }}
                   transition={{ duration: 0.45, delay: i * 0.05 }}
-                  className="grid w-full grid-cols-[96px_1fr] gap-4 border-t px-4 py-3 text-left transition hover:bg-white/[0.04]"
+                  className="grid w-full grid-cols-[96px_1fr] gap-4 border-t px-4 py-3 text-left transition hover:bg-fg-strong/[0.04]"
                   style={{ borderColor: C.line }}
                 >
-                  <span className="flex items-center gap-2 text-sm font-bold" style={{ color: "#fff" }}>
+                  <span className="flex items-center gap-2 text-sm font-bold" style={{ color: C.strong }}>
                     {pin && (
                       <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] text-white" style={{ background: C.deep }}>
                         {pin.number}
@@ -102,7 +119,7 @@ export default function RouteMap({ days, clientInfo }) {
                     {dayRangeLabel(d)}
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-sm font-semibold" style={{ color: "#fff" }}>{d.destination_info?.name || "—"}</span>
+                    <span className="block text-sm font-semibold" style={{ color: C.strong }}>{d.destination_info?.name || "—"}</span>
                     <span className="mt-0.5 flex items-center gap-1.5 text-[13px]" style={{ color: C.muted }}>
                       <BedDouble className="h-3.5 w-3.5 shrink-0" />
                       {d.accommodation_info?.name || "No accommodation"}

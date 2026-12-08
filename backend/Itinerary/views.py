@@ -13,7 +13,8 @@ from rest_framework.exceptions import NotFound, PermissionDenied
 
  
 from Users.authentication import CustomJwtCookiesAuth
-from Users.view_auth import IsStaffOrManager
+from Users.view_auth import IsStaffOrManager, IsManager
+from Users.models import Company
 from Clients.models import ClientRequestInformation
 from Itinerary.models import MainDayByDayItinerary , ItineraryPricingSnapshot, ItineraryVersion
 from Itinerary.pdf_cache import schedule_warm
@@ -293,4 +294,34 @@ class PricingBreakdownToStaffView(generics.RetrieveAPIView):
         return snapshot
 
 
+# ---------------------------------------------------------------------------
+# Style design page (manager): one real quote of the company, so the page can
+# show each guest-page style with that quote's own photos and days.
+# ---------------------------------------------------------------------------
+class CompanyStyleSampleView(APIView):
+    authentication_classes = [CustomJwtCookiesAuth]
+    permission_classes = [IsAuthenticated, IsManager]
 
+    def get(self, request, company_id):
+        company = Company.objects.filter(id=company_id, owner=request.user).first()
+        if company is None:
+            raise NotFound("Company not found.")
+        version = (
+            ItineraryVersion.objects.filter(
+                is_current=True,
+                client_request__client_requested__company=company,
+                version_daybyday__isnull=False,
+            )
+            .select_related("client_request")
+            .order_by("-client_request__created_at", "-version_number")
+            .first()
+        )
+        if version is None:
+            return Response({"sample": None})
+        return Response({
+            "sample": {
+                "client_id": str(version.client_request_id),
+                "version_id": str(version.id),
+                "tour_title": version.client_request.tour_title,
+            }
+        })

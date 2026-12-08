@@ -1,0 +1,189 @@
+// Pieces shared by the "Journal" (Ivory) and "Timeline" (Clean) guest page layouts.
+// Colours and fonts come from the company's style (../../looks.js) through `C` and the
+// Tailwind colours page / panel / band / fg / fg-strong / fg-muted / brand / brand2.
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { ArrowRight, Plus, BedDouble, Images } from "lucide-react";
+import { C, serif, reveal, dayRangeLabel, nightsLabel, splitMeals, money } from "../Cinematic/cinematic";
+
+const PER_LABEL = { "Per Personal": "per person", "Per Group": "per group", "Per Vehicle": "per vehicle" };
+
+/** Everything a layout needs about one day, worked out once. */
+export function dayParts(day) {
+  const dest = day.destination_info || {};
+  const acc = day.accommodation_info || null;
+  const activities = day.activities || [];
+  return {
+    dest,
+    acc,
+    included: activities.filter((a) => !a.is_optional),
+    optional: activities.filter((a) => a.is_optional),
+    meals: splitMeals(day.included_meals),
+    optionalMeals: day.optional_meals || [],
+    story: (day.destination_description || "").split(/\n+/).map((p) => p.trim()).filter(Boolean),
+    photos: [dest.featured_image, ...(day.destination_images || [])].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i),
+    lodgePhotos: acc ? [acc.featured_image, ...(day.accommodation_images || [])].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i) : [],
+    rooms: (day.selected_rooms || []).map((r) => `${r.quantity} × ${r.room_type_name}`).join(", "),
+    nights: day.nights_number || 1,
+  };
+}
+
+export const prettyTag = (t) => (t || "").replace(/([a-z])([A-Z])/g, "$1 $2");
+
+export const placeOf = (a) =>
+  a.main_location_name || [a.start_location_name, a.via_location_name, a.end_location_name].filter(Boolean).join(" → ");
+
+/** Small coloured label, e.g. "Day 1 & 2". With `rule`, a thin line runs on to the right. */
+export function Chip({ children, rule = false, className = "" }) {
+  const chip = (
+    <span className="inline-flex shrink-0 items-center rounded-sm bg-brand px-2.5 py-1 text-[12px] font-bold text-white">
+      {children}
+    </span>
+  );
+  if (!rule) return <span className={className}>{chip}</span>;
+  return (
+    <div className={`flex items-center gap-3 ${className}`}>
+      {chip}
+      <span className="h-px flex-1 bg-fg-strong/10" />
+    </div>
+  );
+}
+
+/**
+ * Photos one under another, each with a caption. Shows `max` photos; the last one
+ * gets a "+N more" button that opens the rest.
+ */
+export function PhotoStack({ photos, caption, max = 3, aspect = "aspect-[16/10]", className = "" }) {
+  const [all, setAll] = useState(false);
+  if (!photos.length) return null;
+  const shown = all ? photos : photos.slice(0, max);
+  const hidden = photos.length - shown.length;
+  return (
+    <div className={`space-y-3 ${className}`}>
+      {shown.map((src, i) => {
+        const last = i === shown.length - 1 && hidden > 0;
+        return (
+          <motion.figure key={src} {...reveal(0, 24)} className={`relative overflow-hidden rounded-sm ${aspect}`}>
+            <img src={src} alt={caption || ""} loading="lazy" className="h-full w-full object-cover" />
+            {caption && (
+              <figcaption className="absolute bottom-0 left-0 bg-black/75 px-2.5 py-1 text-[11px] text-white">{caption}</figcaption>
+            )}
+            {last && (
+              <button
+                type="button"
+                onClick={() => setAll(true)}
+                className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/45 text-white transition hover:bg-black/55"
+              >
+                <Images className="h-6 w-6" />
+                <span className="text-xl font-bold">+{hidden}</span>
+                <span className="text-xs">more photos</span>
+              </button>
+            )}
+          </motion.figure>
+        );
+      })}
+    </div>
+  );
+}
+
+/** One activity line: what, where, when, and for optional ones the price. */
+export function ActivityLine({ a, text, place, optional }) {
+  const where = a ? placeOf(a) : place;
+  return (
+    <li className="flex gap-3 text-[15px] leading-snug" style={{ color: C.cream }}>
+      {optional ? (
+        <Plus className="mt-0.5 h-4 w-4 shrink-0" style={{ color: C.gold }} />
+      ) : (
+        <ArrowRight className="mt-0.5 h-4 w-4 shrink-0" style={{ color: C.gold }} />
+      )}
+      <span className="min-w-0 flex-1">
+        {a?.moment_display && (
+          <span className="block text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: C.muted }}>
+            {a.moment_display}
+          </span>
+        )}
+        {a ? a.activity_type_name : text}
+        {where ? <>, <strong style={{ color: C.strong }}>{where}</strong></> : null}
+        {optional && Number(a?.optional_activity_price) > 0 && (
+          <span className="block text-sm font-semibold" style={{ color: C.goldSoft }}>
+            {money(a.optional_activity_price)} {PER_LABEL[a.price_per] || ""}
+          </span>
+        )}
+      </span>
+    </li>
+  );
+}
+
+/** Included activities plus check-in / overnight rows for the lodge. */
+export function activityRows(day, parts) {
+  const lodge = parts.acc?.name;
+  return [
+    ...parts.included.map((a) => ({ key: a.id, a })),
+    ...(lodge ? [{ key: "check-in", text: "Check-in", place: lodge }] : []),
+    ...(lodge ? [{ key: "overnight", text: parts.nights > 1 ? `Overnight stay (${parts.nights} nights)` : "Overnight stay", place: lodge }] : []),
+  ];
+}
+
+/** Meals included that day, and paid optional meals. */
+export function MealsLine({ parts }) {
+  if (!parts.meals.length && !parts.optionalMeals.length) return null;
+  return (
+    <div className="text-sm" style={{ color: C.cream }}>
+      {parts.meals.length > 0 && (
+        <p>
+          <strong style={{ color: C.strong }}>Meals:</strong> {parts.meals.join(", ")}
+        </p>
+      )}
+      {parts.optionalMeals.map((m) => (
+        <p key={m.id} className="mt-1">
+          <strong style={{ color: C.strong }}>Optional:</strong> {m.meal_name}
+          {Number(m.price) > 0 && <span style={{ color: C.goldSoft }}> · {money(m.price)} per person</span>}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+/** "Your stays": every lodge of the trip in one list (shown near the end of the page). */
+export function LodgeSummary({ days, id = "stays", heading }) {
+  const stays = days.filter((d) => d.accommodation_info);
+  if (!stays.length) return null;
+  return (
+    <section id={id}>
+      {heading}
+      <div className="mt-6 space-y-3">
+        {stays.map((d) => {
+          const p = dayParts(d);
+          return (
+            <motion.div
+              key={d.id}
+              {...reveal(0, 16)}
+              className="rounded-sm border p-4 sm:p-5"
+              style={{ borderColor: C.line, background: C.panel }}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <p className="text-[12px] font-bold uppercase tracking-[0.14em]" style={{ color: C.gold }}>
+                  {dayRangeLabel(d)} · {p.dest.name || "—"}
+                </p>
+                {p.acc.tag_label && (
+                  <span className="rounded-sm bg-brand/10 px-2 py-0.5 text-[11px] font-semibold text-brand">{prettyTag(p.acc.tag_label)}</span>
+                )}
+              </div>
+              <p className="mt-2 flex items-center gap-2 text-lg" style={{ ...serif, color: C.strong }}>
+                <BedDouble className="h-4 w-4 shrink-0" style={{ color: C.muted }} /> {p.acc.name}
+              </p>
+              <p className="mt-1 text-sm" style={{ color: C.muted }}>
+                {[p.acc.location, nightsLabel(p.nights), p.rooms].filter(Boolean).join(" · ")}
+              </p>
+              {p.meals.length > 0 && (
+                <p className="mt-1 text-sm" style={{ color: C.cream }}>
+                  <strong style={{ color: C.strong }}>Meals:</strong> {p.meals.join(", ")}
+                </p>
+              )}
+            </motion.div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

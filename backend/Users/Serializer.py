@@ -89,6 +89,9 @@ class CompanyOnboardingSerializer(serializers.ModelSerializer):
                      # brand colours for the guest web page and PDF
                      "brand_primary_color","brand_secondary_color",
 
+                     # look of the guest web page (dusk / ivory / clean)
+                     "quote_style",
+
                      # shown to guests on quotes and PDFs
                      "address","whatsapp_number",
                      "facebook_url","instagram_url","tiktok_url",

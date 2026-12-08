@@ -13,7 +13,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Umbrella,
-  User2
+  User2,
+  LayoutTemplate
 } from "lucide-react";
 import { AuthenticationContext } from "../Apis/AuthProvider";
 
@@ -27,6 +28,7 @@ export default function ManagerSideBar() {
     { name: "Profile", path: "/dashboard/manager/profile/manager", icon: UserCircle },
     { name: "Staff", path: "/dashboard/manager/staff", icon: UserCheck2 },
     { name: "Company", path: "/dashboard/manager/companies", icon: Umbrella },
+    { name: "Style design", path: "/dashboard/manager/style-design", icon: LayoutTemplate },
 
     { name: "Clients", path: "/dashboard/manager/clients/list/", icon: User2 },
 

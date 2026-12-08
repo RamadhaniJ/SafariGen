@@ -79,11 +79,24 @@ Other things noticed while reading (not yet fixed):
   hard-code another company's details as a fallback: hide the item when the
   company's own value is empty.
 - Company brand colours: `Company.brand_primary_color` / `brand_secondary_color` (hex, empty =
-  default look), set in Companies → Edit company → Brand colours (or the admin). The guest web
+  default look), set in the manager menu → Style design (or the admin). The guest web
   page and the guest PDF read them from `client_info.company_brand_primary/secondary`;
   `frontend/src/SafariPreview/brand.js` turns them into CSS variables, and Tailwind has the colours
   `brand`, `brand-dark`, `brand2`, `brand2-light` (`tailwind.config.js`). Use those instead of
   hard-coded greens/golds on guest-facing pages. Defaults: web page green, PDF gold.
+- Guest web page styles: `Company.quote_style` = `dusk` (default: Cinematic layout, dark), `ivory`
+  (Journal layout: framed cover, serif titles, stacked photos, lodge overview; `DigitalPage/Layouts/JournalLayout.jsx`)
+  or `clean` (Timeline layout: full-width cover, days along a line; `Layouts/TimelineLayout.jsx`;
+  shared pieces in `Layouts/shared.jsx`), picked in the manager menu → Style design
+  (`ManagerPages/StyleDesign/StyleDesign.jsx`, together with the brand colours)
+  (or the admin). Sent as `client_info.company_quote_style`; `frontend/src/SafariPreview/looks.js`
+  turns it into CSS variables read by `C` in `Cinematic/cinematic.js` and the Tailwind colours
+  `page`, `panel`, `band`, `fg`, `fg-strong`, `fg-muted`. Text on photos stays white in every style.
+  Use those instead of hard-coded charcoal/white on the guest web page. The PDF doesn't use styles yet.
+  Style design shows each style as the company's latest quote in a small frame: `GET
+  /api/itinerary/style-sample/<company_id>/` finds the quote, and the guest page accepts
+  `?style=&primary=&secondary=&embed=1` to show other styles/colours without saving (`embed=1`
+  also skips the sign-in check, like `/print` pages, and hides staff buttons).
 - Logging out doesn't clear the sign-in cookies (`delete_cookie` without
   `samesite="None"`/`secure`), so a stale session keeps showing "Session Ended".
 - Rendering a PDF is slow and uneven (17–108 s locally, 8–9 MB files), mostly

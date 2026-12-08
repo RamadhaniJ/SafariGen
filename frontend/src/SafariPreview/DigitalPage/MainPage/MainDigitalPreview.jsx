@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState , useMemo} from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import {
   MapPin, Calendar, Users, Star, Phone, Mail, Building2,
@@ -8,7 +8,8 @@ import {
   Calculator, X
 } from "lucide-react";
 import { BTN } from "../Cinematic/cinematic";
-import { themeFor } from "../../brand";
+import { brandTheme } from "../../brand";
+import { lookFor } from "../../looks";
 import { AuthenticationContext } from "../../../Apis/AuthProvider";
 import api from "../../../Apis/api";
 import GlobalLoader from "../../../Component/Loader";
@@ -22,6 +23,9 @@ import CinematicHero from "../Cinematic/CinematicHero";
 import DayNavigator from "../Cinematic/DayNavigator";
 import RouteMap from "../Cinematic/RouteMap";
 import DaySection from "../Cinematic/DaySection";
+// Other layouts, chosen by the company's style (looks.js → layout)
+import JournalLayout from "../Layouts/JournalLayout";
+import TimelineLayout from "../Layouts/TimelineLayout";
 
 import PricingBreakdownPage from "../../Pricing/PricingBreakD";
   
@@ -34,6 +38,10 @@ export default function PreviewDigitalPageItineraryMain() {
   const [isGuestPriceOpen, setIsGuestPriceOpen] = useState(false);
   
   const navigate = useNavigate();
+  // Style design page previews: ?style=ivory&primary=C46C08&secondary=96BB5D&embed=1
+  // shows this quote in another style or colours without saving anything.
+  const [search] = useSearchParams();
+  const embedded = search.get("embed") === "1";
   const { userRole, isAuthenticated } = useContext(AuthenticationContext);
 
   const fetchSafariData = async () => {
@@ -84,23 +92,31 @@ export default function PreviewDigitalPageItineraryMain() {
   );
 
   const { hero_image, itinerary } = safariData;
-  const { client_info, days = [], map_image_url } = itinerary;
+  const { days = [], map_image_url } = itinerary;
+  const hexParam = (v) => (v && /^[0-9A-Fa-f]{6}$/.test(v) ? `#${v.toUpperCase()}` : null);
+  const client_info = {
+    ...itinerary.client_info,
+    ...(search.get("style") ? { company_quote_style: search.get("style") } : {}),
+    ...(hexParam(search.get("primary")) ? { company_brand_primary: hexParam(search.get("primary")) } : {}),
+    ...(hexParam(search.get("secondary")) ? { company_brand_secondary: hexParam(search.get("secondary")) } : {}),
+  };
   const totalNights = days.reduce((n, d) => n + (d.accommodation_info ? (d.nights_number || 1) : 0), 0);
   const heroPhoto =
     hero_image ||
     days.map((d) => d.destination_info?.featured_image).find(Boolean) ||
     null;
 
-  const isStaff = isAuthenticated && (userRole === "STAFF" || userRole === "MANAGER");
+  const isStaff = !embedded && isAuthenticated && (userRole === "STAFF" || userRole === "MANAGER");
 
   const handleConfirm = () =>
     toast.info("Booking feature opening soon! Contact host to confirm instantly.");
 
-  // Company brand colours (or the default green) for everything on this page.
-  const brand = themeFor(safariData?.itinerary?.client_info, "digital");
+  // Company style (Dusk / Ivory / Clean) and brand colours (or the default green) for this page.
+  const look = lookFor(client_info);
+  const brand = brandTheme(client_info?.company_brand_primary, client_info?.company_brand_secondary, look.light ? "digitalLight" : "digital");
 
   return (
-    <div className="relative min-h-screen" style={{ background: C.ink, ...brand.style }}>
+    <div className="relative min-h-screen" style={{ background: C.ink, ...look.style, ...brand.style }}>
 
       {/* --- MAIN ITINERARY CONTENT --- */}
       <DayNavigator
@@ -110,19 +126,29 @@ export default function PreviewDigitalPageItineraryMain() {
         onOpenPrice={() => setIsGuestPriceOpen(true)}
         onConfirm={handleConfirm}
         onStaffClose={isStaff ? () => navigate(`${navigateHelper}/quotes/list/`) : null}
+        solid={look.layout === "journal"}
+        sideMenu={look.layout !== "timeline"}
       />
-      <CinematicHero
-        clientInfo={client_info}
-        heroImage={heroPhoto}
-        nights={totalNights}
-        onExplore={() => document.getElementById("route")?.scrollIntoView({ behavior: "smooth" })}
-      />
-      <RouteMap days={days} clientInfo={client_info} />
-      {days.map((day, i) => (
-        <DaySection key={day.id} day={day} index={i} total={days.length} />
-      ))}
+      {look.layout === "journal" ? (
+        <JournalLayout clientInfo={client_info} days={days} heroImage={heroPhoto} nights={totalNights} />
+      ) : look.layout === "timeline" ? (
+        <TimelineLayout clientInfo={client_info} days={days} heroImage={heroPhoto} nights={totalNights} />
+      ) : (
+        <>
+          <CinematicHero
+            clientInfo={client_info}
+            heroImage={heroPhoto}
+            nights={totalNights}
+            onExplore={() => document.getElementById("route")?.scrollIntoView({ behavior: "smooth" })}
+          />
+          <RouteMap days={days} clientInfo={client_info} />
+          {days.map((day, i) => (
+            <DaySection key={day.id} day={day} index={i} total={days.length} />
+          ))}
+        </>
+      )}
       <div id="your-quote">
-        <FooterDigitalSection safariData={safariData} client_id={client_id} version_id={version_id} />
+        <FooterDigitalSection safariData={{ ...safariData, itinerary: { ...itinerary, client_info } }} client_id={client_id} version_id={version_id} />
       </div>
 
       {isGuestPriceOpen && (

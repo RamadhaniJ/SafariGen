@@ -43,15 +43,15 @@ export default function DaySection({ day, index, total }) {
             <span className="rounded-full px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.2em]" style={{ background: C.deep, color: "#fff" }}>
               {dayRangeLabel(day)}
             </span>
-            <span className="text-xs uppercase tracking-[0.2em]" style={{ color: C.cream }}>
+            <span className="text-xs uppercase tracking-[0.2em]" style={{ color: C.onPhoto }}>
               {day.date_display}
             </span>
           </motion.div>
-          <motion.h2 {...reveal(0.1, 30)} className="mt-4 text-[clamp(2.4rem,7vw,5rem)] font-semibold leading-[1.02]" style={{ ...serif, color: C.cream }}>
+          <motion.h2 {...reveal(0.1, 30)} className="mt-4 text-[clamp(2.4rem,7vw,5rem)] font-semibold leading-[1.02]" style={{ ...serif, color: C.onPhoto }}>
             {dest.name || "Free day"}
           </motion.h2>
           {dest.location && (
-            <motion.p {...reveal(0.2, 16)} className="mt-3 flex items-center gap-2 text-sm" style={{ color: C.cream }}>
+            <motion.p {...reveal(0.2, 16)} className="mt-3 flex items-center gap-2 text-sm" style={{ color: C.onPhoto }}>
               <MapPin className="h-4 w-4" style={{ color: C.gold }} /> {dest.location}
             </motion.p>
           )}
@@ -67,7 +67,7 @@ export default function DaySection({ day, index, total }) {
           {story.length > 0 && (
             <Card delay={0}>
               <Eyebrow icon={CalendarDays}>{dayRangeLabel(day)} · {nightsLabel(day.nights_number || 1)}</Eyebrow>
-              <div className="mt-4 space-y-4 text-[16px] leading-relaxed" style={{ color: "rgba(255,255,255,0.86)" }}>
+              <div className="mt-4 space-y-4 text-[16px] leading-relaxed" style={{ color: "rgb(var(--fg-strong-rgb) / 0.86)" }}>
                 {story.map((p, i) => <p key={i}>{p}</p>)}
               </div>
             </Card>
@@ -118,7 +118,7 @@ function Card({ children, delay = 0 }) {
     <motion.div
       {...reveal(delay, 48)}
       className="rounded-lg border p-6 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-8"
-      style={{ borderColor: C.line, background: "rgba(46,49,48,0.82)" }}
+      style={{ borderColor: C.line, background: "rgb(var(--panel-rgb) / 0.82)" }}
     >
       {children}
     </motion.div>
@@ -156,9 +156,9 @@ function ActivitiesBox({ day, included, optional }) {
         </ul>
       </div>
       {optional.length > 0 && (
-        <div className="p-6 sm:px-8" style={{ background: "rgba(38,40,39,0.92)" }}>
-          <p className="flex items-center gap-2.5 text-lg font-bold text-white">
-            <Plus className="h-5 w-5 text-white" />
+        <div className="p-6 sm:px-8" style={{ background: "rgb(var(--page-rgb) / 0.92)" }}>
+          <p className="flex items-center gap-2.5 text-lg font-bold text-fg-strong">
+            <Plus className="h-5 w-5 text-fg-strong" />
             Optional
           </p>
           <ul className="mt-4 space-y-3.5">
@@ -183,13 +183,13 @@ function ActivityRow({ row, i, optional }) {
       whileInView={{ opacity: 1, x: 0 }}
       viewport={{ once: true, amount: 0.8 }}
       transition={{ duration: 0.45, delay: i * 0.06 }}
-      className="flex gap-3 text-[15px] leading-snug text-white"
+      className={`flex gap-3 text-[15px] leading-snug ${optional ? "text-fg-strong" : "text-white"}`}
     >
       <ArrowRight className="mt-0.5 h-4 w-4 shrink-0" style={{ opacity: 0.85 }} />
       <span className="min-w-0 flex-1">
         {a ? a.activity_type_name : row.text}
         {place ? <>, <strong>{place}</strong></> : null}
-        {a?.moment_display && <span className="ml-2 text-[12px]" style={{ color: "rgba(255,255,255,0.65)" }}>{a.moment_display}</span>}
+        {a?.moment_display && <span className="ml-2 text-[12px]" style={{ opacity: 0.65 }}>{a.moment_display}</span>}
         {optional && Number(a?.optional_activity_price) > 0 && (
           <span className="block text-sm" style={{ color: C.goldSoft }}>
             {money(a.optional_activity_price)} {PER_LABEL[a.price_per] || ""}
@@ -208,7 +208,7 @@ function StayCard({ day }) {
     <motion.div
       {...reveal(0.05, 48)}
       className="overflow-hidden rounded-lg border shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)]"
-      style={{ borderColor: C.line, background: "rgba(46,49,48,0.9)" }}
+      style={{ borderColor: C.line, background: "rgb(var(--panel-rgb) / 0.9)" }}
     >
       {photos[0] && (
         <div className="relative aspect-[16/9] overflow-hidden">
@@ -222,9 +222,9 @@ function StayCard({ day }) {
             viewport={{ once: true, amount: 0.4 }}
             transition={{ duration: 1.6, ease: "easeOut" }}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#262827] via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-page via-transparent to-transparent" />
           {acc.tag_label && (
-            <span className="absolute left-5 top-5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] backdrop-blur-md" style={{ background: "rgba(38,40,39,0.55)", color: C.goldSoft }}>
+            <span className="absolute left-5 top-5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] backdrop-blur-md" style={{ background: "rgba(38,40,39,0.55)", color: "var(--photo-accent, rgb(var(--brand2-light-rgb)))" }}>
               {acc.tag_label.replace(/([a-z])([A-Z])/g, "$1 $2")}
             </span>
           )}
@@ -234,14 +234,14 @@ function StayCard({ day }) {
         <p className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.22em]" style={{ color: C.gold }}>
           <BedDouble className="h-4 w-4" /> Your stay · {nightsLabel(day.nights_number || 1)}
         </p>
-        <h3 className="mt-3 text-3xl" style={{ ...serif, color: C.cream }}>{acc.name}</h3>
+        <h3 className="mt-3 text-3xl" style={{ ...serif, color: C.strong }}>{acc.name}</h3>
         {(acc.location || rooms) && (
           <p className="mt-2 text-sm" style={{ color: C.muted }}>
             {[acc.location, rooms].filter(Boolean).join(" · ")}
           </p>
         )}
         {day.accommodation_description && (
-          <p className="mt-4 text-[15px] leading-relaxed" style={{ color: "rgba(255,255,255,0.82)" }}>{day.accommodation_description}</p>
+          <p className="mt-4 text-[15px] leading-relaxed" style={{ color: "rgb(var(--fg-strong-rgb) / 0.82)" }}>{day.accommodation_description}</p>
         )}
         {photos.length > 1 && (
           <div className="mt-5 grid grid-cols-3 gap-2">

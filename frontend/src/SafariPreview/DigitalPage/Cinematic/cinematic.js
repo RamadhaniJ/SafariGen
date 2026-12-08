@@ -1,32 +1,44 @@
 // Shared look and helpers for the cinematic guest itinerary page.
 
 export const C = {
-  ink: "#262827",        // page background (charcoal)
-  panel: "#2E3130",      // cards
-  band: "#202221",       // darker bands (map, footer)
-  line: "rgba(255,255,255,0.09)",
+  // Page colours come from the company's style (Companies → Edit company → Style) via CSS
+  // variables set on the page (see ../../looks.js). Without them: the dark "Dusk" look.
+  ink: "rgb(var(--page-rgb))",         // page background
+  panel: "rgb(var(--panel-rgb))",      // cards
+  band: "rgb(var(--band-rgb))",        // bands (map, footer)
+  line: "rgb(var(--fg-strong-rgb) / 0.09)",
   // Brand colours come from the company (Companies → Edit company → Brand colours) via CSS
   // variables set on the page (see ../../brand.js). Without them: green, as before.
   gold: "rgb(var(--brand2-rgb))",      // company second colour: small text and icons (name kept so older code still works)
   goldSoft: "rgb(var(--brand2-light-rgb))",
   deep: "rgb(var(--brand-rgb))",       // company main colour: filled buttons, active menu item, highlight boxes
   deepPanel: "rgb(var(--brand-rgb) / 0.22)",
-  cream: "#F5F5F2",      // main text
-  muted: "#AEB2AF",
+  cream: "rgb(var(--fg-rgb))",         // main text
+  strong: "rgb(var(--fg-strong-rgb))", // headings and names
+  muted: "rgb(var(--fg-muted-rgb))",
+  // Text on top of photos (cover, day intros): white in every style.
+  onPhoto: "#F5F5F2",
+  onPhotoMuted: "#AEB2AF",
+  photoBg: "#262827",
 };
 
-// Headings: plain, bold sans (the page used a serif before).
 // Every button on the guest page uses these, so they all share one shape:
 // 6px corners, same height and text size. Pick one colour style per button.
 export const BTN = {
   base: "inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60",
   primary: "bg-brand text-white hover:bg-brand-dark",                          // main action (company main colour)
-  outline: "border border-white/30 text-white hover:bg-white/10",               // second action, dark background
+  outline: "border border-white/30 text-white hover:bg-white/10",               // second action, on a photo
+  outlineTheme: "border border-fg-strong/30 text-fg-strong hover:bg-fg-strong/10", // second action, on the page (follows the style)
   outlineLight: "border border-stone-300 text-stone-800 hover:bg-stone-100",    // second action, white background
   icon: "inline-flex items-center justify-center rounded-md p-2 transition-colors", // icon-only (close ✕)
 };
 
-export const serif = { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 700, letterSpacing: "-0.01em" };
+// Heading font, weight and spacing follow the company's style (looks.js).
+export const serif = {
+  fontFamily: "var(--heading-font, 'Plus Jakarta Sans', system-ui, sans-serif)",
+  fontWeight: "var(--heading-weight, 700)",
+  letterSpacing: "var(--heading-tracking, -0.01em)",
+};
 
 // Easing used for every reveal so the page moves as one piece.
 export const EASE = [0.22, 1, 0.36, 1];

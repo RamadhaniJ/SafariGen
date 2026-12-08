@@ -290,6 +290,18 @@ class PreviewCompanyDetailsTests(PdfCacheTestBase):
         self.assertEqual(info["company_brand_primary"], "#123456")
         self.assertEqual(info["company_brand_secondary"], "#ABCDEF")
 
+    def test_preview_includes_company_quote_style(self):
+        company = self.req.client_requested.company
+        url = f"/api/itinerary/preview/client/safari/data/{self.req.id}/{self.version.id}/"
+        with patch("Itinerary.views.schedule_warm"):
+            info = Client().get(url).json()["itinerary"]["client_info"]
+        self.assertEqual(info["company_quote_style"], "dusk")
+        company.quote_style = "clean"
+        company.save()
+        with patch("Itinerary.views.schedule_warm"):
+            info = Client().get(url).json()["itinerary"]["client_info"]
+        self.assertEqual(info["company_quote_style"], "clean")
+
     def test_editing_company_details_rebuilds_the_saved_pdf(self):
         pdf_cache.get_or_render(self.version)
         company = self.req.client_requested.company
@@ -298,3 +310,45 @@ class PreviewCompanyDetailsTests(PdfCacheTestBase):
         company.save()
         pdf_cache.get_or_render(self.version)
         self.assertEqual(self.renderer.calls, 2)
+
+
+class StyleSampleTests(PdfCacheTestBase):
+    """Style design page: finds one real quote of the company to preview the styles with."""
+
+    def setUp(self):
+        super().setUp()
+        from rest_framework.test import APIClient
+        from Users.models import CustomUserModel
+        self.owner = CustomUserModel.objects.create_user(
+            email="owner@styles.test", password="x-Strong-pass-123", full_name="Owner", role="MANAGER", is_active=True
+        )
+        self.company = self.req.client_requested.company
+        self.company.owner = self.owner
+        self.company.save()
+        self.api = APIClient()
+        self.api.force_authenticate(self.owner)
+
+    def url(self, company_id):
+        return f"/api/itinerary/style-sample/{company_id}/"
+
+    def test_owner_gets_a_current_quote(self):
+        r = self.api.get(self.url(self.company.id))
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["sample"]["version_id"], str(self.version.id))
+        self.assertEqual(r.json()["sample"]["client_id"], str(self.req.id))
+
+    def test_company_without_quotes_gets_none(self):
+        other = Company.objects.create(name="Empty Ltd", owner=self.owner)
+        r = self.api.get(self.url(other.id))
+        self.assertEqual(r.status_code, 200)
+        self.assertIsNone(r.json()["sample"])
+
+    def test_other_managers_company_is_hidden(self):
+        from rest_framework.test import APIClient
+        from Users.models import CustomUserModel
+        intruder = CustomUserModel.objects.create_user(
+            email="intruder@styles.test", password="x-Strong-pass-123", full_name="X", role="MANAGER", is_active=True
+        )
+        api = APIClient()
+        api.force_authenticate(intruder)
+        self.assertEqual(api.get(self.url(self.company.id)).status_code, 404)

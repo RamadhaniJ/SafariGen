@@ -90,6 +90,18 @@ class Company(models.Model):
         help_text="Smaller accents: labels, icons, lines. Hex, e.g. #5DBB82. Empty = default.",
     )
 
+    # Look of this company's guest web page: layout, background, text colours and heading font.
+    # Brand colours above still apply on top of any style.
+    QUOTE_STYLE_CHOICES = [
+        ("dusk", "Dusk: cinematic layout, dark page (default)"),
+        ("ivory", "Ivory: journal layout, warm light page, serif titles"),
+        ("clean", "Clean: timeline layout, bright light page"),
+    ]
+    quote_style = models.CharField(
+        "guest page style", max_length=20, choices=QUOTE_STYLE_CHOICES, default="dusk",
+        help_text="Layout and look of the guest web page. Brand colours apply on top of it.",
+    )
+
     # Social media links shown to guests. Leave empty to hide.
     facebook_url = models.URLField(blank=True, default="")
     instagram_url = models.URLField(blank=True, default="")
