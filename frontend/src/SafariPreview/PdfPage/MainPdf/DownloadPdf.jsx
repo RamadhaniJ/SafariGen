@@ -6,7 +6,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import api from "../../../Apis/api";
 import PdfStyled from "../Styles/PdfStyled";
 import { buildPdfModel } from "../Styles/pdfModel";
-import { FONT_FACES } from "../Styles/common";
+import { FONT_FACES, fitSheets } from "../Styles/common";
 
 /** Wait for the design's web fonts (stylesheet first, then each face it uses). */
 async function waitForDesignFonts() {
@@ -67,6 +67,9 @@ export default function ItineraryDownloadToPdf() {
       Promise.all(promises)
         .then(() => Promise.race([waitForDesignFonts(), new Promise((res) => setTimeout(res, 10000))]))
         .then(() => {
+          // Sections meant for one page: shrink slightly if a long text would spill over
+          const fitted = fitSheets();
+          if (fitted.length) console.log("[PrintPdfPage] fitted", JSON.stringify(fitted));
           window.__PDF_READY__ = true;
           console.log("[PrintPdfPage] ✅ Ready for PDF");
         });
