@@ -117,8 +117,8 @@ function Letter({ m, chapters }) {
   const size = letterSize(m, 13.5);
   const first = m.days[0]?.parts.dest.name || m.countries;
   return (
-    <section className="sheet">
-      <div className="pad relative">
+    <section className="sheet" data-fit="letter">
+      <div className="pad relative" data-fit-body="">
         <Postmark top={first} bottom={m.start} center={m.year || ""} size={32} className="absolute right-[18mm] top-[11mm]" />
         <Caps color={BRAND}>Correspondence</Caps>
         <p className="mt-7 text-[34px] italic leading-tight" style={{ fontFamily: C, fontWeight: 500, color: K.ink }}>{m.greeting}</p>
@@ -149,8 +149,8 @@ function Letter({ m, chapters }) {
 
 function Account({ m, no }) {
   return (
-    <section className="sheet">
-      <div className="pad">
+    <section className="sheet" data-fit="account">
+      <div className="pad" data-fit-body="">
         <ChapterHead no={no} title="The account" note={`The cost of your journey for ${m.travellers || "your party"}, in US dollars.`} />
         <div className="keep relative mx-auto max-w-[132mm] px-10 py-8" style={{ background: K.card }}>
           <div className="absolute inset-[2mm] border" style={{ borderColor: brandA(0.35) }} />
@@ -184,8 +184,8 @@ function Account({ m, no }) {
 
 function Conditions({ m, no }) {
   return (
-    <section className="sheet">
-      <div className="pad">
+    <section className="sheet" data-fit="conditions">
+      <div className="pad" data-fit-body="">
         <ChapterHead no={no} title="Conditions" note="To confirm and secure your journey, the following terms apply." />
         <div className="cols-2 text-[12px] leading-[1.65]" style={{ fontFamily: G, color: K.text }}>
           {TERMS.map((t, i) => (
@@ -256,8 +256,8 @@ function Day({ item, heading = null }) {
   const numeral = last > day.day_number ? `${roman(day.day_number)}–${roman(last)}` : roman(day.day_number);
   const side = parts.photos.slice(1, 2)[0] || parts.lodgePhotos[1];
   return (
-    <article className="sheet">
-      <div className="pad">
+    <article className="sheet" data-fit="day">
+      <div className="pad" data-fit-body="">
         {heading}
         <header className="keep flex items-end gap-6 border-b pb-5" style={{ borderColor: K.line }}>
           <div className="shrink-0 text-center">
@@ -275,7 +275,7 @@ function Day({ item, heading = null }) {
           <div className="keep">
             <Arch src={parts.photos[0]} height="82mm" />
             {side && (
-              <figure className="mt-6 bg-white p-[2mm]" style={{ boxShadow: "0 1px 0 rgba(0,0,0,0.05)", border: `1px solid ${K.line}` }}>
+              <figure data-fit-drop="" className="mt-6 bg-white p-[2mm]" style={{ boxShadow: "0 1px 0 rgba(0,0,0,0.05)", border: `1px solid ${K.line}` }}>
                 <div className="h-[30mm]"><Photo src={side} /></div>
                 <figcaption className="mt-1.5 text-center text-[10.5px] italic" style={{ fontFamily: G, color: K.muted }}>{parts.dest.name}</figcaption>
               </figure>
@@ -334,8 +334,8 @@ function Day({ item, heading = null }) {
 
 function Compliments({ m, no }) {
   return (
-    <section className="sheet">
-      <div className="pad">
+    <section className="sheet" data-fit="compliments">
+      <div className="pad" data-fit-body="">
         <ChapterHead no={no} title="With compliments" note={m.ci.company_about || `Questions, changes, or ready to begin? ${m.agent || "We"} will gladly help.`} />
         <div className="mx-auto max-w-[140mm] space-y-4">
           {m.contacts.map((c) => (

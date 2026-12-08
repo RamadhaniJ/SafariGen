@@ -102,7 +102,8 @@ Other things noticed while reading (not yet fixed):
   footer (`pdf_footer_html()` in `Itinerary/pdf_view.py`); `.pad` repeats its top padding on continued pages
   (box-decoration-break: clone), so a page can open with a full-bleed photo; covers use the named page `full`.
   The design's Google fonts load on the print page only; `DownloadPdf.jsx` waits for them before `__PDF_READY__`.
-  Each day is sized to fit one page with typical texts. `?style=&primary=&secondary=` previews other looks.
+  Sections marked `data-fit` (each day, price page …) are measured before printing (`fitSheets()` in `common.jsx`):
+  if one is a little too tall, its `data-fit-drop` extra photo is hidden, then it is shrunk to fit (CSS zoom, min 0.8). `?style=&primary=&secondary=` previews other looks.
   Included/not included and terms are still fixed texts in `pdfModel.js`. The old `PdfPage/PdfSections/*` are unused.
   Bump `PDF_CACHE_VERSION` after changing the PDF design (now 3).
   Style design shows each style as the company's latest quote in a small frame: `GET

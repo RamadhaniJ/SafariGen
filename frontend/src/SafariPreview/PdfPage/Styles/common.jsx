@@ -121,3 +121,40 @@ export const letterSize = (m, base) => {
   if (chars > 1400) return base - 1.5;
   return base;
 };
+
+/*
+ * Fit to one page. Sections marked `data-fit` are meant to fill one page (a day, the price
+ * page …). Real quotes have longer texts than the design was drawn with, so before the PDF
+ * is taken we measure each one; if it is too tall we first hide its `data-fit-drop` extras
+ * (an optional extra photo), then shrink its `data-fit-body` just enough to fit (CSS zoom,
+ * never below MIN_ZOOM). Much longer sections are left to run onto the next page as before.
+ * Called by DownloadPdf.jsx after images and fonts are loaded.
+ */
+const PAGE_PX = 1123 - 58 - 6; // A4 height at 96 dpi, minus the footer margin and a little air
+const MIN_ZOOM = 0.8;
+
+export function fitSheets(root = document) {
+  const result = [];
+  root.querySelectorAll("[data-fit]").forEach((sheet) => {
+    const height = () => sheet.getBoundingClientRect().height;
+    let h = height();
+    if (h <= PAGE_PX) return;
+    const drops = sheet.querySelectorAll("[data-fit-drop]");
+    drops.forEach((el) => { el.style.display = "none"; });
+    const afterDrop = height();
+    if (afterDrop <= PAGE_PX) { result.push({ sheet: sheet.dataset.fit, dropped: drops.length }); return; }
+    const body = sheet.querySelector("[data-fit-body]");
+    if (!body) return;
+    const bodyH = body.getBoundingClientRect().height;
+    const fixed = afterDrop - bodyH;
+    const zoom = Math.floor(((PAGE_PX - fixed) / bodyH) * 100) / 100;
+    if (zoom >= MIN_ZOOM) {
+      body.style.zoom = String(zoom);
+      result.push({ sheet: sheet.dataset.fit, dropped: drops.length, zoom });
+    } else {
+      drops.forEach((el) => { el.style.display = ""; }); // too long to fit anyway: keep everything
+      result.push({ sheet: sheet.dataset.fit, overflow: true });
+    }
+  });
+  return result;
+}

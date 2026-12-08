@@ -134,9 +134,9 @@ const SubHead = ({ children, className = "" }) => (
 
 function Investment({ m, no, photo }) {
   return (
-    <section className="sheet">
+    <section className="sheet" data-fit="price">
       <Band no={no} kicker="The investment" title="Price & inclusions" note={`For ${m.travellers || "your group"}, in US dollars`} photo={photo} />
-      <div className="pad">
+      <div className="pad" data-fit-body="">
         <div className="keep grid grid-cols-[1fr_1fr_1.3fr] border-y" style={{ borderColor: K.ink }}>
           {[["Travellers", m.travellers || "—"], ["Per person", m.perPerson ? usd(m.perPerson) : "—"]].map(([l, v]) => (
             <div key={l} className="py-5 pr-4" style={{ borderRight: `1px solid ${K.line}` }}>
@@ -250,7 +250,7 @@ function Day({ item }) {
   const { day, parts, short, nights, moments, coords, lodgeText, quote } = item;
   const big = short.length > 2 ? 96 : 140;
   return (
-    <article className="sheet">
+    <article className="sheet" data-fit="day">
       <div className="keep relative h-[102mm] overflow-hidden" style={{ background: K.ink }}>
         <Photo src={parts.photos[0]} />
         <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(10,11,10,0.35) 0%, rgba(10,11,10,0) 25%, rgba(10,11,10,0) 45%, rgba(10,11,10,0.9) 100%)" }} />
@@ -263,7 +263,7 @@ function Day({ item }) {
           </div>
         </div>
       </div>
-      <div className="pad">
+      <div className="pad" data-fit-body="">
         <div className="grid grid-cols-[1fr_62mm] gap-8">
           <div>
             {quote && (
@@ -312,8 +312,8 @@ function Day({ item }) {
               )}
             </div>
           </aside>
-          {/* one more photo when the box is short (no optional extras), so the day stays on one page */}
-          {!parts.optional.length && !parts.optionalMeals.length && parts.photos.slice(1, 2).map((src) => <div key={src} className="keep mt-3 h-[40mm]"><Photo src={src} /></div>)}
+          {/* one more photo; left out by fitSheets() when the day would not fit one page */}
+          {parts.photos.slice(1, 2).map((src) => <div key={src} data-fit-drop="" className="keep mt-3 h-[40mm]"><Photo src={src} /></div>)}
           </div>
         </div>
         {parts.acc && (
@@ -334,9 +334,9 @@ function Day({ item }) {
 
 function Hosts({ m, no, photo }) {
   return (
-    <section className="sheet">
+    <section className="sheet" data-fit="hosts">
       <Band no={no} kicker="Get in touch" title={`About ${m.company || "us"}`} note="Questions, changes or ready to book" photo={photo} />
-      <div className="pad">
+      <div className="pad" data-fit-body="">
         {m.ci.company_about && <p className="keep mb-8 max-w-[150mm] text-[16px] italic leading-relaxed" style={{ fontFamily: D, color: K.ink }}>{m.ci.company_about}</p>}
         <div className="grid grid-cols-2 gap-x-10">
           {m.contacts.map((c) => (

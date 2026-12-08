@@ -98,8 +98,8 @@ function Overview({ m, no }) {
   const stats = [["Days", m.stats.days], ["Nights", m.stats.nights], ["Destinations", m.stats.places], ["Parks", m.stats.parks], ["Stays", m.stats.lodges]].filter((x) => x[1]);
   const size = letterSize(m, 12);
   return (
-    <section className="sheet">
-      <div className="pad">
+    <section className="sheet" data-fit="overview">
+      <div className="pad" data-fit-body="">
         <SectionHead no={no} name="Overview" title="Your trip at a glance" intro={`${m.start}${m.end ? ` – ${m.end}` : ""}. ${m.travellers}.`} />
         <div className="keep grid gap-4" style={{ gridTemplateColumns: `repeat(${stats.length}, 1fr)` }}>
           {stats.map(([l, v]) => (
@@ -134,8 +134,8 @@ function Overview({ m, no }) {
 
 function Price({ m, no }) {
   return (
-    <section className="sheet">
-      <div className="pad">
+    <section className="sheet" data-fit="price">
+      <div className="pad" data-fit-body="">
         <SectionHead no={no} name="Price" title="What it costs and what's included" intro="All prices in US dollars. Optional extras are not in the total." />
         <div className="keep grid grid-cols-12 text-white" style={{ background: BRAND_DARK }}>
           <div className="col-span-7 p-7">
@@ -247,7 +247,7 @@ function Day({ item, heading }) {
   const { day, parts, short, nights, moments, lodgeText } = item;
   const cols = Math.min(4, Math.max(1, moments.length));
   return (
-    <article className="sheet">
+    <article className="sheet" data-fit="day">
       {heading}
       <div className="keep relative h-[90mm]">
         <Photo src={parts.photos[0]} />
@@ -256,7 +256,7 @@ function Day({ item, heading }) {
           <p className="leading-none tabular-nums" style={{ ...H, color: "#fff", fontWeight: 900, fontSize: short.length > 2 ? 26 : 40 }}>{short}</p>
         </div>
       </div>
-      <div className="pad">
+      <div className="pad" data-fit-body="">
         <div className="keep -mt-[15mm] ml-[36mm] min-h-[20mm] pt-4">
           <Label>{[day.date_display, parts.dest.location].filter(Boolean).join("  ·  ")}</Label>
           <h3 className="mt-1 text-[30px] leading-[1.02]" style={H}>{parts.dest.name || "Day at leisure"}</h3>
@@ -318,8 +318,8 @@ function Day({ item, heading }) {
 function Contact({ m, no }) {
   const [main, ...rest] = m.contacts.filter((c) => ["Email", "Phone"].includes(c.label)).concat(m.contacts.filter((c) => !["Email", "Phone"].includes(c.label)));
   return (
-    <section className="sheet">
-      <div className="pad">
+    <section className="sheet" data-fit="contact">
+      <div className="pad" data-fit-body="">
         <SectionHead no={no} name="Contact" title={`Talk to ${m.company || "us"}`} intro={m.ci.company_about || "Questions, changes, or ready to book? Get in touch."} />
         {main && (
           <div className="keep border-t-[3px] pt-4" style={{ borderColor: BRAND }}>
