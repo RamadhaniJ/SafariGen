@@ -4,6 +4,8 @@ from Itinerary.views import ( BulkCreateDayByDayItineraryView,
                                 PricingBreakdownToStaffView ,
                                  ListItineraryWithVersionView,
                                   DeleteSpecificItineraryVersionView,
+                                  CompanyStyleSampleView,
+                                  QuoteContentEditView,
                                      )
 
 from Itinerary.view_itinerary_edit import (
@@ -11,10 +13,13 @@ from Itinerary.view_itinerary_edit import (
                                            SaveEditedItineraryView 
                                            )
 from Itinerary.pdf_view import generate_safari_pdf
+from Itinerary.price_preview import ItineraryPricePreviewView
 from Itinerary.pricing_pdf import generate_pricing_pdf
 
 urlpatterns = [
     path("bulk/create/daybyday/", BulkCreateDayByDayItineraryView.as_view(), name="create_day_by_day"),
+    # Live price while building/editing (same engine as saving; writes nothing)
+    path("price-preview/", ItineraryPricePreviewView.as_view(), name="itinerary_price_preview"),
 
     path("preview/client/safari/data/<uuid:client_id>/<uuid:version_id>/", PreviewClientSafariItineraryView.as_view(), name="preview_client_safari_day_by_day"),
 
@@ -32,6 +37,8 @@ urlpatterns = [
      
 
     #================LIST========ITINERARY===============
+    path("content/<uuid:version_id>/", QuoteContentEditView.as_view(), name="quote_content_edit"),
+    path("style-sample/<uuid:company_id>/", CompanyStyleSampleView.as_view(), name="company_style_sample"),
     path("list/itinerary/quotes/", ListItineraryWithVersionView.as_view(), name="list_itinerary_to_staff"),
 
 

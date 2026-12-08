@@ -1,3 +1,4 @@
+from Itinerary.content_edits import apply_day_edits, cover_intro
 from rest_framework import serializers
 from django.db import transaction
 from django.core.exceptions import ValidationError
@@ -19,7 +20,8 @@ from Meal.models import OptionalMeal, MealPlan
 from Accommodation.models import Accommodation, AccommodationRoomType
 from ActivityLog.models import ActivitiesLogs
 from Clients.models import ClientRequestInformation, Traveller
-from Itinerary.pricing import calculate_and_save_pricing_snapshot
+from Itinerary.pricing import calculate_and_save_pricing_snapshot, MissingPricesError
+from Itinerary.pdf_cache import schedule_warm
 
 
 
@@ -188,6 +190,7 @@ class BulkItineraryCreateSerializer(serializers.Serializer):
                 version_number = next_version_number,
                 is_current = True,
                 based_on = latest_version,
+                content_edits = (latest_version.content_edits if latest_version else None) or {},
                 status="DRAFT",
                 change_summary= change_summary,
                 created_by = getattr(self.context.get("request"), "user", None),
@@ -273,11 +276,19 @@ class BulkItineraryCreateSerializer(serializers.Serializer):
             
 
             current_user = getattr(self.context.get("request"), "user", None)
-            snapshot = calculate_and_save_pricing_snapshot(
-                itinerary_version=new_version,
-                commission_percentage=commission_pct,
-                current_user=current_user
-            )
+            try:
+                snapshot = calculate_and_save_pricing_snapshot(
+                    itinerary_version=new_version,
+                    commission_percentage=commission_pct,
+                    current_user=current_user
+                )
+            except MissingPricesError as e:
+                # Never save a quote with guessed prices: undo the whole save and say what's missing.
+                raise serializers.ValidationError({
+                    "detail": "This quote can't be saved: some prices are missing. Add them, then save again.",
+                    "missing_prices": e.missing,
+                })
+            schedule_warm(new_version.id)  # pre-build the guest PDF once saved
 
             if client.client_requested.created_by != current_user:
                 ActivitiesLogs.objects.create(
@@ -480,10 +491,15 @@ class DayByDayPreviewSerializer(serializers.ModelSerializer):
             else:
                 featured_url = obj.destination.featured_img.url
 
+        lat, lng = obj.destination.location_latitude, obj.destination.location_longitude
         return {
             "name": obj.destination.name,
             "location":obj.destination.location,
-            "featured_image": featured_url
+            "featured_image": featured_url,
+            # Used by the animated route map on the guest page.
+            "destination_type": obj.destination.destination_type,
+            "latitude": float(lat) if lat is not None else None,
+            "longitude": float(lng) if lng is not None else None,
         }
 
 
@@ -671,6 +687,7 @@ class ClientInformationPreviewSerializer(serializers.ModelSerializer):
     
 
     tour_title = serializers.SerializerMethodField()
+    cover_intro = serializers.SerializerMethodField()   # Preview & Edit: short letter under the cover
     tour_length = serializers.SerializerMethodField()
     tour_start_date = serializers.SerializerMethodField()
     
@@ -692,6 +709,12 @@ class ClientInformationPreviewSerializer(serializers.ModelSerializer):
     company_website = serializers.ReadOnlyField(source="client_request.client_requested.company.website", allow_null=True)
     company_country = serializers.ReadOnlyField(source="client_request.client_requested.company.country", allow_null=True)
     company_logo = serializers.SerializerMethodField()
+    company_address = serializers.ReadOnlyField(source="client_request.client_requested.company.address", allow_null=True)
+    company_whatsapp = serializers.ReadOnlyField(source="client_request.client_requested.company.whatsapp_number", allow_null=True)
+    company_brand_primary = serializers.ReadOnlyField(source="client_request.client_requested.company.brand_primary_color", allow_null=True)
+    company_brand_secondary = serializers.ReadOnlyField(source="client_request.client_requested.company.brand_secondary_color", allow_null=True)
+    company_quote_style = serializers.ReadOnlyField(source="client_request.client_requested.company.quote_style", allow_null=True)
+    company_socials = serializers.SerializerMethodField()
 
     #____________________________________________________
 
@@ -703,7 +726,7 @@ class ClientInformationPreviewSerializer(serializers.ModelSerializer):
     class Meta:
         model = ItineraryVersion
         fields = (
-            "tour_code", "tour_title", "tour_length", "tour_start_date",
+            "tour_code", "tour_title", "cover_intro", "tour_length", "tour_start_date",
 
             "safari_grand_total", "price_per_personal",
 
@@ -718,6 +741,12 @@ class ClientInformationPreviewSerializer(serializers.ModelSerializer):
             "company_website",
             "company_country",
             "company_logo",
+            "company_address",
+            "company_whatsapp",
+            "company_brand_primary",
+            "company_quote_style",
+            "company_brand_secondary",
+            "company_socials",
 
 
 
@@ -728,6 +757,9 @@ class ClientInformationPreviewSerializer(serializers.ModelSerializer):
     # NEW METHODS - Fallback kwa snapshot
     def get_tour_title(self, obj):
         return obj.snapshot_tour_title or obj.client_request.tour_title
+
+    def get_cover_intro(self, obj):
+        return cover_intro(obj)
 
     def get_tour_length(self, obj):
         return obj.snapshot_tour_length or obj.client_request.tour_length
@@ -771,6 +803,10 @@ class ClientInformationPreviewSerializer(serializers.ModelSerializer):
             return str(obj.version_pricing_snapshot.price_per_person)
         except Exception:
             return None
+
+    def get_company_socials(self, obj):
+        company = obj.client_request.client_requested.company
+        return company.social_links() if company else []
 
     def get_company_logo(self, obj):
         if obj.client_request.client_requested.company.logo:
@@ -842,9 +878,10 @@ class MainItineraryPreviewSerializer(serializers.Serializer):
         result = []
         for day in all_days:
             serializer = DayByDayPreviewSerializer(day, context = self.context)
-            result.append(serializer.data)
+            result.append(dict(serializer.data))
 
-        return result
+        # Texts and photos staff changed in Preview & Edit replace the automatic ones.
+        return apply_day_edits(obj, list(all_days), result, self.context.get("request"))
 
     
 

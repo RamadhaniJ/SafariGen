@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { themeFor } from "../../brand";
 import { useParams } from "react-router-dom";
 
 import api from "../../../Apis/api";
@@ -91,8 +92,11 @@ export default function ItineraryDownloadToPdf() {
     return <div className="p-8">Loading…</div>;
   }
 
+  // Company brand colours (or the default gold) for every PDF page.
+  const brand = themeFor(safariData?.itinerary?.client_info, "pdf");
+
   return (
-    <div className="bg-white">
+    <div className="bg-white" style={brand.style}>
       <PageWrapper>
         <PdfHeroSection safariData={safariData} />
       </PageWrapper>
@@ -129,18 +133,18 @@ export default function ItineraryDownloadToPdf() {
       <PageWrapper isLast>
         <div className="flex items-center justify-center min-h-[1123px] text-center p-12 space-y-6">
           <div className="space-y-6">
-            <div className="w-16 h-16 mx-auto rounded-full bg-[#F8F4EA] flex items-center justify-center border border-[#B98B3E]/20">
+            <div className="w-16 h-16 mx-auto rounded-full bg-[#F8F4EA] flex items-center justify-center border border-brand/20">
               <span className="text-2xl">✨</span>
             </div>
             <h2 className="text-4xl font-bold text-[#16211A] ddw-serif">
               End of Proposal
             </h2>
-            <div className="h-px w-24 bg-[#B98B3E] mx-auto" />
+            <div className="h-px w-24 bg-brand mx-auto" />
             <p className="text-[#6B6153] text-lg max-w-md mx-auto leading-relaxed">
               We look forward to welcoming you on this incredible journey.
             </p>
-            <p className="text-sm text-[#B98B3E] font-bold uppercase tracking-widest pt-4">
-              {safariData?.itinerary?.client_info?.staff_company || "ACE"} Safaris Ltd.
+            <p className="text-sm text-brand font-bold uppercase tracking-widest pt-4">
+              {safariData?.itinerary?.client_info?.company_name}
             </p>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { roleBase } from "./PreviewEdit/PreviewEditPage";
 
 import AccommodationComponentGlobal from "../Components/Accommodation";
 import ActivitiesComponentGlobal from "../Components/Activities";
@@ -10,6 +11,7 @@ import api from "../../Apis/api";
 import { toast } from 'react-toastify';
 import SmartPricingBreakdownGlobal from "../Itinerary/BreakDown/PriceBreakDown"
 import useItineraryPricingGlobal from "./Hooks/useItineraryPrice";
+import MissingPricesNotice, { scrollToMissingPrices } from "./BreakDown/MissingPricesNotice";
 
 import { 
   Plus, 
@@ -31,6 +33,7 @@ import {
 export default function ItineraryMainGlobal() {
   const { clientId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [clientInfo, setClientInfo] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -48,14 +51,13 @@ export default function ItineraryMainGlobal() {
   const [officeCommission, setOfficeCommission] = useState("0");
   const [customCommission, setCustomCommission] = useState("");
 
-    const pricing = useItineraryPricingGlobal(dayConfigs, clientInfo);
-      const commissionPercentage = officeCommission === "custom" 
-    ? parseFloat(customCommission) || 0 
+  const commissionPercentage = officeCommission === "custom"
+    ? parseFloat(customCommission) || 0
     : parseFloat(officeCommission) || 0;
 
-  const commissionAmount = (pricing.subtotal * commissionPercentage) / 100;
-  const grandTotal = pricing.subtotal + commissionAmount;
-  const perPerson = pricing.totalTravellers > 0 ? grandTotal / pricing.totalTravellers : 0;
+  // Live price from the backend pricing engine (same calculation as Save).
+  const pricing = useItineraryPricingGlobal(dayConfigs, clientInfo, commissionPercentage, clientId);
+  const { commissionAmount, grandTotal, perPerson } = pricing;
   // ==========================================
   // 1. FETCH INITIAL CLIENT DATA
   // ==========================================
@@ -314,6 +316,17 @@ export default function ItineraryMainGlobal() {
   const handleBulkSave = async (e) => {
     e.preventDefault();
 
+    // Prices nobody has entered are never guessed: list them instead of saving.
+    if (pricing.isCalculating) {
+      toast.info("The price is still updating. Try Save again in a moment.");
+      return;
+    }
+    if (pricing.missing?.length) {
+      toast.error(`Can't save yet: ${pricing.missing.length} price${pricing.missing.length > 1 ? "s are" : " is"} missing. See the red list above the price.`);
+      scrollToMissingPrices();
+      return;
+    }
+
     // Validation: Ensure all days except the final departure day have a destination
     const hasMissingDestination = enrichedDays.some((d, index) => !d.destination && index !== enrichedDays.length - 1);
     if (hasMissingDestination) {
@@ -401,11 +414,19 @@ export default function ItineraryMainGlobal() {
       setTimeout(() => {
         setShowSavingModal(false);
         toast.success("Itinerary saved successfully!");
-        navigate(`/preview/safari/itinerary/${clientId}/${versionId}`);
+        // Next: Preview & Edit (texts and photos) before sharing.
+        navigate(`${roleBase(location.pathname)}/quotes/preview-edit/${clientId}/${versionId}`);
       }, 1500);
     } catch (error) {
       setSavingMsg("Failed to save.");
       const errorMsg = error.response?.data;
+      if (errorMsg?.missing_prices?.length) {
+        // The server found prices nobody has entered: show them in the red list.
+        pricing.reportSaveRefused(errorMsg.missing_prices);
+        toast.error([].concat(errorMsg.detail || []).join(" ") || "Some prices are missing. See the red list above the price.");
+        setTimeout(() => { setShowSavingModal(false); scrollToMissingPrices(); }, 1500);
+        return;
+      }
       if (errorMsg?.detail){
         toast.error(errorMsg?.detail)
       }else if (errorMsg && typeof errorMsg === "object"){
@@ -800,6 +821,8 @@ return (
         <div className="pointer-events-none absolute -top-24 -left-20 w-56 h-56 bg-[#E8772E]/15 l blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 -right-20 w-56 h-56 bg-[#F2B544]/10 l blur-3xl" />
 
+        <MissingPricesNotice missing={pricing.missing} className="mb-5" />
+
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#E4DCCB]/15 pb-4 mb-5 relative z-10">
           <div className="flex items-center gap-2">
@@ -964,6 +987,7 @@ return (
         <SmartPricingBreakdownGlobal
           dayConfigs={dayConfigs}
           clientInfo={clientInfo}
+          pricing={pricing}
           officeCommission={officeCommission}
           setOfficeCommission={setOfficeCommission}
           customCommission={customCommission}

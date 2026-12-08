@@ -533,6 +533,8 @@
 
 
 import math
+from dataclasses import dataclass, field
+from typing import NamedTuple
 from datetime import timedelta
 from decimal import Decimal
 from django.db import transaction
@@ -566,12 +568,12 @@ SORT_ORDER_MAP = {
 # HELPERS (badilisha zote kutumia per-traveller)
 # ==========================================
 
-def _get_traveller_totals(client_request):
+def _get_traveller_totals(travellers):
     """Return (total, adults, children) — INFANT excluded."""
     total = 0
     adults = 0
     children = 0
-    for t in client_request.travellers.all():
+    for t in travellers:
         if t.age_category == "INFANT":
             continue
         n = getattr(t, "number", 1) or 1
@@ -624,12 +626,14 @@ def _determine_destination_season(destination, tour_date):
 
 
 def _get_room_rate(room_type, season):
+    """The rate for this season, else the room's all-year rate, else None (price missing).
+    (It used to fall back to *any* rate, e.g. a January price for a July night.)"""
     rates = RoomRate.objects.filter(room_type=room_type)
     if season:
         matched = rates.filter(season=season).first()
         if matched:
             return matched
-    return rates.filter(season__isnull=True).first() or rates.first()
+    return rates.filter(season__isnull=True).first()
 
 
 def _format_date_display(start_date, day_number, nights):
@@ -644,24 +648,35 @@ def _format_date_display(start_date, day_number, nights):
     return f"{day_date.strftime('%d %b')} - {end_date.strftime('%d %b %Y')}"
 
 
+
+
+def vehicle_daily_rate_for(client_request=None):
+    """
+    Price of one safari vehicle per day for this tour request, and where it came from.
+
+    1. The tour company's own price (Company.vehicle_rate_per_day), if set.
+    2. Otherwise the SafariGen-wide default (first ConfigurationData row).
+    3. Otherwise there is no price: returns (0, "missing") and the quote can't be saved
+       (it used to silently use $250 — review issue 4).
+
+    Used by the pricing engine AND the live price preview, so they always agree.
+    Returns (Decimal rate, source) with source "company", "default" or "missing".
+    """
+    company = None
+    if client_request is not None:
+        client = getattr(client_request, "client_requested", None)
+        company = getattr(client, "company", None) if client else None
+    if company is not None and company.vehicle_rate_per_day is not None:
+        return Decimal(str(company.vehicle_rate_per_day)), "company"
+
+    config = ConfigurationData.objects.first()
+    if config and config.vehicle_rent_pricing:
+        return Decimal(str(config.vehicle_rent_pricing)), "default"
+    return Decimal("0.00"), "missing"
+
+
 def _get_vehicle_daily_rate(client_request=None):
-    """
-    Tumia SAME source ya frontend:
-      1. client_request.vehicle_rent_pricing (kama ipo per-client)
-      2. ConfigurationData fallback
-    """
-    # Kama client ana vehicle_rent_pricing specific — itumie (kama frontend)
-    if client_request and hasattr(client_request, "vehicle_rent_pricing"):
-        per_client = getattr(client_request.vehicle_rent_pricing, "vehicle_rent_pricing", None)
-        if per_client:
-            return Decimal(str(per_client))
-    try:
-        config = ConfigurationData.objects.first()
-        if config and config.vehicle_rent_pricing:
-            return Decimal(str(config.vehicle_rent_pricing))
-    except Exception:
-        pass
-    return Decimal("250.00")
+    return vehicle_daily_rate_for(client_request)[0]
 
 
 # ==========================================
@@ -714,13 +729,77 @@ def _compute_transit_line_total(act, total_travellers, vehicles_needed):
 # MAIN ENGINE
 # ==========================================
 
-def calculate_and_save_pricing_snapshot(itinerary_version, commission_percentage=0, current_user=None):
+@dataclass
+class PricingDay:
+    """One itinerary row as the engine sees it (from the database or a draft)."""
+    day_number: int
+    nights_number: int
+    destination: object = None
+    accommodation: object = None
+    rooms: list = field(default_factory=list)        # objects with .room_type, .quantity
+    activities: list = field(default_factory=list)   # Activity-like objects
+    meals: list = field(default_factory=list)        # OptionalMeal-like objects
 
-    client_request = itinerary_version.client_request
+    @classmethod
+    def from_model(cls, day):
+        return cls(
+            day_number=day.day_number,
+            nights_number=day.nights_number,
+            destination=day.destination,
+            accommodation=day.accommodation,
+            rooms=list(day.selected_rooms.all()),
+            activities=list(day.day_activities.all()),
+            meals=list(day.day_optionals_meal.all()),
+        )
+
+
+@dataclass
+class PricingResult:
+    total_travellers: int
+    vehicles_needed: int
+    total_tour_days: int
+    vehicle_daily_rate: Decimal
+    vehicle_rate_source: str
+    sum_accommodation: Decimal
+    sum_park_fees: Decimal
+    sum_concession: Decimal
+    vehicle_total: Decimal
+    sum_activities: Decimal
+    sum_meals: Decimal
+    subtotal_net: Decimal
+    commission_pct: Decimal
+    commission_amount: Decimal
+    grand_total: Decimal
+    price_per_person: Decimal
+    breakdown_items: list
+    missing: list = field(default_factory=list)   # prices that don't exist -> quote can't be saved
+
+
+class MissingPricesError(ValueError):
+    """Raised when saving a quote that needs prices nobody has entered."""
+
+    def __init__(self, missing):
+        self.missing = missing
+        super().__init__("; ".join(m["message"] for m in missing))
+
+
+def compute_pricing(client_request, days, travellers, tour_start_date, commission_percentage=0):
+    """
+    THE price calculation. Reads rates from the database, writes nothing.
+
+    Used both when a quote is saved (calculate_and_save_pricing_snapshot) and for the
+    live price while a quote is being built (price preview endpoint), so the two always
+    give the same number.
+
+    client_request: for the guest's country (residency) and company (vehicle price)
+    days: list of PricingDay
+    travellers: objects with .age_category, .number, .is_resident
+    """
     commission_pct = Decimal(str(commission_percentage or 0))
-    tour_start_date = client_request.tour_start_date
+    travellers = list(travellers)
+    days = sorted(days, key=lambda d: d.day_number)
 
-    total_travellers, total_adults, total_children = _get_traveller_totals(client_request)
+    total_travellers, total_adults, total_children = _get_traveller_totals(travellers)
     vehicles_needed = _get_vehicles_needed(total_travellers)
 
     # Totals (per-traveller-aware)
@@ -730,17 +809,11 @@ def calculate_and_save_pricing_snapshot(itinerary_version, commission_percentage
     sum_activities = Decimal("0.00")
     sum_meals = Decimal("0.00")
     breakdown_items = []
+    missing = []          # prices the quote needs that nobody has entered
 
-    # Fetch days
-    days = MainDayByDayItinerary.objects.filter(
-        version=itinerary_version
-    ).select_related(
-        "destination", "accommodation"
-    ).prefetch_related(
-        "selected_rooms__room_type",
-        "day_activities",
-        "day_optionals_meal",
-    ).order_by("day_number")
+    def _missing(kind, day_num, date_display, message, fix):
+        missing.append({"kind": kind, "day_number": day_num, "date_display": date_display,
+                        "message": message, "fix": fix})
 
     # Total tour days (for vehicle)
     total_tour_days = 0
@@ -754,7 +827,7 @@ def calculate_and_save_pricing_snapshot(itinerary_version, commission_percentage
                          "EAC_MEMBER": {"adults": 0, "children": 0, "travellers": []},
                          "NON_RESIDENT": {"adults": 0, "children": 0, "travellers": []}}
 
-    for t in client_request.travellers.all():
+    for t in travellers:
         if t.age_category == "INFANT":
             continue
         n = getattr(t, "number", 1) or 1
@@ -782,10 +855,19 @@ def calculate_and_save_pricing_snapshot(itinerary_version, commission_percentage
             acc_season = _determine_accommodation_season(accommodation, day_date)
             season_name = acc_season.name if acc_season else "All Year"
 
-            for sr in day.selected_rooms.all():
+            for sr in day.rooms:
                 rate_obj = _get_room_rate(sr.room_type, acc_season)
                 if not rate_obj:
+                    _missing(
+                        "ROOM_RATE", day_num, date_display,
+                        f"{accommodation.name} — {sr.room_type.name}: no price for {date_display}"
+                        + (f" ({acc_season.name})" if acc_season else " (no season covers this date)")
+                        + " and no all-year price.",
+                        f"Admin → Lodges & hotels → {accommodation.name} → Room types → prices",
+                    )
                     continue
+                # Name the season whose price was actually used.
+                season_name = rate_obj.season.name if rate_obj.season_id else "All Year"
                 unit_price = Decimal(str(rate_obj.price_per_night))
                 qty = Decimal(str(sr.quantity))
                 line_total = unit_price * qty * Decimal(str(nights))
@@ -879,7 +961,25 @@ def calculate_and_save_pricing_snapshot(itinerary_version, commission_percentage
                             residency_label=residency_label,
                         ).first()
                     if not fee_obj:
+                        # Rescue fees only apply to mountains; a park without one is normal.
+                        if fee_category == "ParkFee" or destination.destination_type == "Mountain":
+                            _missing(
+                                "PARK_FEE", day_num, date_display,
+                                f"{destination.name}: no {cat_label.lower()} for {residency_label.replace('_', ' ').lower()} "
+                                f"guests on {date_display}" + (f" ({season_name})" if dest_season else "") + ".",
+                                f"Admin → Destinations → {destination.name} → Park & rescue fees",
+                            )
                         continue
+
+                    for who, count, fee in (("adults", bucket["adults"], fee_obj.adult_fee),
+                                            ("children", bucket["children"], fee_obj.child_fee)):
+                        if count > 0 and fee is None:
+                            _missing(
+                                "PARK_FEE", day_num, date_display,
+                                f"{destination.name}: {cat_label.lower()} for {who} "
+                                f"({residency_label.replace('_', ' ').lower()}) is empty.",
+                                f"Admin → Destinations → {destination.name} → Park & rescue fees",
+                            )
 
                     if bucket["adults"] > 0 and fee_obj.adult_fee:
                         adult_fee = Decimal(str(fee_obj.adult_fee))
@@ -914,7 +1014,7 @@ def calculate_and_save_pricing_snapshot(itinerary_version, commission_percentage
                         })
 
         # --- D. ACTIVITIES ---
-        for act in day.day_activities.all():
+        for act in day.activities:
             act_title = act.activity_type.title if act.activity_type else "Activity"
 
             # Optional activity — WITH price_per multiplier
@@ -956,7 +1056,7 @@ def calculate_and_save_pricing_snapshot(itinerary_version, commission_percentage
                     })
 
         # --- E. OPTIONAL MEALS ---
-        for meal in day.day_optionals_meal.all():
+        for meal in day.meals:
             if not (meal.is_optional and meal.price):
                 continue
             meal_price = Decimal(str(meal.price))
@@ -978,7 +1078,16 @@ def calculate_and_save_pricing_snapshot(itinerary_version, commission_percentage
     # ==========================================
     # VEHICLE (all days)
     # ==========================================
-    daily_rate = _get_vehicle_daily_rate(client_request)   # ← same source as frontend
+    daily_rate, rate_source = vehicle_daily_rate_for(client_request)
+    if rate_source == "missing":
+        if total_tour_days > 0:
+            company = getattr(getattr(client_request, "client_requested", None), "company", None)
+            _missing(
+                "VEHICLE", 0, f"All {total_tour_days} Days",
+                f"No vehicle price per day is set for {getattr(company, 'name', 'this company')} "
+                "and there is no SafariGen default.",
+                "Company → Edit → Pricing, or Admin → Settings → Default vehicle price",
+            )
     vehicle_total = (
         Decimal(str(vehicles_needed))
         * Decimal(str(total_tour_days))
@@ -1011,10 +1120,69 @@ def calculate_and_save_pricing_snapshot(itinerary_version, commission_percentage
         if total_travellers > 0 else Decimal("0.00")
     )
 
+
+    return PricingResult(
+        total_travellers=total_travellers,
+        vehicles_needed=vehicles_needed,
+        total_tour_days=total_tour_days,
+        vehicle_daily_rate=daily_rate,
+        vehicle_rate_source=rate_source,
+        sum_accommodation=sum_accommodation,
+        sum_park_fees=sum_park_fees,
+        sum_concession=sum_concession,
+        vehicle_total=vehicle_total,
+        sum_activities=sum_activities,
+        sum_meals=sum_meals,
+        subtotal_net=subtotal_net,
+        commission_pct=commission_pct,
+        commission_amount=commission_amount,
+        grand_total=grand_total,
+        price_per_person=price_per_person,
+        breakdown_items=breakdown_items,
+        missing=missing,
+    )
+
+
+def calculate_and_save_pricing_snapshot(itinerary_version, commission_percentage=0, current_user=None,
+                                        regenerate_map=True):
+    """
+    Price an itinerary version and save the snapshot (replacing any previous one).
+
+    regenerate_map=False is for re-pricing an unchanged itinerary (e.g. after a rate
+    change): the previous route map image is kept instead of calling Mapbox again.
+    """
+    client_request = itinerary_version.client_request
+    db_days = MainDayByDayItinerary.objects.filter(
+        version=itinerary_version
+    ).select_related(
+        "destination", "accommodation"
+    ).prefetch_related(
+        "selected_rooms__room_type",
+        "day_activities__activity_type",
+        "day_optionals_meal__meal",
+    ).order_by("day_number")
+
+    r = compute_pricing(
+        client_request,
+        [PricingDay.from_model(d) for d in db_days],
+        client_request.travellers.all(),
+        client_request.tour_start_date,
+        commission_percentage,
+    )
+    sum_accommodation, sum_park_fees, sum_concession = r.sum_accommodation, r.sum_park_fees, r.sum_concession
+    vehicle_total, sum_activities, sum_meals = r.vehicle_total, r.sum_activities, r.sum_meals
+    subtotal_net, commission_pct, commission_amount = r.subtotal_net, r.commission_pct, r.commission_amount
+    grand_total, price_per_person, breakdown_items = r.grand_total, r.price_per_person, r.breakdown_items
+    if r.missing:
+        # Never save a quote with guessed or $0 prices (review issue 4).
+        raise MissingPricesError(r.missing)
+
     # ==========================================
     # SAVE (atomic)
     # ==========================================
     with transaction.atomic():
+        previous = ItineraryPricingSnapshot.objects.filter(version=itinerary_version).first()
+        kept_map = (previous.map_image.name, previous.map_generated_at) if (previous and not regenerate_map) else None
         ItineraryPricingSnapshot.objects.filter(version=itinerary_version).delete()
 
         snapshot = ItineraryPricingSnapshot.objects.create(
@@ -1039,18 +1207,79 @@ def calculate_and_save_pricing_snapshot(itinerary_version, commission_percentage
                 for item in breakdown_items
             ])
 
-        day_queryset = MainDayByDayItinerary.objects.filter(
-            version=itinerary_version
-        ).select_related("destination").order_by("day_number")
+        if kept_map is not None:
+            if kept_map[0]:
+                snapshot.map_image.name, snapshot.map_generated_at = kept_map
+                snapshot.save(update_fields=["map_image", "map_generated_at"])
+        else:
+            day_queryset = MainDayByDayItinerary.objects.filter(
+                version=itinerary_version
+            ).select_related("destination").order_by("day_number")
 
-        try:
-            generate_and_save_safari_map(snapshot=snapshot, days_queryset=day_queryset)
-        except Exception as e:
-            print(f"⚠️ Map generation failed: {e}")
+            try:
+                generate_and_save_safari_map(snapshot=snapshot, days_queryset=day_queryset)
+            except Exception as e:
+                print(f"⚠️ Map generation failed: {e}")
 
         client_request.safari_grand_total = grand_total
         client_request.price_per_personal = price_per_person
         client_request.save(update_fields=["safari_grand_total", "price_per_personal"])
 
     return snapshot
+
+
+# ==========================================
+# RE-PRICING SAVED QUOTES AFTER A RATE CHANGE
+# ==========================================
+
+# Quotes in these states keep their price: the guest accepted it, or it's history.
+FROZEN_STATUSES = ("ACCEPTED", "REJECTED", "ARCHIVED")
+
+
+class RepriceResult(NamedTuple):
+    version: object
+    old_total: object          # Decimal or None
+    new_total: object          # Decimal, or None when skipped
+    missing: list              # missing prices that stopped the re-price ([] if done)
+
+
+def reprice_versions(versions, current_user=None):
+    """
+    Re-price saved quotes with today's rates. Keeps each quote's commission % and
+    route map. A quote whose new price would need missing prices is left as it was
+    and reported (new_total=None, missing=[...]).
+    """
+    results = []
+    for version in versions:
+        old = ItineraryPricingSnapshot.objects.filter(version=version).first()
+        old_total = old.grand_total if old else None
+        commission = old.commission_percentage if old else 0
+        user = current_user or (old.generated_by if old else None)
+        try:
+            with transaction.atomic():
+                new = calculate_and_save_pricing_snapshot(
+                    version, commission_percentage=commission, current_user=user, regenerate_map=False,
+                )
+        except MissingPricesError as e:
+            results.append(RepriceResult(version, old_total, None, e.missing))
+            continue
+        new.refresh_from_db()
+        results.append(RepriceResult(version, old_total, new.grand_total, []))
+    return results
+
+
+def reprice_company_quotes(company, current_user=None):
+    """
+    Re-price a company's open quotes after its vehicle price changes.
+    Only the current version of each request, and not accepted/rejected/archived ones.
+    """
+    from Itinerary.models import ItineraryVersion
+
+    versions = (
+        ItineraryVersion.objects
+        .filter(client_request__client_requested__company=company, is_current=True)
+        .exclude(status__in=FROZEN_STATUSES)
+        .select_related("client_request__client_requested__company")
+    )
+    return reprice_versions(versions, current_user=current_user)
 

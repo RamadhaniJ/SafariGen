@@ -13,9 +13,12 @@ from rest_framework.exceptions import NotFound, PermissionDenied
 
  
 from Users.authentication import CustomJwtCookiesAuth
-from Users.view_auth import IsStaffOrManager
+from Users.view_auth import IsStaffOrManager, IsManager
+from Users.models import Company
 from Clients.models import ClientRequestInformation
 from Itinerary.models import MainDayByDayItinerary , ItineraryPricingSnapshot, ItineraryVersion
+from Itinerary.pdf_cache import schedule_warm
+from Itinerary import content_edits
 from Configuration.models import HeroSectionImages
 from Communication.models import CommunicationLog
 from ActivityLog.models import ActivitiesLogs
@@ -209,6 +212,11 @@ class PreviewClientSafariItineraryView(APIView):
                 status=status.HTTP_404_NOT_FOUND
             )
 
+        # Pre-build the PDF while the guest reads the page, so "Download quote"
+        # is instant. Skipped for the PDF renderer's own visit to this page.
+        if "HeadlessChrome" not in request.META.get("HTTP_USER_AGENT", ""):
+            schedule_warm(version.id)
+
         context = {
             "request": request,
             "used_dest_imgs_ids": set(),
@@ -222,12 +230,13 @@ class PreviewClientSafariItineraryView(APIView):
             context=context
         )
 
-        selected_hero_image = None
+        # Cover photo chosen in Preview & Edit, else one matching the title, else random.
+        selected_hero_image = content_edits.cover_photo_url(version, request)
         tour_title_lower = (version.client_request.tour_title or "").lower()
 
         hero_images = HeroSectionImages.objects.only("image", "image_tag")
 
-        for hero_obj in hero_images:
+        for hero_obj in ([] if selected_hero_image else hero_images):
             if hero_obj.image_tag and hero_obj.image_tag.lower() in tour_title_lower:
                 selected_hero_image = request.build_absolute_uri(hero_obj.image.url)
                 break
@@ -287,4 +296,99 @@ class PricingBreakdownToStaffView(generics.RetrieveAPIView):
         return snapshot
 
 
+# ---------------------------------------------------------------------------
+# Style design page (manager): one real quote of the company, so the page can
+# show each guest-page style with that quote's own photos and days.
+# ---------------------------------------------------------------------------
+class CompanyStyleSampleView(APIView):
+    authentication_classes = [CustomJwtCookiesAuth]
+    permission_classes = [IsAuthenticated, IsManager]
 
+    def get(self, request, company_id):
+        company = Company.objects.filter(id=company_id, owner=request.user).first()
+        if company is None:
+            raise NotFound("Company not found.")
+        version = (
+            ItineraryVersion.objects.filter(
+                is_current=True,
+                client_request__client_requested__company=company,
+                version_daybyday__isnull=False,
+            )
+            .select_related("client_request")
+            .order_by("-client_request__created_at", "-version_number")
+            .first()
+        )
+        if version is None:
+            return Response({"sample": None})
+        return Response({
+            "sample": {
+                "client_id": str(version.client_request_id),
+                "version_id": str(version.id),
+                "tour_title": version.client_request.tour_title,
+            }
+        })
+
+
+# ---------------------------------------------------------------------------
+# Preview & Edit (quote builder step 3): read and save this quote's own texts and
+# photos. See Itinerary/content_edits.py.
+# ---------------------------------------------------------------------------
+class QuoteContentEditView(APIView):
+    authentication_classes = [CustomJwtCookiesAuth]
+    permission_classes = [IsAuthenticated, IsStaffOrManager]
+
+    def _version(self, request, version_id):
+        version = (
+            ItineraryVersion.objects.select_related("client_request__client_requested")
+            .filter(id=version_id).first()
+        )
+        company_id = version and version.client_request.client_requested.company_id
+        if version is None or not request.user.companies.filter(id=company_id).exists():
+            raise NotFound("Quote not found.")
+        return version
+
+    def _payload(self, request, version):
+        days = []
+        for day in version.version_daybyday.select_related("destination", "accommodation").order_by("day_number"):
+            edit = content_edits.day_edit(version, day)
+            days.append({
+                "day_number": day.day_number,
+                "nights": day.nights_number,
+                "destination": day.destination.name if day.destination else None,
+                "accommodation": day.accommodation.name if day.accommodation else None,
+                "edit": {k: edit.get(k) or ([] if k.endswith("photos") else "")
+                         for k in ("story", "photos", "lodge_text", "lodge_photos")},
+                **content_edits.day_library(day, request),
+            })
+        cover = (version.content_edits or {}).get("cover") or {}
+        return {
+            "version_id": str(version.id),
+            "client_id": str(version.client_request_id),
+            "tour_title": version.snapshot_tour_title or version.client_request.tour_title,
+            "cover": {"intro": cover.get("intro") or "", "photo": cover.get("photo") or ""},
+            "cover_photo_options": content_edits.cover_library(version, request),
+            "days": days,
+        }
+
+    def get(self, request, version_id):
+        version = self._version(request, version_id)
+        return Response(self._payload(request, version))
+
+    def put(self, request, version_id):
+        version = self._version(request, version_id)
+        cleaned = content_edits.clean_edits(version, request.data)
+        title = request.data.get("tour_title")
+        if title is not None:
+            title = str(title).strip()
+            if not title or len(title) > 255:
+                return Response({"tour_title": ["Give the tour a title (up to 255 characters)."]},
+                                status=status.HTTP_400_BAD_REQUEST)
+            version.snapshot_tour_title = title
+            req = version.client_request
+            if version.is_current and req.tour_title != title:
+                req.tour_title = title
+                req.save()
+        version.content_edits = cleaned
+        version.save()  # updated_at changes, so the saved PDF is rebuilt
+        schedule_warm(version.id)
+        return Response(self._payload(request, version))

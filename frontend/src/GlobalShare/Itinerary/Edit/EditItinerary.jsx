@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { roleBase } from "../PreviewEdit/PreviewEditPage";
 import DestinationComponentGlobal from "../../Components/Destination";
 import AccommodationComponentGlobal from "../../Components/Accommodation";
 import OptionalMealComponentGlobal from "../../Components/Meals";
@@ -9,6 +10,7 @@ import { toast } from "react-toastify";
 import api from "../../../Apis/api";
 import useItineraryPricingGlobal from "../Hooks/useItineraryPrice";
 import SmartPricingBreakdownGlobal from "../BreakDown/PriceBreakDown";
+import MissingPricesNotice, { scrollToMissingPrices } from "../BreakDown/MissingPricesNotice";
 
 import {
   Plus, Utensils, Sparkles, Calendar, MapPin, Building2,
@@ -70,6 +72,7 @@ const normalizeDay = (day, idx) => {
 // ============================================================
 export default function ItinerariesEditingGlobal({ dataToEdit, clientId, versionId, onBack, onUpdateDays }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const clientInfo = dataToEdit?.client_info || {};
    
   const dataSignature = useMemo(
@@ -101,11 +104,10 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
   );
   const [customCommission, setCustomCommission] = useState("");
 
-  const pricing = useItineraryPricingGlobal(dayConfigs, clientInfo);
   const commissionPercentage = officeCommission === "custom" ? parseFloat(customCommission) || 0 : parseFloat(officeCommission) || 0;
-  const commissionAmount = (pricing.subtotal * commissionPercentage) / 100;
-  const grandTotal = pricing.subtotal + commissionAmount;
-  const perPerson = pricing.totalTravellers > 0 ? grandTotal / pricing.totalTravellers : 0;
+  // Live price from the backend pricing engine (same calculation as Save).
+  const pricing = useItineraryPricingGlobal(dayConfigs, clientInfo, commissionPercentage, clientId);
+  const { commissionAmount, grandTotal, perPerson } = pricing;
 
   useEffect(() => {
     if (typeof onUpdateDays === "function") onUpdateDays(dayConfigs);
@@ -257,6 +259,17 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
   const handleEditBulkSave = async (e) => {
     if (e?.preventDefault) e.preventDefault();
 
+    // Prices nobody has entered are never guessed: list them instead of saving.
+    if (pricing.isCalculating) {
+      toast.info("The price is still updating. Try Save again in a moment.");
+      return;
+    }
+    if (pricing.missing?.length) {
+      toast.error(`Can't save yet: ${pricing.missing.length} price${pricing.missing.length > 1 ? "s are" : " is"} missing. See the red list above the price.`);
+      scrollToMissingPrices();
+      return;
+    }
+
     const totalTourDays = enrichedDays[enrichedDays.length - 1]?.endDaySpan || dayConfigs.reduce((sum, item) => sum + item.nights, 0) + 1;
 
     const payload = {
@@ -322,11 +335,19 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
       setTimeout(() => {
         setShowSavingModal(false);
         toast.success("Itinerary saved successfully!");
-        navigate(`/preview/safari/itinerary/${clientId}/${newVersionId}`);
+        // Step 3: check the texts and photos before sharing.
+        navigate(`${roleBase(location.pathname)}/quotes/preview-edit/${clientId}/${newVersionId}`);
       }, 1500);
     } catch (error) {
       setSavingMsg("Failed to save.");
       const errData = error.response?.data;
+      if (errData?.missing_prices?.length) {
+        // The server found prices nobody has entered: show them in the red list.
+        pricing.reportSaveRefused(errData.missing_prices);
+        toast.error([].concat(errData.detail || []).join(" ") || "Some prices are missing. See the red list above the price.");
+        setTimeout(() => { setShowSavingModal(false); scrollToMissingPrices(); }, 1500);
+        return;
+      }
       if (errData?.detail){
         toast.error(errData?.detail)
       }else if (errData && typeof errData === "object"){
@@ -555,6 +576,8 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
           })}
         </div>
 
+        <MissingPricesNotice missing={pricing.missing} />
+
         {/* Pricing Summary */}
         <div className="relative overflow-hidden bg-white border border-[#E4DCCB]  p-6 shadow-sm">
           <div className="flex items-center justify-between border-b border-[#E4DCCB] pb-4 mb-4">
@@ -646,6 +669,7 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
         <SmartPricingBreakdownGlobal
           dayConfigs={dayConfigs}
           clientInfo={clientInfo}
+          pricing={pricing}
           officeCommission={officeCommission}
           setOfficeCommission={setOfficeCommission}
           customCommission={customCommission}

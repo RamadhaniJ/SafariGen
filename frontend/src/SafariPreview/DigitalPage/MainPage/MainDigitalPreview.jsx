@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState , useMemo} from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import {
   MapPin, Calendar, Users, Star, Phone, Mail, Building2,
@@ -7,15 +7,26 @@ import {
   ChevronRight, Award, Compass, Sun, Moon, Sunrise,
   Calculator, X
 } from "lucide-react";
+import { BTN } from "../Cinematic/cinematic";
+import { brandTheme } from "../../brand";
+import { lookFor } from "../../looks";
 import { AuthenticationContext } from "../../../Apis/AuthProvider";
 import api from "../../../Apis/api";
 import GlobalLoader from "../../../Component/Loader";
 
-import DigitalPageHeaderSection from "../DigitalSections/Header1";
-import DigitalHeroSection from "../DigitalSections/HeroSection2";
-import DigitalMapSection from "../DigitalSections/MapSection3";
-import DayByDayDigitalSection from "../DigitalSections/DayByDaySection4";
 import FooterDigitalSection from "../DigitalSections/FooterSection5";
+import PriceBreakdownSideBarSubSection from "../SubSections/SideBar-Pricing";
+
+// Cinematic guest page (dark, full-screen photos, scroll animations)
+import { C } from "../Cinematic/cinematic";
+import CinematicHero from "../Cinematic/CinematicHero";
+import DayNavigator from "../Cinematic/DayNavigator";
+import RouteMap from "../Cinematic/RouteMap";
+import DaySection from "../Cinematic/DaySection";
+// Other layouts, chosen by the company's style (looks.js → layout)
+import JournalLayout from "../Layouts/JournalLayout";
+import TimelineLayout from "../Layouts/TimelineLayout";
+import { CoverIntro } from "../Layouts/shared";
 
 import PricingBreakdownPage from "../../Pricing/PricingBreakD";
   
@@ -25,8 +36,13 @@ export default function PreviewDigitalPageItineraryMain() {
   const [loading, setLoading] = useState(true);
 
   const [isPricingOpen, setIsPricingOpen] = useState(false);
+  const [isGuestPriceOpen, setIsGuestPriceOpen] = useState(false);
   
   const navigate = useNavigate();
+  // Style design page previews: ?style=ivory&primary=C46C08&secondary=96BB5D&embed=1
+  // shows this quote in another style or colours without saving anything.
+  const [search] = useSearchParams();
+  const embedded = search.get("embed") === "1";
   const { userRole, isAuthenticated } = useContext(AuthenticationContext);
 
   const fetchSafariData = async () => {
@@ -77,117 +93,86 @@ export default function PreviewDigitalPageItineraryMain() {
   );
 
   const { hero_image, itinerary } = safariData;
-  const { client_info, days, map_image_url } = itinerary;
+  const { days = [], map_image_url } = itinerary;
+  const hexParam = (v) => (v && /^[0-9A-Fa-f]{6}$/.test(v) ? `#${v.toUpperCase()}` : null);
+  const client_info = {
+    ...itinerary.client_info,
+    ...(search.get("style") ? { company_quote_style: search.get("style") } : {}),
+    ...(hexParam(search.get("primary")) ? { company_brand_primary: hexParam(search.get("primary")) } : {}),
+    ...(hexParam(search.get("secondary")) ? { company_brand_secondary: hexParam(search.get("secondary")) } : {}),
+  };
+  const totalNights = days.reduce((n, d) => n + (d.accommodation_info ? (d.nights_number || 1) : 0), 0);
+  const heroPhoto =
+    hero_image ||
+    days.map((d) => d.destination_info?.featured_image).find(Boolean) ||
+    null;
+
+  const isStaff = !embedded && isAuthenticated && (userRole === "STAFF" || userRole === "MANAGER");
+
+  const handleConfirm = () =>
+    toast.info("Booking feature opening soon! Contact host to confirm instantly.");
+
+  // Company style (Dusk / Ivory / Clean) and brand colours (or the default green) for this page.
+  const look = lookFor(client_info);
+  const brand = brandTheme(client_info?.company_brand_primary, client_info?.company_brand_secondary, look.light ? "digitalLight" : "digital");
 
   return (
-    <div className="relative bg-stone-700 min-h-screen">
-      
+    <div className="relative min-h-screen" style={{ background: C.ink, ...look.style, ...brand.style }}>
+
       {/* --- MAIN ITINERARY CONTENT --- */}
-      <DigitalPageHeaderSection safariData={safariData} />
-      <DigitalHeroSection safariData={safariData} />
+      <DayNavigator
+        clientInfo={client_info}
+        days={days}
+        grandTotal={map_image_url?.grand_total}
+        onOpenPrice={() => setIsGuestPriceOpen(true)}
+        onConfirm={handleConfirm}
+        onStaffClose={isStaff ? () => navigate(`${navigateHelper}/quotes/list/`) : null}
+        solid={look.layout === "journal"}
+        sideMenu={look.layout !== "timeline"}
+      />
+      {look.layout === "journal" ? (
+        <JournalLayout clientInfo={client_info} days={days} heroImage={heroPhoto} nights={totalNights} />
+      ) : look.layout === "timeline" ? (
+        <TimelineLayout clientInfo={client_info} days={days} heroImage={heroPhoto} nights={totalNights} />
+      ) : (
+        <>
+          <CinematicHero
+            clientInfo={client_info}
+            heroImage={heroPhoto}
+            nights={totalNights}
+            onExplore={() => document.getElementById("route")?.scrollIntoView({ behavior: "smooth" })}
+          />
+          <CoverIntro clientInfo={client_info} />
+          <RouteMap days={days} clientInfo={client_info} />
+          {days.map((day, i) => (
+            <DaySection key={day.id} day={day} index={i} total={days.length} />
+          ))}
+        </>
+      )}
+      <div id="your-quote">
+        <FooterDigitalSection safariData={{ ...safariData, itinerary: { ...itinerary, client_info } }} client_id={client_id} version_id={version_id} />
+      </div>
 
-      <DigitalMapSection safariData={safariData} />
-      <DayByDayDigitalSection safariData={safariData} />
-      <FooterDigitalSection safariData={safariData} client_id={client_id} version_id={version_id} />
+      {isGuestPriceOpen && (
+        <PriceBreakdownSideBarSubSection safariData={safariData} onClose={() => setIsGuestPriceOpen(false)} />
+      )}
 
       
 
-      {/* --- VERTICAL CLOSE BUTTON (left edge, staff only) --- */}
-{isAuthenticated && (userRole === "STAFF" || userRole === "MANAGER") && (
-  <button
-    onClick={() => {
-     navigate(`${navigateHelper}/quotes/list/`)
-    }}
-    aria-label="Close and return to previous page"
-    className="group fixed left-0 top-1/2 z-40 -translate-y-1/2
-               flex flex-col items-center justify-center
-               rounded-r-2xl border border-l-0 border-stone-300/60
-               bg-white/85 backdrop-blur-xl
-               px-2 py-4
-               shadow-[0_8px_24px_-12px_rgba(0,0,0,0.25)]
-               transition-all duration-300 ease-out
-               hover:bg-white hover:px-2.5
-               hover:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.35)]
-               focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B98B3E]/50
-               active:scale-[0.98]"
-  >
-    <span className="flex flex-col items-center gap-0.5">
-      {"Close".split("").map((ch, i) => (
-        <span
-          key={i}
-          className="text-[10px] font-bold uppercase tracking-wider leading-tight
-                     text-stone-700 transition-colors duration-200
-                     group-hover:text-[#B98B3E]"
+      {/* --- STAFF ONLY: price breakdown button (bottom right) --- */}
+      {isStaff && (
+        <button
+          type="button"
+          onClick={() => setIsPricingOpen(true)}
+          aria-label="Open the pricing breakdown (staff only)"
+          title="Only you can see this button; guests don't"
+          className={`${BTN.base} ${BTN.primary} fixed bottom-5 right-5 z-40 border border-white/20 shadow-lg`}
         >
-          {ch}
-        </span>
-      ))}
-    </span>
-  </button>
-)}
-
-
-
-      {/* --- FLOATING ACTION BUTTON (FAB) FOR STAFF ONLY --- */}
-        {isAuthenticated && (userRole === "STAFF" || userRole === "MANAGER") && (
-          <button
-            onClick={() => setIsPricingOpen(true)}
-            aria-label="View Pricing Breakdown"
-            className="group fixed bottom-4 right-4 z-40 inline-flex items-center gap-2.5 overflow-hidden
-                      rounded-full border border-white/10 bg-white/[0.035] backdrop-blur-xl
-                      px-4 py-3 font-medium text-[#FBF8F1]
-                      shadow-[0_10px_36px_-12px_rgba(0,0,0,0.85),0_2px_8px_-2px_rgba(0,0,0,0.4)]
-                      ring-1 ring-inset ring-white/5
-                      transition-all duration-300 ease-out
-                      hover:-translate-y-1 hover:border-white/20 hover:bg-white/[0.06]
-                      hover:shadow-[0_18px_44px_-14px_rgba(0,0,0,0.9),0_4px_14px_-2px_rgba(0,0,0,0.5)]
-                      focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBF8F1]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent
-                      active:translate-y-0 active:scale-[0.97]
-                      sm:bottom-6 sm:right-6 sm:gap-3 sm:px-5 sm:py-3.5"
-          >
-            {/* ambient top glow */}
-            <span
-              aria-hidden
-              className="pointer-events-none absolute -right-16 -top-16 h-32 w-32 rounded-full bg-[#FBF8F1]/[0.08] blur-3xl opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-            />
-            {/* emerald live glow */}
-            <span
-              aria-hidden
-              className="pointer-events-none absolute -bottom-14 -left-14 h-28 w-28 rounded-full bg-emerald-400/[0.10] blur-3xl"
-            />
-            {/* hairline top highlight */}
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#FBF8F1]/30 to-transparent"
-            />
-
-            {/* shine sweep */}
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-0 -translate-x-full rounded-full bg-gradient-to-r from-transparent via-[#FBF8F1]/10 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full"
-            />
-
-            {/* icon tile */}
-            <span
-              className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full
-                        border border-white/10 bg-[#FBF8F1]/[0.06]
-                        transition-all duration-300 group-hover:border-white/20 group-hover:bg-[#FBF8F1]/[0.10]"
-            >
-              <Calculator className="h-3.5 w-3.5 text-[#FBF8F1]/90 transition-transform duration-500 group-hover:rotate-[18deg] group-hover:scale-110" />
-            </span>
-
-            {/* label */}
-            <span className="relative z-10 hidden text-[13px] tracking-tight whitespace-nowrap sm:inline">
-              View Pricing Breakdown
-            </span>
-
-            {/* pulse dot — live indicator */}
-            <span className="relative z-10 ml-0.5 flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            </span>
-          </button>
-        )}
+          <Calculator className="h-4 w-4" />
+          Pricing breakdown
+          <span className="font-normal text-white/70">· staff only</span>
+        </button>
+      )}
 
 
       {/* --- SLIDE-OVER PRICING PANEL (MODAL) --- */}
@@ -201,28 +186,27 @@ export default function PreviewDigitalPageItineraryMain() {
           ></div>
 
           {/* 2. Slide-over Panel */}
-          <div className="relative w-full max-w-5xl bg-gray-50 h-full shadow-2xl overflow-y-auto animate-in slide-in-from-right duration-300 ease-out">
+          <div className="relative w-full max-w-5xl bg-[#F4F5F3] h-full shadow-2xl overflow-y-auto animate-in slide-in-from-right duration-300 ease-out">
             
             {/* Panel Header (Sticky) */}
-            <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center shadow-sm">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b px-6 py-4" style={{ background: "#262827", borderColor: "rgba(255,255,255,0.09)" }}>
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-blue-100 rounded-lg">
-                  <Calculator className="w-6 h-6 text-blue-600" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-md" style={{ background: "rgb(var(--brand-rgb))" }}>
+                  <Calculator className="h-5 w-5 text-white" />
                 </div>
-
-                    <div>
-                        <h2 className="text-xl font-bold text-gray-900">Pricing Breakdown</h2>
-                        <p className="text-sm text-gray-500">Internal use only • <span className="font-bold text-zinc-800" >Hidden from client</span></p>
-                   </div>
-
+                <div>
+                  <h2 className="text-lg font-bold text-white">Pricing breakdown</h2>
+                  <p className="text-xs" style={{ color: "#AEB2AF" }}>
+                    Internal use only · <span className="font-semibold text-white">hidden from the guest</span>
+                  </p>
+                </div>
               </div>
-              
               <button
                 onClick={() => setIsPricingOpen(false)}
-                className="p-2 hover:bg-gray-100 rounded-full transition-colors group"
+                className="rounded-md p-2 text-white/70 transition hover:bg-white/10 hover:text-white"
                 aria-label="Close pricing panel"
               >
-                <X className="w-6 h-6 text-gray-500 group-hover:text-red-500 transition-colors" />
+                <X className="h-5 w-5" />
               </button>
             </div>
 

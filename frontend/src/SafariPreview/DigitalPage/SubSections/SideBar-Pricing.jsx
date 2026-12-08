@@ -10,7 +10,9 @@ import {
   CheckCircle2,
   Receipt,
 } from "lucide-react";
+import { toast } from "react-toastify";
 import { formatDate } from "../Utils/ItineraryHelper";
+import { BTN } from "../Cinematic/cinematic";
 
 export default function PriceBreakdownSideBarSubSection({
   safariData, 
@@ -117,7 +119,7 @@ export default function PriceBreakdownSideBarSubSection({
           </div>
           <button
             onClick={onClose}
-            className="rounded-full p-2 text-stone-500 hover:bg-stone-100 hover:text-stone-800 transition-colors"
+            className={`${BTN.icon} text-stone-500 hover:bg-stone-100 hover:text-stone-800`}
             aria-label="Close panel"
           >
             <X className="h-5 w-5" />
@@ -410,9 +412,9 @@ export default function PriceBreakdownSideBarSubSection({
         <div className="border-t border-stone-200 bg-white px-6 py-4">
           <button
             onClick={() => toast.success("Booking confirmed!")}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-stone-900 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-stone-800 transition-colors active:scale-[0.98]"
+            className={`${BTN.base} ${BTN.primary} w-full`}
           >
-            <CheckCircle2 className="h-4 w-4 text-amber-400" />
+            <CheckCircle2 className="h-4 w-4" />
             Confirm Booking
           </button>
         </div>

@@ -75,6 +75,8 @@ import ManagerDashboardPage from './ManagerPages/DashBoard';
 import ManagerProfilePage from './ManagerPages/Profile';
 import ManagerStaffPage from './ManagerPages/Staff/StaffPage';
 import ListCompaniesToManagerPage from './ManagerPages/Companies/listCompany';
+import PreviewEditPage from "./GlobalShare/Itinerary/PreviewEdit/PreviewEditPage";
+import StyleDesignPage from './ManagerPages/StyleDesign/StyleDesign';
 import MainManagerSettingPage from './ManagerPages/Settings/MainSettings';
 
 
@@ -190,6 +192,7 @@ function App() {
                <Route path='settings/' element={<MainManagerSettingPage/>} />
                <Route path='staff/' element={<ManagerStaffPage/>} />
                <Route path='companies/' element={<ListCompaniesToManagerPage/>} />
+               <Route path='style-design/' element={<StyleDesignPage/>} />
       
                {/* clients  */}
                <Route path='clients/list/' element={<ClientListGlobal/>} />
@@ -202,6 +205,7 @@ function App() {
                <Route path='quote/create/gate/' element={<CreateQuoteGlobal/>} />
                <Route path='quotes/list/' element={<ListItinerariesWithVersionGlobal/>} />
                <Route path='quotes/editing/:clientId/:versionId' element={<ItineraryEditingCenterGlobal/>} />
+               <Route path='quotes/preview-edit/:clientId/:versionId' element={<PreviewEditPage/>} />
 
 
           </Route>
@@ -236,6 +240,7 @@ function App() {
                <Route path='quote/create/gate/' element={<CreateQuoteGlobal/>} />
                <Route path='quotes/list/' element={<ListItinerariesWithVersionGlobal/>} />
                <Route path='quotes/editing/:clientId/:versionId' element={<ItineraryEditingCenterGlobal/>} />
+               <Route path='quotes/preview-edit/:clientId/:versionId' element={<PreviewEditPage/>} />
 
 
           </Route>

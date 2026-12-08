@@ -1,3 +1,4 @@
+from django.core.validators import RegexValidator
 from django.db import models
 from django.contrib.auth.models import BaseUserManager, PermissionsMixin, AbstractBaseUser
 from uuid6 import uuid7
@@ -39,7 +40,14 @@ class CustomBaseUserManager(BaseUserManager):
   
 
 # ==========================================
+HEX_COLOR = RegexValidator(r"^#[0-9A-Fa-f]{6}$", "Use a colour like #1F6B43 (# and 6 letters/numbers).")
+
+
 class Company(models.Model):
+    class Meta:
+        verbose_name = "company"
+        verbose_name_plural = "companies"
+
     id = models.UUIDField(primary_key=True, editable=False, default=uuid7)
     owner = models.ForeignKey(
          "CustomUserModel",
@@ -56,6 +64,51 @@ class Company(models.Model):
     website = models.URLField(blank=True, null=True)
     country = models.CharField(max_length=60, blank=True, null=True)
     about = models.TextField( blank=True, null=True)
+
+    # Contact details shown to guests (quote page footer and PDF). Optional.
+    address = models.CharField(max_length=255, blank=True, default="",
+                               help_text="Office address, e.g. 'Sekei Rd, Arusha'")
+    whatsapp_number = models.CharField(max_length=20, blank=True, default="")
+
+    # Pricing used for this company's quotes.
+    vehicle_rate_per_day = models.DecimalField(
+        "vehicle price per day (USD)",
+        max_digits=10, decimal_places=2, blank=True, null=True,
+        help_text="Price for one safari vehicle per day (USD). Leave empty to use the SafariGen default.",
+    )
+
+    # Brand colours for this company's guest itinerary (web page and PDF).
+    # Hex like "#1F6B43". Empty = SafariGen's default look.
+    brand_primary_color = models.CharField(
+        "main brand colour", max_length=7, blank=True, default="",
+        validators=[HEX_COLOR],
+        help_text="Buttons, highlight boxes and the route on the map. Hex, e.g. #1F6B43. Empty = default.",
+    )
+    brand_secondary_color = models.CharField(
+        "second brand colour", max_length=7, blank=True, default="",
+        validators=[HEX_COLOR],
+        help_text="Smaller accents: labels, icons, lines. Hex, e.g. #5DBB82. Empty = default.",
+    )
+
+    # Look of this company's guest web page: layout, background, text colours and heading font.
+    # Brand colours above still apply on top of any style.
+    QUOTE_STYLE_CHOICES = [
+        ("dusk", "Dusk: cinematic layout, dark page (default)"),
+        ("ivory", "Ivory: journal layout, warm light page, serif titles"),
+        ("clean", "Clean: timeline layout, bright light page"),
+    ]
+    quote_style = models.CharField(
+        "guest page style", max_length=20, choices=QUOTE_STYLE_CHOICES, default="dusk",
+        help_text="Layout and look of the guest web page. Brand colours apply on top of it.",
+    )
+
+    # Social media links shown to guests. Leave empty to hide.
+    facebook_url = models.URLField(blank=True, default="")
+    instagram_url = models.URLField(blank=True, default="")
+    tiktok_url = models.URLField(blank=True, default="")
+    youtube_url = models.URLField(blank=True, default="")
+    twitter_url = models.URLField(blank=True, default="", help_text="X (Twitter) profile link")
+    threads_url = models.URLField(blank=True, default="")
      
     # Verification Docs
     certificate_of_incorporation = models.FileField(upload_to="CompanyDocs/Incorporation/", blank=True, null=True)
@@ -71,6 +124,26 @@ class Company(models.Model):
     
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    SOCIAL_FIELDS = [
+        ("Facebook", "facebook_url"),
+        ("Instagram", "instagram_url"),
+        ("TikTok", "tiktok_url"),
+        ("YouTube", "youtube_url"),
+        ("Twitter", "twitter_url"),
+        ("Threads", "threads_url"),
+    ]
+
+    def social_links(self):
+        """[{name, url, handle}] for the links this company has filled in."""
+        links = []
+        for name, field in self.SOCIAL_FIELDS:
+            url = (getattr(self, field, "") or "").strip()
+            if not url:
+                continue
+            handle = url.rstrip("/").split("/")[-1].split("?")[0]
+            links.append({"name": name, "url": url, "handle": handle if handle.startswith("@") else f"@{handle}"})
+        return links
 
     def __str__(self):
         return self.name
@@ -94,6 +167,10 @@ class Company(models.Model):
 
 
 class CustomUserModel(AbstractBaseUser, PermissionsMixin):
+     class Meta:
+          verbose_name = "user account"
+          verbose_name_plural = "user accounts"
+
      class UserRoles(models.TextChoices):
           ADMIN = "ADMIN", "Admin"
           MANAGER = "MANAGER", "Manager"
@@ -156,6 +233,10 @@ class CustomUserModel(AbstractBaseUser, PermissionsMixin):
 
 
 class UserEmailOTP(models.Model):
+     class Meta:
+          verbose_name = "email code"
+          verbose_name_plural = "email codes"
+
      id = models.UUIDField(default=uuid7, primary_key=True, editable=False)
      user = models.ForeignKey(CustomUserModel, related_name="email_otps", on_delete=models.CASCADE, blank=True, null=True)
       

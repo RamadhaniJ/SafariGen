@@ -27,20 +27,33 @@ automatically, send quotes and generate PDFs.
    In production nginx serves `/media/` and `/static/` itself, so DEBUG off
    doesn't affect images or admin CSS.
 2. There were no automated tests. Pricing tests now live in `backend/Itinerary/tests.py`.
-3. Pricing is calculated in several places that must "match": the backend
-   engine (`Itinerary/pricing.py`), the frontend hook
-   (`frontend/src/GlobalShare/Itinerary/Hooks/useItineraryPrice.js`) and
-   per-request helpers in `Destinations/Serializer.py`
-   (`calculated_park_fee`, `calculated_rescue_fee`) and
-   `Accommodation/Serializer.py` (`calculated_concesion_fee`,
-   `available_room_rates`). **The backend engine should be the single source of truth.**
-4. Silent wrong prices: with no matching season, `_get_room_rate` falls back to
-   any rate. With no vehicle price, a hard-coded $250/day is used (also in
-   `Clients/Serializer.py` and the frontend hook).
+3. ~~Pricing calculated in several places.~~ Fixed on branch `fix/single-pricing-source`:
+   `compute_pricing()` in `Itinerary/pricing.py` is the only calculation. Saving uses it, and
+   the builder/edit screens call `POST /api/itinerary/price-preview/` (`Itinerary/price_preview.py`),
+   which runs the same function without saving. `useItineraryPrice.js` no longer calculates;
+   it sends the days (built by `Helpers/buildDaysPayload.js`) and shows the result.
+   The per-destination/lodge fee hints in the pickers (`calculated_park_fee`,
+   `calculated_concesion_fee`) are still estimates by tour start date; totals don't use them.
+4. ~~Silent wrong prices.~~ Fixed on branch `fix/no-guessed-prices`: the engine never guesses.
+   A room with no rate for the night's season and no all-year rate, a park/mountain with no
+   park fee (or a mountain with no rescue fee) for a travelling guest type or season, an empty
+   child fee when children travel, or no vehicle price (company or default) is listed in
+   `PricingResult.missing`. Saving raises `MissingPricesError` (the create/edit APIs answer 400
+   with `missing_prices`, nothing is saved); the live price shows them in red and Save is
+   refused; re-pricing keeps the old price and reports them. A genuine all-year rate is still used.
 5. Seasons (`AccommodationSeason`, `DestinationSeason`) have day and month but
    no year, so 2026 and 2027 rates can't coexist.
-6. Vehicle pricing and transit fees are one global `ConfigurationData` row
-   (`.objects.first()`), not per company.
+6. ~~Vehicle pricing is one global row.~~ Fixed on branch `fix/vehicle-price-per-company`:
+   `Company.vehicle_rate_per_day`, set in Company → Edit → Pricing or the admin. The
+   global `ConfigurationData` row is now only the default for companies without one.
+   Its two transit fee fields are unused (transit fees are set per activity).
+   Changing a company's vehicle price re-prices its open quotes automatically (signal in
+   `Users/signals.py` → `reprice_company_quotes()` in `Itinerary/pricing.py`): current
+   versions only, not ACCEPTED/REJECTED/ARCHIVED; commission % and route map are kept.
+   A frozen quote that's reopened (back to DRAFT/SENT/CHANGES_REQUESTED, or made current
+   again) is re-priced at that moment (`Itinerary/signals.py`), so it never keeps a stale rate.
+   Other rate changes (default vehicle price, lodge rates, park fees) don't re-price saved
+   quotes; use Admin → Itineraries → "Recalculate prices with current rates".
 7. SQLite is the configured database. It should move to PostgreSQL.
 8. About 530 lines of commented-out old engine at the top of `Itinerary/pricing.py`,
    plus stray files: `Itinerary/testonly.py`, `Itinerary/test.py`,
@@ -57,6 +70,45 @@ Other things noticed while reading (not yet fixed):
 - `is_eac_country` matches by substring, so "Sudan" and "Congo" count as EAC
   members (pinned in tests as current behaviour).
 - `FRONTEND_URL`, `DEFAULT_FROM_EMAIL`, CORS and CSRF origins are hard-coded in settings.
+- The guest preview API (`PreviewClientSafariItineraryView`) crashes with a 500
+  when the client has no company (`get_company_logo` in `Itinerary/Serializer.py`
+  assumes one).
+- The pricing PDF (`pricing_pdf.py`) is rendered with the caller's cookies
+  and its endpoint has no permission check. Don't cache it until that's sorted.
+- Guest-facing company details (address, WhatsApp, six social links) live on
+  `Company` and are edited in Companies → Edit company (or the admin). Never
+  hard-code another company's details as a fallback: hide the item when the
+  company's own value is empty.
+- Company brand colours: `Company.brand_primary_color` / `brand_secondary_color` (hex, empty =
+  default look), set in the manager menu → Style design (or the admin). The guest web
+  page and the guest PDF read them from `client_info.company_brand_primary/secondary`;
+  `frontend/src/SafariPreview/brand.js` turns them into CSS variables, and Tailwind has the colours
+  `brand`, `brand-dark`, `brand2`, `brand2-light` (`tailwind.config.js`). Use those instead of
+  hard-coded greens/golds on guest-facing pages. Defaults: web page green, PDF gold.
+- Guest web page styles: `Company.quote_style` = `dusk` (default: Cinematic layout, dark), `ivory`
+  (Journal layout: framed cover, serif titles, stacked photos, lodge overview; `DigitalPage/Layouts/JournalLayout.jsx`)
+  or `clean` (Timeline layout: full-width cover, days along a line; `Layouts/TimelineLayout.jsx`;
+  shared pieces in `Layouts/shared.jsx`), picked in the manager menu → Style design
+  (`ManagerPages/StyleDesign/StyleDesign.jsx`, together with the brand colours)
+  (or the admin). Sent as `client_info.company_quote_style`; `frontend/src/SafariPreview/looks.js`
+  turns it into CSS variables read by `C` in `Cinematic/cinematic.js` and the Tailwind colours
+  `page`, `panel`, `band`, `fg`, `fg-strong`, `fg-muted`. Text on photos stays white in every style.
+  Use those instead of hard-coded charcoal/white on the guest web page. The PDF doesn't use styles yet.
+  Style design shows each style as the company's latest quote in a small frame: `GET
+  /api/itinerary/style-sample/<company_id>/` finds the quote, and the guest page accepts
+  `?style=&primary=&secondary=&embed=1` to show other styles/colours without saving (`embed=1`
+  also skips the sign-in check, like `/print` pages, and hides staff buttons).
+- Preview & Edit (quote builder step 3, `GlobalShare/Itinerary/PreviewEdit/PreviewEditPage.jsx`, route
+  `…/quotes/preview-edit/<clientId>/<versionId>`): after saving days (create or edit) staff land here, see the
+  guest page in a frame (`?embed=1`) and change, per quote, the tour title, a letter under the cover
+  (`client_info.cover_intro`), the cover photo, and each day's story/photos and lodge text/photos. Photos come from
+  the library only. Stored in `ItineraryVersion.content_edits` (`Itinerary/content_edits.py`, API
+  `GET/PUT /api/itinerary/content/<version_id>/`), applied to the guest page and PDF data, and copied to the next
+  version; a day's edit is ignored once that day gets another destination (lodge edits: another lodge).
+- Logging out doesn't clear the sign-in cookies (`delete_cookie` without
+  `samesite="None"`/`secure`), so a stale session keeps showing "Session Ended".
+- Rendering a PDF is slow and uneven (17–108 s locally, 8–9 MB files), mostly
+  `page.pdf()`. Large images and effects on the print page are likely causes.
 
 ## Repository layout
 
@@ -82,6 +134,17 @@ frontend/src/
   StaffPages/         Staff dashboard and settings
   GlobalShare/        Shared screens: clients, itinerary create/edit, price breakdown
   SafariPreview/      Digital (web) preview, PDF pages, pricing PDF
+    DigitalPage/Cinematic/  The guest web page ("digital file"): charcoal and green
+                        design with framer-motion scroll animations (cover with
+                        title/agent/"Tour preview", top bar + always-visible left
+                        day menu on large screens, "Map" section with a days table
+                        and a real Leaflet map, day sections with pinned photos,
+                        an Activities box and a separate Optional box). Map tiles:
+                        Mapbox if VITE_MAPBOX_PUBLIC_TOKEN is set, else OpenStreetMap.
+                        Colours live in `C` in `Cinematic/cinematic.js`. The old
+                        DigitalSections/Header1, HeroSection2, MapSection3,
+                        DayByDaySection4 and SubSections/Highlights, Navigations
+                        are no longer used (kept until the new page is approved).
 ```
 
 API routes (`backend/backend/urls.py`): `/admin/`, `/api/account/`,
@@ -136,7 +199,8 @@ Called when an itinerary is created (`Itinerary/Serializer.py`) or edited
      date by month/day (seasons may wrap over New Year, ends inclusive; with
      overlaps the first by `start_day, start_month` wins). For each selected
      room, use the rate for that season. If there's none, use the all-year rate
-     (season empty). If there's none of those either, use **any** rate (issue 4).
+     (season empty). If there's none of those either, the price is **missing**: the quote
+     can't be saved until it's added (it used to use any rate, issue 4).
      Line = price per night × rooms × nights. The whole stay uses the first night's season.
    - **B. Concession** (only if the accommodation is InsidePark). Per residency
      bucket: RESIDENT and EAC_MEMBER pay resident rates, NON_RESIDENT pay
@@ -153,8 +217,11 @@ Called when an itinerary is created (`Itinerary/Serializer.py`) or edited
      Not multiplied by nights.
    - **E. Optional meals.** If `is_optional` and priced: price × paying travellers.
      Not multiplied by nights.
-6. **Vehicle.** Daily rate = first `ConfigurationData.vehicle_rent_pricing`,
-   else **$250** (issue 4). Line = vehicles × tour days × rate.
+6. **Vehicle.** Daily rate from `vehicle_daily_rate_for()`: the company's
+   `vehicle_rate_per_day`, else the default `ConfigurationData.vehicle_rent_pricing`,
+   else the price is **missing** and the quote can't be saved (it used to be $250, issue 4).
+   Line = vehicles × tour days × rate. The live preview in the
+   quote builder uses the same function.
 7. **Totals.** Subtotal = accommodation + park fees + concession + vehicle +
    activities + meals. Commission = subtotal × % / 100. Grand total = subtotal +
    commission. Price per person = grand total / paying travellers (0 if none).
@@ -164,10 +231,9 @@ Called when an itinerary is created (`Itinerary/Serializer.py`) or edited
    are only printed), and copy grand total and per-person price onto the
    `ClientRequestInformation`.
 
-The frontend hook `useItineraryPrice.js` repeats steps 1, 3, 4 and 5 in the browser
-with floats, using per-request fee totals from the Destination and Accommodation
-serializers, which pick the season by the **tour start date** rather than each
-day's date. That's why the numbers can drift (issue 3).
+While a quote is being built or edited, the screen gets its live price from
+`/api/itinerary/price-preview/`, which runs this same calculation (`compute_pricing()`)
+without saving, so the live price always equals the saved price.
 
 ## Running locally
 
@@ -197,6 +263,19 @@ off when unset), `ALLOWED_HOSTS` (comma-separated, optional), `MAPBOX_ACCESS_TOK
 Playwright's browser (`.venv/bin/playwright install chromium`) and optionally
 Ghostscript (`gs`).
 
+### Guest itinerary PDF ("Download quote")
+
+`Itinerary/pdf_cache.py` saves each rendered PDF in `backend/pdf_cache/`
+(git-ignored) and serves that copy until something shown in it changes. That
+covers the version, its prices, the client, the request, the company, the
+destinations and lodges used, and their photos and descriptions. A background
+thread pre-builds the PDF after a quote is created or edited and whenever the
+guest preview is opened, so the click is usually instant. A lock file
+prevents duplicate renders, and a download during a render waits for it.
+Settings (all optional): `PDF_CACHE_DIR`, `PDF_CACHE_MAX_AGE_HOURS` (168),
+`PDF_CACHE_VERSION` (bump after changing the PDF design so all copies
+rebuild), `PDF_PREBUILD_ENABLED` (true), `PDF_MAX_PARALLEL_RENDERS` (2).
+
 ### Frontend
 
 ```bash
@@ -208,11 +287,29 @@ npm run dev                 # http://localhost:5173
 
 CORS and CSRF in settings allow only `http://localhost:5173`.
 
+### Admin dashboard
+
+`/admin/` uses the django-unfold theme. The sidebar menu, colours and dashboard are set in
+`UNFOLD` in `backend/backend/settings.py`; the home page numbers and "Needs attention" list
+come from `backend/backend/admin_dashboard.py` (template `backend/templates/admin/index.html`).
+Admin classes must inherit `unfold.admin.ModelAdmin` / `TabularInline` / `StackedInline`.
+New models also need an entry in `UNFOLD["SIDEBAR"]["navigation"]` to appear in the menu.
+`backend/backend/tests_admin.py` opens every admin page, so a broken screen fails CI.
+
+Lodge prices are typed in a grid: Admin → Lodges & hotels → a lodge → "Open room prices grid"
+(`/admin/Accommodation/accommodation/<id>/prices/`, `Accommodation/price_grid.py`). Rows are
+room types × meal plans, columns are the lodge's seasons plus "All year"; it lists gaps (seasons
+without a price, dates no season covers) that would stop quotes from being saved.
+
+Deploying it: `pip install -r requirements.txt`, `python manage.py migrate`, then
+`python manage.py collectstatic --noinput`. nginx must serve `/static/` from `STATIC_ROOT`
+(default `backend/staticfiles/`), otherwise the admin loads without its styling.
+
 ### Tests
 
 ```bash
 cd backend
-.venv/bin/python manage.py test backend Itinerary.tests
+.venv/bin/python manage.py test backend Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview
 ```
 
 ### Production (what the server needs)
@@ -233,5 +330,5 @@ the affected test in the same change and say why. Tests mock the Mapbox call.
 
 GitHub Actions (`.github/workflows/tests.yml`) runs on every pull request and every push
 to `main`: Django check, missing-migration check, `manage.py test backend
-Itinerary.tests`, and a frontend `npm ci && npm run build`. When adding test
+Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview`, and a frontend `npm ci && npm run build`. When adding test
 modules, add them to that command until the stray test files are removed.
