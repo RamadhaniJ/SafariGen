@@ -1,4 +1,15 @@
-// Shared look and helpers for the cinematic guest itinerary page.
+// Shared look and helpers for the guest itinerary page.
+//
+// Design rules (keep the page consistent):
+// - One corner size everywhere: Tailwind `rounded` (4px). Boxes, photos, buttons,
+//   tags, map pins and the side menu all use it. No pills, no circles.
+// - Icons only when they do a job (close, menu, arrow on a button, social logos).
+//   No decorative icons in headings or lists.
+// - Headings are normal sentence case. No small capitals with wide letter spacing.
+// - Flat colours from `C`. No glows, blurred glass, or decorative gradients
+//   (a plain dark layer over photos keeps text readable).
+// - One card style (`CARD` below) for every content box.
+// - Animations stay quiet: content fades in a little as it scrolls into view.
 
 export const C = {
   ink: "#262827",        // page background (charcoal)
@@ -14,16 +25,19 @@ export const C = {
 };
 
 // Headings: plain, bold sans (the page used a serif before).
+// Classes for every content box on the page.
+export const CARD = "rounded border border-white/10 bg-[#2E3130]";
+
 export const serif = { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 700, letterSpacing: "-0.01em" };
 
 // Easing used for every reveal so the page moves as one piece.
 export const EASE = [0.22, 1, 0.36, 1];
 
-export const reveal = (delay = 0, y = 28) => ({
+export const reveal = (delay = 0, y = 12) => ({
   initial: { opacity: 0, y },
   whileInView: { opacity: 1, y: 0 },
   viewport: { once: true, amount: 0.25 },
-  transition: { duration: 0.8, ease: EASE, delay },
+  transition: { duration: 0.5, ease: EASE, delay },
 });
 
 export const dayId = (day) => `day-${day.day_number}`;

@@ -1,15 +1,6 @@
 import { useState } from "react";
-import {
-  X,
-  ChevronDown,
-  PlusCircle,
-  Users,
-  Calendar,
-  MapPin,
-  Wallet,
-  CheckCircle2,
-  Receipt,
-} from "lucide-react";
+import { X, ChevronDown, Check } from "lucide-react";
+import { toast } from "react-toastify";
 import { formatDate } from "../Utils/ItineraryHelper";
 
 export default function PriceBreakdownSideBarSubSection({
@@ -102,22 +93,22 @@ export default function PriceBreakdownSideBarSubSection({
     <div className="fixed inset-0 z-50 flex justify-end">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-stone-900/20 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/50"
         onClick={onClose}
       />
 
       {/* Slide-over panel */}
-      <div className="relative h-full w-full max-w-2xl bg-white shadow-2xl flex flex-col transition-transform duration-300 ease-out">
+      <div className="relative h-full w-full max-w-2xl bg-white flex flex-col transition-transform duration-300 ease-out">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-stone-200 px-6 py-4 bg-white/95 backdrop-blur">
+        <div className="flex items-center justify-between border-b border-stone-200 px-6 py-4 bg-white">
           <div className="flex items-center gap-3">
-            <h2 className="text-lg font-semibold tracking-tight text-stone-900">
+            <h2 className="text-lg font-bold text-stone-900">
               Detailed Price Information
             </h2>
           </div>
           <button
             onClick={onClose}
-            className="rounded-full p-2 text-stone-500 hover:bg-stone-100 hover:text-stone-800 transition-colors"
+            className="rounded p-2 text-stone-500 hover:bg-stone-100 hover:text-stone-800 transition-colors"
             aria-label="Close panel"
           >
             <X className="h-5 w-5" />
@@ -129,7 +120,7 @@ export default function PriceBreakdownSideBarSubSection({
           {/* Tour Overview */}
           <section>
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+              <h3 className="text-sm font-semibold text-stone-900">
                 Tour Overview
               </h3>
               <span className="text-xs text-stone-400">
@@ -142,8 +133,7 @@ export default function PriceBreakdownSideBarSubSection({
             </h4>
 
             <div className="grid grid-cols-2 gap-4">
-              <div className="flex items-start gap-3">
-                <Calendar className="h-4 w-4 mt-0.5 text-stone-400" />
+              <div>
                 <div>
                   <p className="text-xs text-stone-500">Start Date</p>
                   <p className="text-sm font-medium text-stone-800">
@@ -151,8 +141,7 @@ export default function PriceBreakdownSideBarSubSection({
                   </p>
                 </div>
               </div>
-              <div className="flex items-start gap-3">
-                <Calendar className="h-4 w-4 mt-0.5 text-stone-400" />
+              <div>
                 <div>
                   <p className="text-xs text-stone-500">End Date</p>
                   <p className="text-sm font-medium text-stone-800">
@@ -162,8 +151,7 @@ export default function PriceBreakdownSideBarSubSection({
                   </p>
                 </div>
               </div>
-              <div className="flex items-start gap-3">
-                <MapPin className="h-4 w-4 mt-0.5 text-stone-400" />
+              <div>
                 <div>
                   <p className="text-xs text-stone-500">Start Destination</p>
                   <p className="text-sm font-medium text-stone-800">
@@ -171,8 +159,7 @@ export default function PriceBreakdownSideBarSubSection({
                   </p>
                 </div>
               </div>
-              <div className="flex items-start gap-3">
-                <MapPin className="h-4 w-4 mt-0.5 text-stone-400" />
+              <div>
                 <div>
                   <p className="text-xs text-stone-500">End Destination</p>
                   <p className="text-sm font-medium text-stone-800">
@@ -184,27 +171,24 @@ export default function PriceBreakdownSideBarSubSection({
           </section>
 
           {/* Breakdown of Cost */}
-          <section className="bg-stone-50 rounded-xl p-5 border border-stone-100">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-500 mb-4">
+          <section className="bg-stone-50 rounded p-5 border border-stone-100">
+            <h3 className="text-sm font-semibold text-stone-900 mb-4">
               Breakdown of Cost
             </h3>
-            <div className="grid grid-cols-3 gap-4 text-center">
+            <div className="grid grid-cols-3 gap-4">
               <div>
-                <Users className="h-5 w-5 mx-auto text-stone-400 mb-1" />
                 <p className="text-xs text-stone-500">Total Travellers</p>
                 <p className="text-lg font-bold text-stone-900">
                   {client_info?.total_travellers || 0}
                 </p>
               </div>
               <div>
-                <Wallet className="h-5 w-5 mx-auto text-stone-400 mb-1" />
                 <p className="text-xs text-stone-500">Per Person</p>
                 <p className="text-lg font-bold text-stone-900">
                   {formattedPricePerPerson}
                 </p>
               </div>
               <div>
-                <CheckCircle2 className="h-5 w-5 mx-auto text-stone-400 mb-1" />
                 <p className="text-xs text-stone-500">Grand Total</p>
                 <p className="text-lg font-bold text-stone-900">
                   {formattedGrandTotal}
@@ -214,13 +198,12 @@ export default function PriceBreakdownSideBarSubSection({
           </section>
 
           {/* Inclusions & Exclusions (collapsible) */}
-          <section className="border border-stone-200 rounded-xl overflow-hidden">
+          <section className="border border-stone-200 rounded overflow-hidden">
             <button
               onClick={() => setShowInclusions(!showInclusions)}
               className="w-full flex items-center justify-between px-5 py-4 bg-white hover:bg-stone-50 transition-colors"
             >
-              <span className="flex items-center gap-2 text-sm font-semibold text-stone-900">
-                <PlusCircle className="h-4 w-4 text-stone-500" />
+              <span className="text-sm font-semibold text-stone-900">
                 Inclusions & Exclusions
               </span>
               <ChevronDown
@@ -232,20 +215,20 @@ export default function PriceBreakdownSideBarSubSection({
             {showInclusions && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 px-5 py-4 bg-stone-50 border-t border-stone-200">
                 <div>
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-emerald-600 mb-3">
+                  <h4 className="text-sm font-semibold text-[#1F6B43] mb-3">
                     Included
                   </h4>
                   <ul className="space-y-2">
                     {DUMMY_INCLUDED.map((item, idx) => (
                       <li key={idx} className="flex items-start gap-2 text-sm text-stone-700">
-                        <CheckCircle2 className="h-4 w-4 mt-0.5 text-emerald-500 shrink-0" />
+                        <Check className="h-4 w-4 mt-0.5 text-[#1F6B43] shrink-0" />
                         {item}
                       </li>
                     ))}
                   </ul>
                 </div>
                 <div>
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-rose-600 mb-3">
+                  <h4 className="text-sm font-semibold text-rose-700 mb-3">
                     Excluded
                   </h4>
                   <ul className="space-y-2">
@@ -262,13 +245,12 @@ export default function PriceBreakdownSideBarSubSection({
           </section>
 
           {/* Payment Terms (collapsible) */}
-          <section className="border border-stone-200 rounded-xl overflow-hidden">
+          <section className="border border-stone-200 rounded overflow-hidden">
             <button
               onClick={() => setShowPayment(!showPayment)}
               className="w-full flex items-center justify-between px-5 py-4 bg-white hover:bg-stone-50 transition-colors"
             >
-              <span className="flex items-center gap-2 text-sm font-semibold text-stone-900">
-                <Wallet className="h-4 w-4 text-stone-500" />
+              <span className="text-sm font-semibold text-stone-900">
                 Payment Terms
               </span>
               <ChevronDown
@@ -350,13 +332,12 @@ export default function PriceBreakdownSideBarSubSection({
           </section>
 
           {/* Optional Options (collapsible) */}
-          <section className="border border-stone-200 rounded-xl overflow-hidden">
+          <section className="border border-stone-200 rounded overflow-hidden">
             <button
               onClick={() => setShowOptional(!showOptional)}
               className="w-full flex items-center justify-between px-5 py-4 bg-white hover:bg-stone-50 transition-colors"
             >
-              <span className="flex items-center gap-2 text-sm font-semibold text-stone-900">
-                <PlusCircle className="h-4 w-4 text-stone-500" />
+              <span className="text-sm font-semibold text-stone-900">
                 Optional Enhancements
               </span>
               <ChevronDown
@@ -369,7 +350,7 @@ export default function PriceBreakdownSideBarSubSection({
               <div className="px-5 py-4 bg-stone-50 border-t border-stone-200 overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[500px]">
                   <thead>
-                    <tr className="border-b border-stone-200 text-xs font-semibold uppercase tracking-wider text-stone-500">
+                    <tr className="border-b border-stone-200 text-xs font-semibold text-stone-500">
                       <th className="py-3 pr-4">Option</th>
                       <th className="py-3 px-4">Day</th>
                       <th className="py-3 px-4">Destination</th>
@@ -410,9 +391,8 @@ export default function PriceBreakdownSideBarSubSection({
         <div className="border-t border-stone-200 bg-white px-6 py-4">
           <button
             onClick={() => toast.success("Booking confirmed!")}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-stone-900 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-stone-800 transition-colors active:scale-[0.98]"
+            className="w-full rounded bg-[#1F6B43] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#257D4F]"
           >
-            <CheckCircle2 className="h-4 w-4 text-amber-400" />
             Confirm Booking
           </button>
         </div>

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
-import { Flag, BedDouble } from "lucide-react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { C, serif, reveal, dayId, dayRangeLabel, routeStops, countriesWithFlags } from "./cinematic";
@@ -24,15 +23,15 @@ const TILES = MAPBOX_TOKEN
 
 // Pin and route styles (Leaflet draws these itself, outside React).
 const MAP_CSS = `
-.sg-pin{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9999px;
-  background:${C.deep};color:#fff;font:700 13px 'Plus Jakarta Sans',sans-serif;border:3px solid #fff;
-  box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:0;transform:scale(.4);transition:opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1)}
-.sg-show .sg-pin{opacity:1;transform:scale(1)}
-.sg-tip.leaflet-tooltip{background:rgba(32,34,33,.92);color:#fff;border:0;border-radius:8px;padding:5px 9px;
-  font:600 12px 'Plus Jakarta Sans',sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);opacity:0!important;transition:opacity .4s ease}
+.sg-pin{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:4px;
+  background:${C.deep};color:#fff;font:700 12px 'Plus Jakarta Sans',sans-serif;border:2px solid #fff;
+  opacity:0;transition:opacity .4s ease}
+.sg-show .sg-pin{opacity:1}
+.sg-tip.leaflet-tooltip{background:#202221;color:#fff;border:0;border-radius:4px;padding:5px 9px;
+  font:600 12px 'Plus Jakarta Sans',sans-serif;box-shadow:none;opacity:0!important;transition:opacity .4s ease}
 .sg-tip.leaflet-tooltip:before{display:none}
 .sg-tip.leaflet-tooltip.sg-show{opacity:1!important}
-.sg-tip small{display:block;font-weight:500;color:${C.goldSoft};font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.sg-tip small{display:block;font-weight:500;color:${C.muted};font-size:11px}
 .sg-route{transition:stroke-dashoffset var(--sg-draw,3s) ease-in-out}
 `;
 
@@ -59,7 +58,7 @@ export default function RouteMap({ days, clientInfo }) {
             <motion.div {...reveal(0.06)} className="mt-6 flex flex-wrap gap-x-4 gap-y-2">
               {countries.map((c) => (
                 <span key={c.name} className="inline-flex items-center gap-2 text-sm font-semibold" style={{ color: C.cream }}>
-                  {c.flag && <img src={c.flag} alt="" className="h-[14px] w-[21px] rounded-[2px] object-cover" />}
+                  {c.flag && <img src={c.flag} alt="" className="h-[14px] w-[21px] rounded object-cover" />}
                   {c.name}
                 </span>
               ))}
@@ -67,34 +66,29 @@ export default function RouteMap({ days, clientInfo }) {
           )}
 
           {clientInfo?.start_destination && (
-            <motion.p {...reveal(0.1)} className="mt-4 flex items-center gap-2 text-sm" style={{ color: C.cream }}>
-              <Flag className="h-4 w-4" style={{ color: C.gold }} />
+            <motion.p {...reveal(0.1)} className="mt-4 text-sm" style={{ color: C.cream }}>
               <strong>Start point:</strong> {clientInfo.start_destination}
             </motion.p>
           )}
 
-          <motion.div {...reveal(0.14, 24)} className="mt-5 overflow-hidden rounded-md border" style={{ borderColor: C.line }}>
+          <motion.div {...reveal(0.14)} className="mt-5 overflow-hidden rounded border" style={{ borderColor: C.line }}>
             <div className="grid grid-cols-[96px_1fr] gap-4 px-4 py-2.5 text-[12px] font-bold text-white" style={{ background: C.deep }}>
               <span>Days</span>
               <span>Main destination</span>
             </div>
-            {days.map((d, i) => {
+            {days.map((d) => {
               const pin = stops.find((s) => s.name === d.destination_info?.name);
               return (
-                <motion.button
+                <button
                   type="button"
                   key={d.id}
                   onClick={() => go(dayId(d))}
-                  initial={{ opacity: 0, x: -12 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, amount: 0.6 }}
-                  transition={{ duration: 0.45, delay: i * 0.05 }}
-                  className="grid w-full grid-cols-[96px_1fr] gap-4 border-t px-4 py-3 text-left transition hover:bg-white/[0.04]"
+                  className="grid w-full grid-cols-[96px_1fr] gap-4 border-t px-4 py-3 text-left transition-colors hover:bg-white/[0.04]"
                   style={{ borderColor: C.line }}
                 >
                   <span className="flex items-center gap-2 text-sm font-bold" style={{ color: "#fff" }}>
                     {pin && (
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] text-white" style={{ background: C.deep }}>
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-[10px] text-white" style={{ background: C.deep }}>
                         {pin.number}
                       </span>
                     )}
@@ -102,19 +96,17 @@ export default function RouteMap({ days, clientInfo }) {
                   </span>
                   <span className="min-w-0">
                     <span className="block text-sm font-semibold" style={{ color: "#fff" }}>{d.destination_info?.name || "—"}</span>
-                    <span className="mt-0.5 flex items-center gap-1.5 text-[13px]" style={{ color: C.muted }}>
-                      <BedDouble className="h-3.5 w-3.5 shrink-0" />
+                    <span className="mt-0.5 block text-[13px]" style={{ color: C.muted }}>
                       {d.accommodation_info?.name || "No accommodation"}
                     </span>
                   </span>
-                </motion.button>
+                </button>
               );
             })}
           </motion.div>
 
           {clientInfo?.end_destination && (
-            <motion.p {...reveal(0.1)} className="mt-4 flex items-center gap-2 text-sm" style={{ color: C.cream }}>
-              <Flag className="h-4 w-4" style={{ color: C.gold }} />
+            <motion.p {...reveal(0.1)} className="mt-4 text-sm" style={{ color: C.cream }}>
               <strong>End point:</strong> {clientInfo.end_destination}
             </motion.p>
           )}
@@ -122,7 +114,7 @@ export default function RouteMap({ days, clientInfo }) {
 
         {/* Right: the real map */}
         {stops.length > 0 && (
-          <motion.div {...reveal(0.12, 30)}>
+          <motion.div {...reveal(0.12)}>
             <LeafletRoute stops={stops} path={path} />
             <p className="mt-2 text-[11px]" style={{ color: C.muted }}>
               Numbers show the order of the stops. Drag or use + / − to look around.
@@ -160,15 +152,14 @@ function LeafletRoute({ stops, path }) {
     m.fitBounds(bounds.pad(0.18), { maxZoom: 9 });
 
     if (path.length > 1) {
-      L.polyline(path, { color: "#fff", weight: 7, opacity: 0.75, lineCap: "round", lineJoin: "round" }).addTo(m);
       line.current = L.polyline(path, {
-        color: C.deep, weight: 4, lineCap: "round", lineJoin: "round", className: "sg-route",
+        color: C.deep, weight: 3, lineCap: "round", lineJoin: "round", className: "sg-route",
       }).addTo(m);
     }
 
     markers.current = stops.map((s, i) => {
       const mk = L.marker([s.lat, s.lng], {
-        icon: L.divIcon({ className: "", html: `<div class="sg-pin">${s.number}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] }),
+        icon: L.divIcon({ className: "", html: `<div class="sg-pin">${s.number}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }),
         keyboard: false,
       })
         .bindTooltip(`<small>Day ${s.dayLabels.join(" & ")}</small>${s.name}`, {
@@ -215,7 +206,7 @@ function LeafletRoute({ stops, path }) {
   }, [inView, still, stops.length]);
 
   return (
-    <div ref={holder} className="overflow-hidden rounded-md border" style={{ borderColor: C.line }}>
+    <div ref={holder} className="overflow-hidden rounded border" style={{ borderColor: C.line }}>
       <div ref={box} className="h-[420px] w-full sm:h-[520px]" style={{ background: "#d9dfdb" }} role="img" aria-label="Map of the safari route" />
     </div>
   );

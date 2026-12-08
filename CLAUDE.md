@@ -114,7 +114,8 @@ frontend/src/
                         and a real Leaflet map, day sections with pinned photos,
                         an Activities box and a separate Optional box). Map tiles:
                         Mapbox if VITE_MAPBOX_PUBLIC_TOKEN is set, else OpenStreetMap.
-                        Colours live in `C` in `Cinematic/cinematic.js`. The old
+                        Colours live in `C` in `Cinematic/cinematic.js`, with the page's design
+                        rules (one 4px corner, no decorative icons/glows/gradients, sentence-case labels). The old
                         DigitalSections/Header1, HeroSection2, MapSection3,
                         DayByDaySection4 and SubSections/Highlights, Navigations
                         are no longer used (kept until the new page is approved).
