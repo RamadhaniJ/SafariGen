@@ -6,19 +6,19 @@ import {
 } from "lucide-react";
 import { GrainOverlay, CompassRose, Ornament } from "./PdfShare/ShareSection";
 
-const API_BASE_URL = "http://127.0.0.1:8000";
 const FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=1200&q=80";
 
+// Photo links that point at a local backend (127.0.0.1 / localhost) are made relative,
+// so on the live site they load from the site itself (nginx serves /media/).
+// On your own computer the links are left as they are. (Fix first made on the server.)
+const IS_LOCAL_PAGE =
+  typeof window !== "undefined" && /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname);
+
 const resolveImageUrl = (url) => {
   if (!url) return FALLBACK_IMAGE;
-  if (
-    url.startsWith("http://127.0.0.1:8000") ||
-    url.startsWith("http://localhost:8000")
-  ) {
-    return url.replace(/http:\/\/(127\.0\.0\.1|localhost):8000/, API_BASE_URL);
-  }
-  return url;
+  if (IS_LOCAL_PAGE) return url;
+  return url.replace(/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?(?=\/)/, "");
 };
 
 const DAY_WORDS = [
