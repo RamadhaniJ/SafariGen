@@ -2,7 +2,11 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { toast } from 'react-toastify';
 import api from '../../Apis/api';
 import GlobalLoader from '../../Component/Loader';
-import { Download } from 'lucide-react';
+import {
+  Calculator, Users, Calendar, MapPin, Car,
+  Utensils, Activity, FileText, Printer, Sparkles,
+  TrendingUp, Wallet, Hotel, Download
+} from 'lucide-react';
 import PricingDownloadToPdf from './DownloadPdf';
 
 /* ============================================================
@@ -118,7 +122,7 @@ export default function PricingBreakdownPage({ client_id, version_id, safariData
       window.URL.revokeObjectURL(url);
 
       clearInterval(intervalRef.current);
-      toast.success("PDF downloaded.", { id: toastId });
+      toast.success("PDF downloaded successfully! 🔥", { id: toastId });
     } catch (error) {
       console.error("PDF generation error:", error);
       clearInterval(intervalRef.current);
@@ -134,13 +138,16 @@ export default function PricingBreakdownPage({ client_id, version_id, safariData
   if (!pricingData && !loading) {
     return (
       <div className="min-h-screen bg-[#F4F5F3] flex items-center justify-center p-6">
-        <div className="max-w-md w-full bg-white rounded border border-stone-200/70 p-10 text-center">
+        <div className="max-w-md w-full bg-white rounded-md border border-stone-200/70 shadow-sm p-10 text-center">
+          <div className="mx-auto w-12 h-12 rounded-full bg-[#1F6B43]/10 border border-[#1F6B43]/20 flex items-center justify-center mb-5">
+            <Calculator className="w-5 h-5 text-[#1F6B43]" strokeWidth={1.75} />
+          </div>
           <h2 className="font-bold tracking-tight text-2xl text-stone-900 mb-2">No pricing yet</h2>
           <p className="text-sm text-stone-500 mb-6 leading-relaxed">
             Pricing for this itinerary hasn't been generated.
           </p>
-          <button onClick={fetchPricingBreakdown} className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-[#1F6B43] text-white text-sm font-semibold hover:bg-[#185436] transition-colors">
-            Generate Pricing
+          <button onClick={fetchPricingBreakdown} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-stone-900 text-white text-sm font-medium hover:bg-stone-800 transition shadow-sm">
+            <Sparkles className="w-4 h-4" /> Generate Pricing
           </button>
         </div>
       </div>
@@ -149,18 +156,17 @@ export default function PricingBreakdownPage({ client_id, version_id, safariData
 
   const p = pricingData;
   const heroStats = [
-    { label: 'Duration', value: `${tourLength} Days · ${tourNights} Nights` },
-    // total_travellers is usually text like "4 Adults"; only add "Guests" to a bare number.
-    { label: 'Travellers', value: typeof totalTravellers === 'number' ? `${totalTravellers} ${totalTravellers === 1 ? 'Guest' : 'Guests'}` : totalTravellers },
+    { icon: Calendar, label: 'Duration', value: `${tourLength} Days · ${tourNights} Nights` },
+    { icon: Users, label: 'Travellers', value: `${totalTravellers} ${totalTravellers === 1 ? 'Guest' : 'Guests'}` },
   ];
 
   const summaryCards = [
-    { title: 'Accommodation', value: p.total_accommodation },
-    { title: 'Park & Rescue', value: p.total_park_fees },
-    { title: 'Concession Fees', value: p.total_concession_fees },
-    { title: 'Transport Vehicle', value: p.total_transport_vehicle },
-    { title: 'Activities', value: p.total_activities },
-    { title: 'Optional Meals', value: p.total_optional_meals },
+    { icon: Hotel, title: 'Accommodation', value: p.total_accommodation, tone: 'text-[#1F6B43] bg-[#1F6B43]/10 border-[#1F6B43]/20' },
+    { icon: MapPin, title: 'Park & Rescue', value: p.total_park_fees, tone: 'text-[#1F6B43] bg-[#1F6B43]/10 border-[#1F6B43]/20' },
+    { icon: MapPin, title: 'Concession Fees', value: p.total_concession_fees, tone: 'text-[#1F6B43] bg-[#1F6B43]/10 border-[#1F6B43]/20' },
+    { icon: Car, title: 'Transport Vehicle', value: p.total_transport_vehicle, tone: 'text-[#1F6B43] bg-[#1F6B43]/10 border-[#1F6B43]/20' },
+    { icon: Activity, title: 'Activities', value: p.total_activities, tone: 'text-[#1F6B43] bg-[#1F6B43]/10 border-[#1F6B43]/20' },
+    { icon: Utensils, title: 'Optional Meals', value: p.total_optional_meals, tone: 'text-[#1F6B43] bg-[#1F6B43]/10 border-[#1F6B43]/20' },
   ];
 
 
@@ -168,19 +174,30 @@ export default function PricingBreakdownPage({ client_id, version_id, safariData
       <div className="min-h-screen bg-[#F4F5F3] text-stone-900 antialiased">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 space-y-8">
           {/* HEADER */}
-          <header className="relative overflow-hidden rounded bg-[#262827] text-white">
+          <header className="relative overflow-hidden rounded-lg bg-[#262827] text-white">
+            <div className="absolute inset-0 opacity-70 pointer-events-none" style={{ background: 'radial-gradient(circle at 15% 20%, rgba(93,187,130,0.10), transparent 45%), radial-gradient(circle at 85% 80%, rgba(93,187,130,0.06), transparent 50%)' }} />
             <div className="relative p-7 md:p-10">
-              <p className="text-sm text-white/60 mb-3">Pricing breakdown</p>
+              <div className="flex items-center gap-3 mb-5">
+                <span className="h-px w-8 bg-[#5DBB82]" />
+                <span className="text-[10px] tracking-[0.32em] uppercase text-[#9FD8B5] font-medium">Pricing Breakdown</span>
+              </div>
               <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
                 <div className="max-w-2xl">
                   <p className="font-bold tracking-tight text-lg text-white/85 mb-2">{client_info?.salutation} {client_info?.first_name} {client_info?.last_name}</p>
                   <h1 className="font-bold tracking-tight text-3xl md:text-5xl leading-tight tracking-tight text-white">{client_info?.tour_title || 'Safari Itinerary'}</h1>
-                  <p className="mt-4 text-sm text-white/80">{heroStats.map((s) => s.value).join(' · ')}</p>
+                  <div className="flex flex-wrap gap-2 mt-6">
+                    {heroStats.map((s, i) => (
+                      <span key={i} className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/15 bg-white/5 text-xs text-white/85 backdrop-blur-sm">
+                        <s.icon className="w-3.5 h-3.5 text-[#9FD8B5]" strokeWidth={1.75} />
+                        <span className="tracking-wide">{s.value}</span>
+                      </span>
+                    ))}
+                  </div>
                 </div>
                 <button
                   onClick={handleDownloadPdf}
                   disabled={isGeneratingPdf}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-[#1F6B43] text-white text-sm font-semibold hover:bg-[#185436] transition-colors self-start md:self-auto disabled:opacity-70 disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#1F6B43] text-white text-sm font-semibold hover:bg-[#185436] transition shadow-lg shadow-black/20 self-start md:self-auto disabled:opacity-70 disabled:cursor-not-allowed"
                 >
                   {isGeneratingPdf ? 'Processing...' : <><Download className="w-4 h-4" /> Download PDF</>}
                 </button>
@@ -190,41 +207,45 @@ export default function PricingBreakdownPage({ client_id, version_id, safariData
   
           {/* SUMMARY CARDS */}
           <section>
-            <SectionHeading eyebrow="Pricing" title="Cost summary" />
+            <SectionHeading eyebrow="Cost Summary" title="Where the investment goes" subtitle="A transparent, line-by-line view of every cost component." />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
               {summaryCards.map((c, i) => <MetricCard key={i} {...c} />)}
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-              <EmphasisCard label="Subtotal Net" value={p.subtotal_net} caption="Net cost before commission" />
-              <EmphasisCard label={`Commission · ${p.commission_percentage}%`} value={p.commission_amount} caption="Agency commission applied" gold />
+              <EmphasisCard icon={Wallet} label="Subtotal Net" value={p.subtotal_net} caption="Net cost before commission" />
+              <EmphasisCard icon={TrendingUp} label={`Commission · ${p.commission_percentage}%`} value={p.commission_amount} caption="Agency commission applied" gold />
             </div>
           </section>
   
           {/* GRAND TOTAL */}
-          <section className="relative overflow-hidden rounded bg-[#262827] text-white">
+          <section className="relative overflow-hidden rounded-lg bg-[#262827] text-white">
+            <div className="absolute inset-0 opacity-80 pointer-events-none" style={{ background: 'radial-gradient(circle at 80% 20%, rgba(93,187,130,0.14), transparent 45%)' }} />
             <div className="relative grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-6 md:gap-10 p-7 md:p-10">
               <div className="text-center md:text-left">
-                <p className="text-sm text-white/60">Grand Total</p>
+                <p className="text-[11px] tracking-[0.28em] uppercase text-white/50 font-medium">Grand Total</p>
                 <p className="font-bold tracking-tight text-4xl md:text-5xl mt-2 text-white">{formatCurrency(p.grand_total)}</p>
               </div>
               <div className="hidden md:block h-16 w-px bg-white/10" />
               <div className="text-center md:text-right">
-                <p className="text-sm text-white/60">Price Per Person</p>
+                <p className="text-[11px] tracking-[0.28em] uppercase text-white/50 font-medium">Price Per Person</p>
                 <p className="font-bold tracking-tight text-4xl md:text-5xl mt-2 text-[#9FD8B5]">{formatCurrency(p.price_per_person)}</p>
               </div>
             </div>
           </section>
   
           {/* DAY-BY-DAY */}
-          <section className="bg-white rounded border border-stone-200/70 overflow-hidden">
+          <section className="bg-white rounded-lg border border-stone-200/70 shadow-sm overflow-hidden">
             <div className="p-6 md:p-8 border-b border-stone-100 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
               <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-stone-100 border border-stone-200 flex items-center justify-center">
+                  <FileText className="w-4 h-4 text-stone-600" strokeWidth={1.75} />
+                </div>
                 <div>
                   <h2 className="font-bold tracking-tight text-xl md:text-2xl text-stone-900 leading-none">Detailed Day-by-Day Breakdown</h2>
-                  <p className="text-xs text-stone-500 mt-1.5">Prepared by <span className="text-stone-700 font-medium">{p.generated_by_email || 'System'}</span></p>
+                  <p className="text-xs text-stone-500 mt-1.5 tracking-wide">Prepared by <span className="text-stone-700 font-medium">{p.generated_by_email || 'System'}</span></p>
                 </div>
               </div>
-              <span className="text-sm text-stone-500">{Object.keys(groupedItems).length} sections</span>
+              <span className="text-[10px] tracking-[0.28em] uppercase text-stone-400">{Object.keys(groupedItems).length} Sections</span>
             </div>
             <div className="p-6 md:p-8">
               <Timeline groupedItems={groupedItems} />
@@ -232,7 +253,7 @@ export default function PricingBreakdownPage({ client_id, version_id, safariData
           </section>
   
           <footer className="text-center pt-4 pb-8">
-            <p className="text-xs text-stone-500">Confidential · for internal use</p>
+            <p className="text-[10px] tracking-[0.32em] uppercase text-stone-400">Confidential · For Internal Use</p>
           </footer>
         </div>
            <style>{`
@@ -248,7 +269,12 @@ export default function PricingBreakdownPage({ client_id, version_id, safariData
   function SectionHeading({ eyebrow, title, subtitle }) {
     return (
       <div className="flex flex-col gap-1.5">
-        <p className="text-sm text-stone-500">{eyebrow}</p>
+        <div className="flex items-center gap-3">
+          <span className="h-px w-6 bg-stone-300" />
+          <span className="text-[10px] tracking-[0.3em] uppercase text-stone-500 font-medium">
+            {eyebrow}
+          </span>
+        </div>
         <h2 className="font-bold tracking-tight text-2xl md:text-3xl text-stone-900 tracking-tight">
           {title}
         </h2>
@@ -259,27 +285,30 @@ export default function PricingBreakdownPage({ client_id, version_id, safariData
     );
   }
   
-  function MetricCard({ title, value }) {
+  function MetricCard({ icon: Icon, title, value, tone }) {
     return (
-      <div className="group bg-white rounded border border-stone-200/70 p-5 transition-colors hover:border-stone-300">
+      <div className="group bg-white rounded-md border border-stone-200/70 p-5 hover:border-stone-300 hover:shadow-[0_8px_24px_-12px_rgba(15,23,42,0.12)] transition-all duration-300">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-sm text-stone-500">
+            <p className="text-[11px] tracking-[0.16em] uppercase text-stone-500 font-medium">
               {title}
             </p>
             <p className="font-bold tracking-tight text-2xl text-stone-900 mt-2 truncate">
               {formatCurrency(value)}
             </p>
           </div>
+          <div className={`shrink-0 w-10 h-10 rounded-md border flex items-center justify-center ${tone}`}>
+            <Icon className="w-4 h-4" strokeWidth={1.75} />
+          </div>
         </div>
       </div>
     );
   }
   
-  function EmphasisCard({ label, value, caption, gold = false }) {
+  function EmphasisCard({ icon: Icon, label, value, caption, gold = false }) {
     return (
       <div
-        className={`rounded border p-5 md:p-6 flex items-start justify-between gap-4 ${
+        className={`rounded-md border p-5 md:p-6 flex items-start justify-between gap-4 ${
           gold
             ? 'bg-[#1F6B43]/[0.06] border-[#1F6B43]/25'
             : 'bg-white border-stone-200/70'
@@ -287,7 +316,7 @@ export default function PricingBreakdownPage({ client_id, version_id, safariData
       >
         <div>
           <p
-            className={`text-sm ${
+            className={`text-[11px] tracking-[0.2em] uppercase font-medium ${
               gold ? 'text-[#1F6B43]' : 'text-stone-500'
             }`}
           >
@@ -309,6 +338,15 @@ export default function PricingBreakdownPage({ client_id, version_id, safariData
               {caption}
             </p>
           )}
+        </div>
+        <div
+          className={`shrink-0 w-10 h-10 rounded-md border flex items-center justify-center ${
+            gold
+              ? 'bg-[#1F6B43]/10 border-[#1F6B43]/25 text-[#1F6B43]'
+              : 'bg-stone-50 border-stone-200 text-stone-600'
+          }`}
+        >
+          <Icon className="w-4 h-4" strokeWidth={1.75} />
         </div>
       </div>
     );
@@ -337,13 +375,13 @@ export default function PricingBreakdownPage({ client_id, version_id, safariData
               <div key={dayLabel} className="relative pl-12 md:pl-16">
                 {/* node */}
                 <div
-                  className={`absolute left-0 top-0 w-8 h-8 md:w-10 md:h-10 rounded border flex items-center justify-center font-bold tracking-tight text-sm ${
+                  className={`absolute left-0 top-0 w-8 h-8 md:w-10 md:h-10 rounded-full border flex items-center justify-center font-bold tracking-tight text-sm ${
                     isGeneral
                       ? 'bg-white border-stone-200 text-stone-500'
                       : 'bg-[#1F6B43] border-[#1F6B43] text-white'
                   }`}
                 >
-                  {isGeneral ? 'All' : i}
+                  {isGeneral ? '★' : i}
                 </div>
   
                 {/* header */}
@@ -353,7 +391,7 @@ export default function PricingBreakdownPage({ client_id, version_id, safariData
                       {dayLabel}
                     </h3>
                     {group.date && !isGeneral && (
-                      <span className="text-xs text-stone-500">
+                      <span className="text-xs text-stone-500 tracking-wide">
                         {group.date}
                       </span>
                     )}
@@ -367,14 +405,15 @@ export default function PricingBreakdownPage({ client_id, version_id, safariData
                     return (
                       <div
                         key={idx}
-                        className="group bg-stone-50/60 hover:bg-white border border-transparent hover:border-stone-200 rounded p-4 transition-all duration-200"
+                        className="group bg-stone-50/60 hover:bg-white border border-transparent hover:border-stone-200 rounded-md p-4 transition-all duration-200"
                       >
                         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                           <div className="flex-1 min-w-0">
                             <div className="flex flex-wrap items-center gap-2 mb-1.5">
                               <span
-                                className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded border ${cat.pill}`}
+                                className={`inline-flex items-center gap-1.5 text-[10px] tracking-[0.14em] uppercase font-semibold px-2 py-0.5 rounded-full border ${cat.pill}`}
                               >
+                                <span className={`w-1.5 h-1.5 rounded-full ${cat.dot}`} />
                                 {item.category.replace(/_/g, ' ')}
                               </span>
                               <span className="font-medium text-stone-900 text-sm">
