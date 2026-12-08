@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState , useMemo} from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import {
   MapPin, Calendar, Users, Star, Phone, Mail, Building2,
@@ -38,6 +38,10 @@ export default function PreviewDigitalPageItineraryMain() {
   const [isGuestPriceOpen, setIsGuestPriceOpen] = useState(false);
   
   const navigate = useNavigate();
+  // Style design page previews: ?style=ivory&primary=C46C08&secondary=96BB5D&embed=1
+  // shows this quote in another style or colours without saving anything.
+  const [search] = useSearchParams();
+  const embedded = search.get("embed") === "1";
   const { userRole, isAuthenticated } = useContext(AuthenticationContext);
 
   const fetchSafariData = async () => {
@@ -88,14 +92,21 @@ export default function PreviewDigitalPageItineraryMain() {
   );
 
   const { hero_image, itinerary } = safariData;
-  const { client_info, days = [], map_image_url } = itinerary;
+  const { days = [], map_image_url } = itinerary;
+  const hexParam = (v) => (v && /^[0-9A-Fa-f]{6}$/.test(v) ? `#${v.toUpperCase()}` : null);
+  const client_info = {
+    ...itinerary.client_info,
+    ...(search.get("style") ? { company_quote_style: search.get("style") } : {}),
+    ...(hexParam(search.get("primary")) ? { company_brand_primary: hexParam(search.get("primary")) } : {}),
+    ...(hexParam(search.get("secondary")) ? { company_brand_secondary: hexParam(search.get("secondary")) } : {}),
+  };
   const totalNights = days.reduce((n, d) => n + (d.accommodation_info ? (d.nights_number || 1) : 0), 0);
   const heroPhoto =
     hero_image ||
     days.map((d) => d.destination_info?.featured_image).find(Boolean) ||
     null;
 
-  const isStaff = isAuthenticated && (userRole === "STAFF" || userRole === "MANAGER");
+  const isStaff = !embedded && isAuthenticated && (userRole === "STAFF" || userRole === "MANAGER");
 
   const handleConfirm = () =>
     toast.info("Booking feature opening soon! Contact host to confirm instantly.");
@@ -137,7 +148,7 @@ export default function PreviewDigitalPageItineraryMain() {
         </>
       )}
       <div id="your-quote">
-        <FooterDigitalSection safariData={safariData} client_id={client_id} version_id={version_id} />
+        <FooterDigitalSection safariData={{ ...safariData, itinerary: { ...itinerary, client_info } }} client_id={client_id} version_id={version_id} />
       </div>
 
       {isGuestPriceOpen && (

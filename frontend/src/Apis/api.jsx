@@ -66,7 +66,9 @@ api.interceptors.response.use(
         const detail = String(error.response?.data?.detail || "").toLowerCase();
 
         const onAuthPage = window.location.pathname === "/" || window.location.pathname === "/login";
-        const onPrintPage = window.location.pathname.startsWith("/print");
+        // Style previews (?embed=1) behave like print pages: never log out or redirect.
+        const onPrintPage = window.location.pathname.startsWith("/print") ||
+            new URLSearchParams(window.location.search).get("embed") === "1";
 
         const sessionExpired = detail.includes("signed in on another device") || detail.includes("invalid session data");
 

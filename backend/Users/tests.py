@@ -116,6 +116,11 @@ class EditCompanyTests(TestCase):
         self.assertEqual(self.edit(quote_style="ivory").status_code, 200)
         self.company.refresh_from_db()
         self.assertEqual(self.company.quote_style, "ivory")
+        # The Style design page sends only the style and colours.
+        r = self.client.patch(self.url, {"quote_style": "clean", "brand_primary_color": "#123456"}, format="multipart")
+        self.assertEqual(r.status_code, 200, r.content)
+        self.company.refresh_from_db()
+        self.assertEqual((self.company.quote_style, self.company.brand_primary_color), ("clean", "#123456"))
         r = self.edit(quote_style="neon")
         self.assertEqual(r.status_code, 400)
         self.assertIn("quote_style", r.json())

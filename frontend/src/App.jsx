@@ -75,6 +75,7 @@ import ManagerDashboardPage from './ManagerPages/DashBoard';
 import ManagerProfilePage from './ManagerPages/Profile';
 import ManagerStaffPage from './ManagerPages/Staff/StaffPage';
 import ListCompaniesToManagerPage from './ManagerPages/Companies/listCompany';
+import StyleDesignPage from './ManagerPages/StyleDesign/StyleDesign';
 import MainManagerSettingPage from './ManagerPages/Settings/MainSettings';
 
 
@@ -190,6 +191,7 @@ function App() {
                <Route path='settings/' element={<MainManagerSettingPage/>} />
                <Route path='staff/' element={<ManagerStaffPage/>} />
                <Route path='companies/' element={<ListCompaniesToManagerPage/>} />
+               <Route path='style-design/' element={<StyleDesignPage/>} />
       
                {/* clients  */}
                <Route path='clients/list/' element={<ClientListGlobal/>} />
