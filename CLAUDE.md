@@ -128,6 +128,10 @@ Other things noticed while reading (not yet fixed):
   `backend/static/safarigen/` for the admin, `icon-192.png` on the web app for emails). The admin colours are
   `UNFOLD["COLORS"]` (primary = olive, base = olive-tinted greys). Guest pages, guest PDFs and emails sent in a
   company's name keep the company's own colours, not these.
+- Manager and staff dashboards (`GlobalShare/Dashboard/DashboardHome.jsx`, used by `ManagerPages/DashBoard.jsx` and
+  `StaffPages/Dashboard.jsx`) read `GET /api/itinerary/dashboard-stats/` (`Itinerary/dashboard_stats.py`): figures for
+  the user's companies (latest version of each quote only), a `me` block for their own quotes, and for managers a
+  team table (last 90 days). "Booked" = ACCEPTED, dated by the version's last update; months count by request date.
 - Logging out doesn't clear the sign-in cookies (`delete_cookie` without
   `samesite="None"`/`secure`), so a stale session keeps showing "Session Ended".
 - Rendering a PDF is slow and uneven (17–108 s locally, 8–9 MB files), mostly
@@ -332,7 +336,7 @@ Deploying it: `pip install -r requirements.txt`, `python manage.py migrate`, the
 
 ```bash
 cd backend
-.venv/bin/python manage.py test backend Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview
+.venv/bin/python manage.py test backend Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard
 ```
 
 ### Production (what the server needs)
@@ -353,5 +357,5 @@ the affected test in the same change and say why. Tests mock the Mapbox call.
 
 GitHub Actions (`.github/workflows/tests.yml`) runs on every pull request and every push
 to `main`: Django check, missing-migration check, `manage.py test backend
-Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview`, and a frontend `npm ci && npm run build`. When adding test
+Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard`, and a frontend `npm ci && npm run build`. When adding test
 modules, add them to that command until the stray test files are removed.
