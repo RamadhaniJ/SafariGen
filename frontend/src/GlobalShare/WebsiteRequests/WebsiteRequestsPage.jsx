@@ -96,10 +96,11 @@ export default function WebsiteRequestsPage({ base }) {
                     <div className="text-xs text-[#5E6352]">{r.country || "–"} · {r.company_name} · {ago(r.created_at)}</div>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {r.client_id && (
-                      <Link to={`${base}/clients/preview/${r.client_id}`}
+                    {r.client_request_id && (
+                      // The preview page takes the tour request's id (not the client's).
+                      <Link to={`${base}/clients/preview/${r.client_request_id}`}
                         className="rounded-lg bg-[#50583A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#434A30]">
-                        Open client
+                        Open request
                       </Link>
                     )}
                     {NEXT[r.status] && (
