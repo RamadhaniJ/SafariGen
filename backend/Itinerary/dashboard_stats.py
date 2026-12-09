@@ -13,7 +13,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from Clients.models import ClientInformation
+from Clients.models import ClientInformation, WebsiteRequest
 from Itinerary.models import ItineraryVersion, MainDayByDayItinerary
 from Users.authentication import CustomJwtCookiesAuth
 from Users.models import CustomUserModel
@@ -155,6 +155,7 @@ class DashboardStatsView(APIView):
                 "new_30d": clients.filter(created_at__gte=now - timedelta(days=30)).count(),
                 "mine": clients.filter(created_by=user).count(),
             },
+            "website_requests_new": WebsiteRequest.objects.filter(company_id__in=company_ids, status="NEW").count(),
             "monthly": monthly,
             "status": status,
             "upcoming": [_row(v) for v in upcoming],

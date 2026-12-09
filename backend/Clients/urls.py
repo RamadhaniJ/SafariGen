@@ -1,4 +1,5 @@
 from django.urls import path
+from Clients.request_card import RequestCardView, WebsiteRequestListView, WebsiteRequestUpdateView
 from Clients.views import (
     CreateClientInformationOnlyView,
     RetrieveUpdateDeleteClientInformationView,
@@ -16,6 +17,10 @@ from Clients.views import (
  
 
 urlpatterns = [
+    # Website request card (Clients/request_card.py)
+    path("request-card/<uuid:company_id>/", RequestCardView.as_view(), name="request_card"),
+    path("website-requests/", WebsiteRequestListView.as_view(), name="website_requests"),
+    path("website-requests/<uuid:pk>/", WebsiteRequestUpdateView.as_view(), name="website_request_update"),
 
  
  

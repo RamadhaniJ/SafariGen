@@ -1,6 +1,7 @@
 import { useState, useContext } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
+  Inbox,
   LayoutDashboard,
   User,
   Compass,
@@ -26,6 +27,7 @@ export default function StaffSideBar() {
     { name: "Profile", path: "/staff/dashboard/profile/", icon: User },
 
     { name: "Clients", path: "/staff/dashboard/clients/list/", icon: UserCheck2 },
+    { name: "Website requests", path: "/staff/dashboard/website-requests", icon: Inbox },
     { name: "Quotes", path: "/staff/dashboard/quotes/list/", icon: Compass },
     { name: "Create Quote", path: "/staff/dashboard/quote/create/gate/", icon: MessageCircle },
     { name: "Settings", path: "/staff/dashboard/settings", icon: Settings },

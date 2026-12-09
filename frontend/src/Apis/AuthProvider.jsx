@@ -41,9 +41,9 @@ export default function AuthProvider({children}) {
 
     useEffect(()=>{
         // PDF print pages and the small style previews on the Style design page (?embed=1)
-        // only show a quote, so they skip the sign-in check.
+        // only show a quote, and the website request card (/request/…) is for guests, so they skip the sign-in check.
         const embedded = new URLSearchParams(window.location.search).get("embed") === "1";
-        if (window.location.pathname.startsWith("/print") || embedded){
+        if (window.location.pathname.startsWith("/print") || window.location.pathname.startsWith("/request/") || embedded){
             setLoading(false);
               return;
          }

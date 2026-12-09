@@ -88,6 +88,9 @@ class AdminManagerCompany(ModelAdmin):
         ("Brand colours and style (shown to guests)", {"fields": ["quote_style", "brand_primary_color", "brand_secondary_color"],
                      "description": "Colours of this company's guest web page and PDF. Hex like #1F6B43. "
                                     "Leave empty for the default look. The style sets the guest web page's background and fonts."}),
+        ("Website request card", {"fields": ["request_card_enabled"],
+                     "description": "When on, guests can send trip requests from the card on the company's website "
+                                    "(manager menu → Website card shows the code to paste)."}),
         ("Contact (shown to guests)", {"fields": ["email", "phone_number", "whatsapp_number", "address", "country", "website"]}),
         ("Social media (shown to guests)", {"fields": ["facebook_url", "instagram_url", "tiktok_url", "youtube_url", "twitter_url", "threads_url"]}),
         ("Verification documents", {"fields": ["certificate_of_incorporation", "tax_id_certificate", "tax_id_number"]}),

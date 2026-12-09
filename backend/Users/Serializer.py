@@ -92,6 +92,9 @@ class CompanyOnboardingSerializer(serializers.ModelSerializer):
                      # look of the guest web page (dusk / ivory / clean)
                      "quote_style",
 
+                     # "Request a safari" card on the company's own website
+                     "request_card_enabled",
+
                      # shown to guests on quotes and PDFs
                      "address","whatsapp_number",
                      "facebook_url","instagram_url","tiktok_url",
