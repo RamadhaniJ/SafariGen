@@ -102,6 +102,13 @@ class Company(models.Model):
         help_text="Layout and look of the guest web page. Brand colours apply on top of it.",
     )
 
+    # "Request a safari" card that the company puts on its own website
+    # (Clients/request_card.py). Off until the manager turns it on.
+    request_card_enabled = models.BooleanField(
+        "website request card on", default=False,
+        help_text="Guests can send trip requests from the card on the company's website.",
+    )
+
     # Social media links shown to guests. Leave empty to hide.
     facebook_url = models.URLField(blank=True, default="")
     instagram_url = models.URLField(blank=True, default="")

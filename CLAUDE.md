@@ -132,6 +132,17 @@ Other things noticed while reading (not yet fixed):
   `StaffPages/Dashboard.jsx`) read `GET /api/itinerary/dashboard-stats/` (`Itinerary/dashboard_stats.py`): figures for
   the user's companies (latest version of each quote only), a `me` block for their own quotes, and for managers a
   team table (last 90 days). "Booked" = ACCEPTED, dated by the version's last update; months count by request date.
+- Website request card: a "Plan your safari" form a company puts on its own website (iframe of `/request/<company_id>`,
+  `frontend/src/RequestCard/RequestCardPage.jsx`, no sign-in, company's brand colour). Switched on per company
+  (`Company.request_card_enabled`) in the manager menu → Website card (`ManagerPages/RequestCard/RequestCardSettings.jsx`,
+  shows the code to paste and a link). Backend `Clients/request_card.py`: public `GET/POST /api/clients/request-card/<id>/`
+  (404 when off; honeypot field `website`; limits 5 per sender per hour, 3 per guest email and 200 per company per day,
+  counted in the database). Each request is saved as `WebsiteRequest`, the guest becomes a client of the company
+  (source "Website") with a tour request and travellers, the company is emailed (reply goes to the guest) and the guest
+  gets a copy. A guest whose email already belongs to another company's client is saved with a note instead
+  (`ClientInformation.email` is unique across all companies). Staff and managers follow them up in Website requests
+  (`GlobalShare/WebsiteRequests/WebsiteRequestsPage.jsx`, `GET /api/clients/website-requests/`, PATCH status
+  NEW/IN_PROGRESS/DONE/SPAM); dashboards show a notice for new ones. No prices are shown to guests.
 - Logging out doesn't clear the sign-in cookies (`delete_cookie` without
   `samesite="None"`/`secure`), so a stale session keeps showing "Session Ended".
 - Rendering a PDF is slow and uneven (17–108 s locally, 8–9 MB files), mostly
@@ -336,7 +347,7 @@ Deploying it: `pip install -r requirements.txt`, `python manage.py migrate`, the
 
 ```bash
 cd backend
-.venv/bin/python manage.py test backend Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard
+.venv/bin/python manage.py test backend Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Clients.tests_request_card
 ```
 
 ### Production (what the server needs)
@@ -357,5 +368,5 @@ the affected test in the same change and say why. Tests mock the Mapbox call.
 
 GitHub Actions (`.github/workflows/tests.yml`) runs on every pull request and every push
 to `main`: Django check, missing-migration check, `manage.py test backend
-Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard`, and a frontend `npm ci && npm run build`. When adding test
+Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Clients.tests_request_card`, and a frontend `npm ci && npm run build`. When adding test
 modules, add them to that command until the stray test files are removed.

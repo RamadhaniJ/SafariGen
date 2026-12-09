@@ -1,6 +1,8 @@
 import { useState, useContext } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
+  Globe,
+  Inbox,
   LayoutDashboard,
   UserCircle,
   Compass,
@@ -30,8 +32,10 @@ export default function ManagerSideBar() {
     { name: "Staff", path: "/dashboard/manager/staff", icon: UserCheck2 },
     { name: "Company", path: "/dashboard/manager/companies", icon: Umbrella },
     { name: "Style design", path: "/dashboard/manager/style-design", icon: LayoutTemplate },
+    { name: "Website card", path: "/dashboard/manager/website-card", icon: Globe },
 
     { name: "Clients", path: "/dashboard/manager/clients/list/", icon: User2 },
+    { name: "Website requests", path: "/dashboard/manager/website-requests", icon: Inbox },
 
     { name: "Quotes", path: "/dashboard/manager/quotes/list/", icon: Compass },
     { name: "Create Quote", path: "/dashboard/manager/quote/create/gate/", icon: MessageCircle },

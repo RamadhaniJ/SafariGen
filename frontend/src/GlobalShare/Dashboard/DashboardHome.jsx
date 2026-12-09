@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import {
   ArrowUpRight, CalendarDays, CheckCircle2, FileText, MapPin, Plus, RefreshCw,
   Send, Target, TrendingDown, TrendingUp, Trophy, Users, Wallet,
+  Inbox,
 } from "lucide-react";
 import api from "../../Apis/api";
 import { AuthenticationContext } from "../../Apis/AuthProvider";
@@ -412,6 +413,18 @@ export default function DashboardHome({ role, base }) {
             </Link>
           </div>
         </header>
+
+        {data?.website_requests_new > 0 && (
+          <Link to={`${base}/website-requests`}
+            className={`${card} p-4 flex items-center justify-between gap-4 !bg-[#E5EBCF] !border-[#C9D49A] hover:!border-[#50583A]/50`}>
+            <span className="flex items-center gap-3 text-sm">
+              <span className="w-9 h-9 rounded-xl bg-[#50583A] text-white flex items-center justify-center"><Inbox className="w-4 h-4" /></span>
+              <span><strong>{data.website_requests_new} new website request{data.website_requests_new !== 1 && "s"}</strong>
+                <span className="text-[#5E6352]"> from guests waiting for a reply</span></span>
+            </span>
+            <span className="text-sm font-semibold text-[#3C4330]">Open →</span>
+          </Link>
+        )}
 
         {error && (
           <div className={`${card} p-5 flex items-center justify-between gap-4 !border-[#8E2A1F]/30 !bg-[#FBE5E2]`}>

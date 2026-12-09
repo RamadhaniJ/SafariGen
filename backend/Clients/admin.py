@@ -4,7 +4,7 @@ from django.utils.html import format_html
 from unfold.admin import ModelAdmin, TabularInline
 from unfold.decorators import display
 
-from Clients.models import ClientInformation, ClientRequestInformation, Traveller, RoomSelection
+from Clients.models import ClientInformation, ClientRequestInformation, Traveller, RoomSelection, WebsiteRequest
 
 
 class TourRequestInline(TabularInline):
@@ -98,3 +98,27 @@ class AdminTraveller(ModelAdmin):
 class AdminRoomSelection(ModelAdmin):
     list_display = ["request", "label", "number"]
     list_filter = ["label"]
+
+
+
+@admin.register(WebsiteRequest)
+class AdminWebsiteRequest(ModelAdmin):
+    list_display = ["guest", "company", "start_date", "days", "travellers", "status", "created_at"]
+    list_filter = ["status", "company"]
+    search_fields = ["first_name", "last_name", "email"]
+    list_select_related = ["company"]
+    readonly_fields = ["client", "client_request", "note", "page_url", "sender_hash", "created_at"]
+    fieldsets = [
+        (None, {"fields": ["company", "status"]}),
+        ("Guest", {"fields": [("salutation", "first_name", "last_name"), "email", "phone", "country"]}),
+        ("Trip", {"fields": [("start_date", "flexible_dates"), "days", ("adults", "children"), "interests", "budget", "message"]}),
+        ("In SafariGen", {"fields": ["client", "client_request", "note", "page_url", "created_at"]}),
+    ]
+
+    @display(description="Guest", ordering="first_name")
+    def guest(self, obj):
+        return f"{obj.first_name} {obj.last_name}"
+
+    @display(description="Travellers")
+    def travellers(self, obj):
+        return f"{obj.adults} + {obj.children}" if obj.children else str(obj.adults)

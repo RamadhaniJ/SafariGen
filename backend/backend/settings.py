@@ -320,6 +320,7 @@ UNFOLD = {
                 "items": [
                     _admin_link("Clients", "group", "Clients", "clientinformation"),
                     _admin_link("Tour requests", "assignment", "Clients", "clientrequestinformation"),
+                    _admin_link("Website requests", "inbox", "Clients", "websiterequest"),
                     _admin_link("Itineraries", "route", "Itinerary", "itineraryversion"),
                     _admin_link("Quote prices", "payments", "Itinerary", "itinerarypricingsnapshot"),
                 ],

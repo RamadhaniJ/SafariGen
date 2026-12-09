@@ -77,6 +77,8 @@ import ManagerStaffPage from './ManagerPages/Staff/StaffPage';
 import ListCompaniesToManagerPage from './ManagerPages/Companies/listCompany';
 import PreviewEditPage from "./GlobalShare/Itinerary/PreviewEdit/PreviewEditPage";
 import StyleDesignPage from './ManagerPages/StyleDesign/StyleDesign';
+import RequestCardSettings from './ManagerPages/RequestCard/RequestCardSettings';
+import WebsiteRequestsPage from './GlobalShare/WebsiteRequests/WebsiteRequestsPage';
 import MainManagerSettingPage from './ManagerPages/Settings/MainSettings';
 
 
@@ -99,6 +101,7 @@ import PreviewDigitalPageItineraryMain from './SafariPreview/DigitalPage/MainPag
 //=============================================================
 import PricingDownloadToPdf from './SafariPreview/Pricing/DownloadPdf';
 import ItineraryDownloadToPdf from './SafariPreview/PdfPage/MainPdf/DownloadPdf';
+import RequestCardPage from './RequestCard/RequestCardPage';
 
 
 function App() {
@@ -174,6 +177,9 @@ function App() {
           <Route path="/print/:client_id/:version_id" element={<ItineraryDownloadToPdf />}/>
           <Route path="/print/pricing/:client_id/:version_id" element={<PricingDownloadToPdf />}/>
 
+          {/* ================ WEBSITE REQUEST CARD (guests, no sign-in) =================  */}
+          <Route path="/request/:companyId" element={<RequestCardPage />}/>
+
  
 
 
@@ -193,6 +199,8 @@ function App() {
                <Route path='staff/' element={<ManagerStaffPage/>} />
                <Route path='companies/' element={<ListCompaniesToManagerPage/>} />
                <Route path='style-design/' element={<StyleDesignPage/>} />
+               <Route path='website-card/' element={<RequestCardSettings/>} />
+               <Route path='website-requests/' element={<WebsiteRequestsPage base="/dashboard/manager"/>} />
       
                {/* clients  */}
                <Route path='clients/list/' element={<ClientListGlobal/>} />
@@ -225,6 +233,7 @@ function App() {
             <Route index element={<StaffDashboardPage/>} />
             <Route path='profile/' element={<StaffProfilePage/>} />
             <Route path='settings/' element={<MainStaffSettingPage/>} />
+            <Route path='website-requests/' element={<WebsiteRequestsPage base="/staff/dashboard"/>} />
 
 
             {/* clients  */}
