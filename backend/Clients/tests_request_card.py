@@ -124,3 +124,15 @@ class RequestCardTests(TestCase):
         self.assertEqual(api.patch(f"/api/clients/website-requests/{wr_other.id}/", {"status": "DONE"},
                                    format="json").status_code, 404)
         self.assertEqual(APIClient().get("/api/clients/website-requests/").status_code, 401)
+
+
+    def test_client_list_shows_website_clients(self):
+        self.post()
+        api = APIClient()
+        api.force_authenticate(self.owner)
+        res = api.get("/api/clients/list/clients/")
+        self.assertEqual(res.status_code, 200)
+        row = res.json()[0] if isinstance(res.json(), list) else res.json()["results"][0]
+        self.assertEqual((row["created_by"], row["user_role"]), ("Website card", "Guest"))
+        req = ClientRequestInformation.objects.get()
+        self.assertEqual(api.get(f"/api/clients/preview/clients/information/{req.id}/").status_code, 200)

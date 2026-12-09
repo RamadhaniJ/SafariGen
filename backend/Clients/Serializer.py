@@ -140,9 +140,20 @@ class ClientInformationListSerializer(serializers.ModelSerializer):
     company_id = serializers.UUIDField(source="company.id")
     company_name = serializers.CharField(source="company.name")
     company_logo = serializers.SerializerMethodField()
-    created_by = serializers.CharField(source="created_by.full_name")
+    # Clients from the website request card (or whose creator was deleted) have no creator.
+    created_by = serializers.SerializerMethodField()
+    user_role = serializers.SerializerMethodField()
 
-    user_role = serializers.CharField(source="created_by.role")
+    def get_created_by(self, obj):
+        if obj.created_by:
+            return obj.created_by.full_name
+        return "Website card" if obj.source == "Website" else "—"
+
+    def get_user_role(self, obj):
+        if obj.created_by:
+            return obj.created_by.role
+        return "Guest" if obj.source == "Website" else ""
+
     class Meta:
         model = ClientInformation
         fields = (
