@@ -138,9 +138,9 @@ export default function StyleDesignPage() {
   if (!companies.length) {
     return (
       <div className="mx-auto max-w-xl p-8 text-center">
-        <p className="text-lg font-semibold text-[#0F2A2E]">Add a company first</p>
-        <p className="mt-2 text-sm text-[#6B6459]">The style belongs to a company. Create one, then come back here.</p>
-        <Link to="/dashboard/manager/companies" className="mt-5 inline-block rounded-lg bg-[#0F2A2E] px-4 py-2 text-sm font-semibold text-white">
+        <p className="text-lg font-semibold text-[#25291E]">Add a company first</p>
+        <p className="mt-2 text-sm text-[#5E6352]">The style belongs to a company. Create one, then come back here.</p>
+        <Link to="/dashboard/manager/companies" className="mt-5 inline-block rounded-lg bg-[#25291E] px-4 py-2 text-sm font-semibold text-white">
           Go to Company
         </Link>
       </div>
@@ -154,16 +154,16 @@ export default function StyleDesignPage() {
       {/* heading */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-[#0F2A2E]">
+          <h1 className="flex items-center gap-2 text-2xl font-bold text-[#25291E]">
             <LayoutTemplate className="h-6 w-6" /> Style design
           </h1>
-          <p className="mt-1 max-w-2xl text-sm text-[#6B6459]">
+          <p className="mt-1 max-w-2xl text-sm text-[#5E6352]">
             Choose how your guests' itinerary web page looks. Each picture below is your own quote in that style.
             Nothing changes for guests until you click <strong>Save</strong>.
           </p>
         </div>
         {companies.length > 1 && (
-          <label className="text-sm text-[#0F2A2E]">
+          <label className="text-sm text-[#25291E]">
             <span className="mr-2 font-semibold">Company</span>
             <select
               value={companyId || ""}
@@ -171,7 +171,7 @@ export default function StyleDesignPage() {
                 if (dirty && !window.confirm("You have unsaved changes. Switch company anyway?")) return;
                 setCompanyId(e.target.value);
               }}
-              className="rounded-lg border border-[#0F2A2E]/15 bg-white px-3 py-2"
+              className="rounded-lg border border-[#25291E]/15 bg-white px-3 py-2"
             >
               {companies.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
@@ -184,12 +184,12 @@ export default function StyleDesignPage() {
       <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
         {/* left: styles and colours */}
         <div className="space-y-6">
-          <section className="rounded-2xl border border-[#0F2A2E]/10 bg-white p-5 sm:p-6">
-            <h2 className="text-lg font-bold text-[#0F2A2E]">
-              1 · Style <span className="ml-1 text-sm font-normal text-[#6B6459]">Each style has its own layout.</span>
+          <section className="rounded-2xl border border-[#25291E]/10 bg-white p-5 sm:p-6">
+            <h2 className="text-lg font-bold text-[#25291E]">
+              1 · Style <span className="ml-1 text-sm font-normal text-[#5E6352]">Each style has its own layout.</span>
             </h2>
             {sample === null && (
-              <p className="mt-2 flex items-start gap-2 rounded-lg bg-[#F6F1E7] p-3 text-xs text-[#6B6459]">
+              <p className="mt-2 flex items-start gap-2 rounded-lg bg-[#F4F6EC] p-3 text-xs text-[#5E6352]">
                 <Info className="mt-0.5 h-4 w-4 shrink-0" />
                 Create a quote for this company to see each style with your own photos. Until then these are simple drawings.
               </p>
@@ -211,11 +211,11 @@ export default function StyleDesignPage() {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-[#0F2A2E]/10 bg-white p-5 sm:p-6">
-            <h2 className="flex items-center gap-2 text-lg font-bold text-[#0F2A2E]">
+          <section className="rounded-2xl border border-[#25291E]/10 bg-white p-5 sm:p-6">
+            <h2 className="flex items-center gap-2 text-lg font-bold text-[#25291E]">
               <Palette className="h-5 w-5" /> 2 · Brand colours
             </h2>
-            <p className="mt-1 text-sm text-[#6B6459]">
+            <p className="mt-1 text-sm text-[#5E6352]">
               Used in every style, and in the guest PDF. Leave empty to keep the SafariGen colours.
             </p>
             <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -242,18 +242,18 @@ export default function StyleDesignPage() {
 
         {/* right: big live preview of the chosen style */}
         <aside className="xl:sticky xl:top-4 xl:self-start">
-          <div className="overflow-hidden rounded-2xl border border-[#0F2A2E]/10 bg-[#E9EFE6]">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#0F2A2E]/10 bg-white px-5 py-3">
-              <p className="text-sm text-[#0F2A2E]">
+          <div className="overflow-hidden rounded-2xl border border-[#25291E]/10 bg-[#E9EFE6]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#25291E]/10 bg-white px-5 py-3">
+              <p className="text-sm text-[#25291E]">
                 Selected style: <strong>{LOOKS[style].label}</strong>
-                {sample?.tour_title && <span className="text-[#6B6459]"> · {sample.tour_title}</span>}
+                {sample?.tour_title && <span className="text-[#5E6352]"> · {sample.tour_title}</span>}
               </p>
               {fullUrl && (
                 <a
                   href={fullUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#0F2A2E]/20 px-3 py-1.5 text-sm font-semibold text-[#0F2A2E] hover:bg-[#0F2A2E]/5"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#25291E]/20 px-3 py-1.5 text-sm font-semibold text-[#25291E] hover:bg-[#25291E]/5"
                 >
                   <ExternalLink className="h-4 w-4" /> View digital sample
                 </a>
@@ -269,26 +269,26 @@ export default function StyleDesignPage() {
                   title={`Preview of the ${LOOKS[style].label} style`}
                 />
               ) : sample === undefined ? (
-                <div className="flex h-[60vh] items-center justify-center text-sm text-[#6B6459]">
+                <div className="flex h-[60vh] items-center justify-center text-sm text-[#5E6352]">
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading preview…
                 </div>
               ) : (
                 <div className="mx-auto max-w-sm"><StyleDrawing look={LOOKS[style]} primary={primary} secondary={secondary} /></div>
               )}
-              {sample && <p className="mt-2 text-center text-[11px] text-[#6B6459]">Scroll inside the preview to see the whole page.</p>}
+              {sample && <p className="mt-2 text-center text-[11px] text-[#5E6352]">Scroll inside the preview to see the whole page.</p>}
             </div>
           </div>
         </aside>
       </div>
 
       {/* save bar */}
-      <div className="sticky bottom-0 z-30 -mx-4 mt-6 border-t border-[#0F2A2E]/10 bg-white/95 backdrop-blur sm:-mx-6 lg:-mx-8">
+      <div className="sticky bottom-0 z-30 -mx-4 mt-6 border-t border-[#25291E]/10 bg-white/95 backdrop-blur sm:-mx-6 lg:-mx-8">
         <div className="flex items-center justify-end gap-3 px-4 py-3 sm:px-6 lg:px-8">
-          <p className="mr-auto text-sm text-[#6B6459]">
+          <p className="mr-auto text-sm text-[#5E6352]">
             {dirty ? "You have unsaved changes." : `Guests see the ${savedStyle ? LOOKS[savedStyle].label : ""} style.`}
           </p>
           {dirty && (
-            <button type="button" onClick={reset} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-[#0F2A2E] hover:bg-[#0F2A2E]/5">
+            <button type="button" onClick={reset} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-[#25291E] hover:bg-[#25291E]/5">
               <RotateCcw className="h-4 w-4" /> Undo changes
             </button>
           )}
@@ -296,7 +296,7 @@ export default function StyleDesignPage() {
             type="button"
             onClick={save}
             disabled={!dirty || saving}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#0F2A2E] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#1C3B40] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#25291E] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#343A2A] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
             Save
@@ -363,13 +363,13 @@ function StyleThumb({ look, selected, saved, onSelect, src, loadingSample, prima
       aria-checked={selected}
       onClick={onSelect}
       className={`group relative overflow-hidden rounded-xl border-2 bg-white text-left transition ${
-        selected ? "border-[#0F2A2E] shadow-lg" : "border-transparent hover:border-[#0F2A2E]/30"
+        selected ? "border-[#25291E] shadow-lg" : "border-transparent hover:border-[#25291E]/30"
       }`}
     >
-      <div className="flex items-center justify-between bg-[#0F2A2E] px-3 py-2 text-white">
+      <div className="flex items-center justify-between bg-[#25291E] px-3 py-2 text-white">
         <span className="text-[15px] font-bold" style={{ fontFamily: look.vars["--heading-font"] }}>{look.label}</span>
         {selected ? (
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[#0F2A2E]"><Check className="h-3 w-3" /></span>
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[#25291E]"><Check className="h-3 w-3" /></span>
         ) : saved ? (
           <span className="text-[10px] uppercase tracking-wider text-white/70">In use</span>
         ) : null}
@@ -377,11 +377,11 @@ function StyleThumb({ look, selected, saved, onSelect, src, loadingSample, prima
       {src ? (
         <ScaledFrame src={src} pageWidth={1200} aspect="aspect-[3/4]" title={`${look.label} style`} />
       ) : loadingSample ? (
-        <div className="flex aspect-[3/4] items-center justify-center bg-[#F6F1E7]"><Loader2 className="h-5 w-5 animate-spin text-[#6B6459]" /></div>
+        <div className="flex aspect-[3/4] items-center justify-center bg-[#F4F6EC]"><Loader2 className="h-5 w-5 animate-spin text-[#5E6352]" /></div>
       ) : (
         <div className="aspect-[3/4] overflow-hidden"><StyleDrawing look={look} primary={primary} secondary={secondary} /></div>
       )}
-      <p className="px-3 py-2 text-[11px] leading-snug text-[#6B6459]">{look.description}</p>
+      <p className="px-3 py-2 text-[11px] leading-snug text-[#5E6352]">{look.description}</p>
     </button>
   );
 }
@@ -449,15 +449,15 @@ function ColorField({ label, hint, value, fallback, error, onChange }) {
   const code = normHex(value);
   return (
     <div className="space-y-1.5">
-      <label className="text-xs font-semibold uppercase tracking-wider text-[#0F2A2E]/80">{label}</label>
-      <p className="text-[11px] text-[#6B6459]">{hint}</p>
+      <label className="text-xs font-semibold uppercase tracking-wider text-[#25291E]/80">{label}</label>
+      <p className="text-[11px] text-[#5E6352]">{hint}</p>
       <div className="flex items-center gap-2">
         <input
           type="color"
           aria-label={`${label} picker`}
           value={isHex(code) ? code : fallback}
           onChange={(e) => onChange(e.target.value.toUpperCase())}
-          className="h-11 w-12 shrink-0 cursor-pointer rounded-lg border border-[#0F2A2E]/15 bg-white p-1"
+          className="h-11 w-12 shrink-0 cursor-pointer rounded-lg border border-[#25291E]/15 bg-white p-1"
         />
         <input
           type="text"
@@ -465,10 +465,10 @@ function ColorField({ label, hint, value, fallback, error, onChange }) {
           onChange={(e) => onChange(e.target.value)}
           placeholder={`Default (${fallback})`}
           maxLength={7}
-          className={`w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-[#0F2A2E] outline-none focus:ring-2 focus:ring-[#0F2A2E]/20 ${error ? "border-[#8E2A1F]" : "border-[#0F2A2E]/15"}`}
+          className={`w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-[#25291E] outline-none focus:ring-2 focus:ring-[#25291E]/20 ${error ? "border-[#8E2A1F]" : "border-[#25291E]/15"}`}
         />
         {value && (
-          <button type="button" onClick={() => onChange("")} className="shrink-0 text-xs font-medium text-[#6B6459] underline hover:text-[#0F2A2E]">
+          <button type="button" onClick={() => onChange("")} className="shrink-0 text-xs font-medium text-[#5E6352] underline hover:text-[#25291E]">
             Use default
           </button>
         )}

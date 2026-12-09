@@ -9,13 +9,13 @@ export default function SessionAlertModal({ isOpen, onClose, type = "expired", t
 
   // Dynamic colors based on type
   const iconBoxClass = isExpired
-    ? "bg-[#FCE9DA] border-[#E8772E]/25 text-[#B34F12]"
+    ? "bg-[#E5EBCF] border-[#50583A]/25 text-[#3C4330]"
     : isError
     ? "bg-[#FBE5E2] border-[#8E2A1F]/25 text-[#8E2A1F]"
     : "bg-blue-50 border-blue-200 text-blue-600";
 
   const glowClass = isExpired
-    ? "bg-[#E8772E]/20"
+    ? "bg-[#50583A]/20"
     : isError
     ? "bg-[#8E2A1F]/20"
     : "bg-blue-400/20";
@@ -24,14 +24,14 @@ export default function SessionAlertModal({ isOpen, onClose, type = "expired", t
   const buttonText = isExpired ? "Go to Login" : "Okay, Got it";
 
   return (
-    <div className="fixed inset-0 z-[100] bg-[#0F2A2E]/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-      <div className="bg-white border border-[#E4DCCB] p-6 max-w-sm w-full shadow-[0_20px_60px_-15px_rgba(15,42,46,0.3)] space-y-4 animate-in zoom-in-95 duration-200 relative">
+    <div className="fixed inset-0 z-[100] bg-[#25291E]/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
+      <div className="bg-white border border-[#DDE2CC] p-6 max-w-sm w-full shadow-[0_20px_60px_-15px_rgba(15,42,46,0.3)] space-y-4 animate-in zoom-in-95 duration-200 relative">
         
         {/* Close Button (if not loading) */}
         {!isLoading && (
           <button 
             onClick={onClose} 
-            className="absolute top-3 right-3 text-[#6B6459] hover:text-[#0F2A2E] transition-colors"
+            className="absolute top-3 right-3 text-[#5E6352] hover:text-[#25291E] transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -49,15 +49,15 @@ export default function SessionAlertModal({ isOpen, onClose, type = "expired", t
 
         {/* Text Content */}
         <div className="text-center space-y-1.5">
-          <h3 className="text-base font-bold text-[#0F2A2E]">{title}</h3>
-          <p className="text-xs text-[#6B6459] leading-relaxed">{message}</p>
+          <h3 className="text-base font-bold text-[#25291E]">{title}</h3>
+          <p className="text-xs text-[#5E6352] leading-relaxed">{message}</p>
         </div>
 
         {/* Action Button */}
         {!isLoading && (
           <button
             onClick={onClose}
-            className="w-full mt-2 bg-[#0F2A2E] hover:bg-[#1a3d42] text-white text-sm font-medium py-2.5 rounded-sm transition-colors duration-200 shadow-sm"
+            className="w-full mt-2 bg-[#25291E] hover:bg-[#1a3d42] text-white text-sm font-medium py-2.5 rounded-sm transition-colors duration-200 shadow-sm"
           >
             {buttonText}
           </button>

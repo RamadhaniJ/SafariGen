@@ -466,11 +466,11 @@ export default function ItineraryMainGlobal() {
 // ==========================================
 if (loading) { 
   return (
-    <div className="min-h-screen bg-[#F6F1E7] flex flex-col items-center justify-center text-[#0F2A2E] gap-4">
+    <div className="min-h-screen bg-[#F4F6EC] flex flex-col items-center justify-center text-[#25291E] gap-4">
       <div className="relative">
-        <div className="absolute inset-0  bg-[#E8772E]/25 blur-md" />
-        <div className="relative w-14 h-14  bg-[#FCE9DA] border border-[#E8772E]/25 flex items-center justify-center">
-          <Loader2 className="w-6 h-6 animate-spin text-[#B34F12]" />
+        <div className="absolute inset-0  bg-[#50583A]/25 blur-md" />
+        <div className="relative w-14 h-14  bg-[#E5EBCF] border border-[#50583A]/25 flex items-center justify-center">
+          <Loader2 className="w-6 h-6 animate-spin text-[#3C4330]" />
         </div>
       </div>
       <p className="text-sm font-semibold tracking-wide">
@@ -482,8 +482,8 @@ if (loading) {
 
 if (!clientInfo) {
   return (
-    <div className="min-h-screen bg-[#F6F1E7] p-8 text-center text-[#6B6459] flex items-center justify-center">
-      <div className="bg-white border border-[#E4DCCB]  px-8 py-10 max-w-sm">
+    <div className="min-h-screen bg-[#F4F6EC] p-8 text-center text-[#5E6352] flex items-center justify-center">
+      <div className="bg-white border border-[#DDE2CC]  px-8 py-10 max-w-sm">
         <p className="text-sm font-semibold">Client information not found.</p>
       </div>
     </div>
@@ -493,53 +493,53 @@ if (!clientInfo) {
 const totalTourDays = enrichedDays[enrichedDays.length - 1]?.endDaySpan || 0;
 
 return (
-  <div className="min-h-screen bg-[#F6F1E7] text-[#0F2A2E] p-4 md:p-8 font-sans selection:bg-[#E8772E] selection:text-[#0F2A2E] relative overflow-x-hidden">
+  <div className="min-h-screen bg-[#F4F6EC] text-[#25291E] p-4 md:p-8 font-sans selection:bg-[#50583A] selection:text-white relative overflow-x-hidden">
 
     {/* Ambient brand washes */}
-    <div className="pointer-events-none fixed top-0 -left-40 w-[600px] h-[600px] bg-[#E8772E]/8 blur-[150px] l" />
-    <div className="pointer-events-none fixed bottom-0 -right-40 w-[600px] h-[600px] bg-[#F2B544]/12 blur-[150px] l" />
+    <div className="pointer-events-none fixed top-0 -left-40 w-[600px] h-[600px] bg-[#50583A]/8 blur-[150px] l" />
+    <div className="pointer-events-none fixed bottom-0 -right-40 w-[600px] h-[600px] bg-[#C9D49A]/12 blur-[150px] l" />
 
     <div className="max-w-6xl mx-auto space-y-8 relative z-10">
 
       {/* ==========================================
           TOP HEADER — Tour Summary Banner
           ========================================== */}
-      <div className="bg-white border border-[#E4DCCB]  p-6 md:p-8 shadow-[0_8px_32px_-12px_rgba(15,42,46,0.12)] relative overflow-hidden">
+      <div className="bg-white border border-[#DDE2CC]  p-6 md:p-8 shadow-[0_8px_32px_-12px_rgba(15,42,46,0.12)] relative overflow-hidden">
 
         {/* Subtle corner wash */}
-        <div className="pointer-events-none absolute -right-20 -top-20 w-56 h-56 bg-[#FDF4DD] l blur-3xl opacity-70" />
+        <div className="pointer-events-none absolute -right-20 -top-20 w-56 h-56 bg-[#F1F4E4] l blur-3xl opacity-70" />
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
 
           <div className="space-y-3">
             {/* Eyebrow row */}
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-1 bg-[#FDF4DD] border border-[#F2B544]/30 text-[#7A4E08] l text-[10px] font-bold tracking-widest uppercase">
+              <span className="px-2.5 py-1 bg-[#F1F4E4] border border-[#C9D49A]/30 text-[#4A5230] l text-[10px] font-bold tracking-widest uppercase">
                 {clientInfo.tour_type || "Safari Tour"}
               </span>
-              <span className="text-[#E4DCCB]">•</span>
-              <span className="text-[#6B6459] text-xs flex items-center gap-1.5 font-medium">
-                <Clock className="w-3.5 h-3.5 text-[#E8772E]" />
+              <span className="text-[#DDE2CC]">•</span>
+              <span className="text-[#5E6352] text-xs flex items-center gap-1.5 font-medium">
+                <Clock className="w-3.5 h-3.5 text-[#50583A]" />
                 {totalTourDays} Days Total
               </span>
             </div>
 
             {/* Title */}
-            <h1 className="text-2xl md:text-3xl font-extrabold text-[#0F2A2E] tracking-tight leading-tight">
+            <h1 className="text-2xl md:text-3xl font-extrabold text-[#25291E] tracking-tight leading-tight">
               {clientInfo.tour_title}
             </h1>
           </div>
 
           {/* Start date card */}
-          <div className="flex items-center gap-4 bg-[#F6F1E7] border border-[#E4DCCB] p-4  shrink-0">
-            <div className="w-11 h-11 bg-[#FCE9DA] flex items-center justify-center shrink-0">
-              <Calendar className="w-5 h-5 text-[#B34F12]" />
+          <div className="flex items-center gap-4 bg-[#F4F6EC] border border-[#DDE2CC] p-4  shrink-0">
+            <div className="w-11 h-11 bg-[#E5EBCF] flex items-center justify-center shrink-0">
+              <Calendar className="w-5 h-5 text-[#3C4330]" />
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#6B6459]">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-[#5E6352]">
                 Start date
               </p>
-              <p className="text-sm font-bold text-[#0F2A2E] mt-0.5">
+              <p className="text-sm font-bold text-[#25291E] mt-0.5">
                 {calculateDateForDay(clientInfo.tour_start_date, 1)}
               </p>
             </div>
@@ -556,12 +556,12 @@ return (
         {/* Section header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 l bg-[#E8772E]" />
-            <h2 className="text-xs font-bold uppercase tracking-widest text-[#6B6459]">
+            <span className="w-1.5 h-1.5 l bg-[#50583A]" />
+            <h2 className="text-xs font-bold uppercase tracking-widest text-[#5E6352]">
               Day-by-Day Itinerary
             </h2>
           </div>
-          <span className="text-xs font-medium text-[#6B6459]">
+          <span className="text-xs font-medium text-[#5E6352]">
             {enrichedDays.length} itinerary blocks
           </span>
         </div>
@@ -580,21 +580,21 @@ return (
           return (
             <div
               key={dayConfig.id}
-              className="bg-white border border-[#E4DCCB] hover:border-[#E8772E]/30  p-5 md:p-7 space-y-6 transition-all duration-300 shadow-[0_1px_2px_rgba(15,42,46,0.04)] hover:shadow-[0_8px_24px_-12px_rgba(232,119,46,0.2)]"
+              className="bg-white border border-[#DDE2CC] hover:border-[#50583A]/30  p-5 md:p-7 space-y-6 transition-all duration-300 shadow-[0_1px_2px_rgba(15,42,46,0.04)] hover:shadow-[0_8px_24px_-12px_rgba(232,119,46,0.2)]"
             >
 
               {/* ── Day Card Header ── */}
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#E4DCCB] pb-5">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#DDE2CC] pb-5">
 
                 <div className="flex items-center gap-3 min-w-0">
                   {/* Day number badge */}
-                  <div className="w-12 h-12 rounded-full  bg-[#E8772E] text-[#0F2A2E] flex items-center justify-center font-black text-lg shadow-md shadow-[#E8772E]/25 shrink-0">
+                  <div className="w-12 h-12 rounded-full  bg-[#50583A] text-white flex items-center justify-center font-black text-lg shadow-md shadow-[#50583A]/25 shrink-0">
                     {dayIndex}
                   </div>
 
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-lg font-bold text-[#0F2A2E]">
+                      <h3 className="text-lg font-bold text-[#25291E]">
                         {dayTitle}
                       </h3>
 
@@ -605,15 +605,15 @@ return (
                       )}
 
                       {isLastDay && !dayConfig.accommodation && (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 l bg-[#FDF4DD] border border-[#F2B544]/40 text-[10px] font-bold uppercase tracking-widest text-[#7A4E08]">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 l bg-[#F1F4E4] border border-[#C9D49A]/40 text-[10px] font-bold uppercase tracking-widest text-[#4A5230]">
                           <AlertTriangle className="w-3 h-3" />
                           Departure · No accommodation
                         </span>
                       )}
                     </div>
 
-                    <p className="text-xs text-[#6B6459] flex items-center gap-1.5 mt-1 font-medium">
-                      <Calendar className="w-3 h-3 text-[#E8772E]" />
+                    <p className="text-xs text-[#5E6352] flex items-center gap-1.5 mt-1 font-medium">
+                      <Calendar className="w-3 h-3 text-[#50583A]" />
                       {dateDisplay}
                     </p>
                   </div>
@@ -623,15 +623,15 @@ return (
                 <div className="flex flex-wrap items-center gap-3 shrink-0">
 
                   {/* Nights selector */}
-                  <div className="flex items-center gap-2 bg-[#F6F1E7] px-3 py-2 border border-[#E4DCCB]">
-                    <Moon className="w-3.5 h-3.5 text-[#E8772E]" />
-                    <label className="text-[11px] font-bold uppercase tracking-widest text-[#6B6459]">
+                  <div className="flex items-center gap-2 bg-[#F4F6EC] px-3 py-2 border border-[#DDE2CC]">
+                    <Moon className="w-3.5 h-3.5 text-[#50583A]" />
+                    <label className="text-[11px] font-bold uppercase tracking-widest text-[#5E6352]">
                       Nights
                     </label>
                     <select
                       value={nightCount}
                       onChange={(e) => handleNightsChange(index, e.target.value)}
-                      className="bg-transparent text-xs font-bold text-[#0F2A2E] focus:outline-none cursor-pointer"
+                      className="bg-transparent text-xs font-bold text-[#25291E] focus:outline-none cursor-pointer"
                     >
                       {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
                         <option key={n} value={n}>
@@ -642,7 +642,7 @@ return (
                   </div>
 
                   {/* Meal toggles */}
-                  <div className="flex items-center gap-1 bg-[#F6F1E7] p-1 border border-[#E4DCCB]">
+                  <div className="flex items-center gap-1 bg-[#F4F6EC] p-1 border border-[#DDE2CC]">
                     {MEAL_OPTIONS.map((meal) => {
                       const isSelected = dayConfig.selectedMeals.includes(meal);
                       return (
@@ -650,10 +650,10 @@ return (
                           key={meal}
                           type="button"
                           onClick={() => handleToggleMeal(index, meal)}
-                          className={`px-2.5 py-1.5 text-[11px] font-bold transition-all duration-200 cursor-pointer flex items-center gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E] ${
+                          className={`px-2.5 py-1.5 text-[11px] font-bold transition-all duration-200 cursor-pointer flex items-center gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A] ${
                             isSelected
-                              ? "bg-[#E8772E] text-[#0F2A2E] shadow-sm shadow-[#E8772E]/20"
-                              : "text-[#6B6459] hover:text-[#0F2A2E] hover:bg-white"
+                              ? "bg-[#50583A] text-white shadow-sm shadow-[#50583A]/20"
+                              : "text-[#5E6352] hover:text-white hover:bg-white"
                           }`}
                         >
                           {isSelected && <CheckCircle2 className="w-3 h-3" />}
@@ -670,9 +670,9 @@ return (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
                 <div>
-                  <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#6B6459] mb-2.5">
-                    <div className="w-6 h-6 bg-[#FCE9DA] flex items-center justify-center">
-                      <Building2 className="w-3.5 h-3.5 text-[#B34F12]" />
+                  <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#5E6352] mb-2.5">
+                    <div className="w-6 h-6 bg-[#E5EBCF] flex items-center justify-center">
+                      <Building2 className="w-3.5 h-3.5 text-[#3C4330]" />
                     </div>
                     Accommodation
                   </div>
@@ -685,9 +685,9 @@ return (
                 </div>
 
                 <div>
-                  <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#6B6459] mb-2.5">
-                    <div className="w-6 h-6 bg-[#FCE9DA] flex items-center justify-center">
-                      <MapPin className="w-3.5 h-3.5 text-[#B34F12]" />
+                  <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#5E6352] mb-2.5">
+                    <div className="w-6 h-6 bg-[#E5EBCF] flex items-center justify-center">
+                      <MapPin className="w-3.5 h-3.5 text-[#3C4330]" />
                     </div>
                     Destination
                   </div>
@@ -705,16 +705,16 @@ return (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
 
                 {/* Activities summary card */}
-                <div className="bg-[#F6F1E7]/60 border border-[#E4DCCB]  p-4 space-y-3">
-                  <div className="flex items-center justify-between border-b border-[#E4DCCB] pb-3">
-                    <h4 className="text-[11px] font-bold text-[#0F2A2E] flex items-center gap-2 uppercase tracking-widest">
-                      <Sparkles className="w-3.5 h-3.5 text-[#E8772E]" />
+                <div className="bg-[#F4F6EC]/60 border border-[#DDE2CC]  p-4 space-y-3">
+                  <div className="flex items-center justify-between border-b border-[#DDE2CC] pb-3">
+                    <h4 className="text-[11px] font-bold text-[#25291E] flex items-center gap-2 uppercase tracking-widest">
+                      <Sparkles className="w-3.5 h-3.5 text-[#50583A]" />
                       Activities ({dayConfig.activities.length})
                     </h4>
                     <button
                       type="button"
                       onClick={() => setActiveActivityModalDay(index)}
-                      className="px-2.5 py-1.5 bg-[#FCE9DA] hover:bg-[#F8DAC2] text-[#B34F12] border border-[#E8772E]/25 text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+                      className="px-2.5 py-1.5 bg-[#E5EBCF] hover:bg-[#F8DAC2] text-[#3C4330] border border-[#50583A]/25 text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
                     >
                       <Plus className="w-3 h-3" />
                       {dayConfig.activities.length > 0 ? "Edit" : "Add"}
@@ -722,7 +722,7 @@ return (
                   </div>
 
                   {dayConfig.activities.length === 0 ? (
-                    <p className="text-xs text-[#6B6459] italic py-2 text-center">
+                    <p className="text-xs text-[#5E6352] italic py-2 text-center">
                       No activities added for {dayTitle}.
                     </p>
                   ) : (
@@ -730,13 +730,13 @@ return (
                       {dayConfig.activities.slice(0,2).map((act, idx) => (
                         <span
                           key={ act.temp_id || idx}
-                          className="px-2.5 py-1 bg-white border border-[#E4DCCB] text-[11px] font-semibold text-[#0F2A2E]"
+                          className="px-2.5 py-1 bg-white border border-[#DDE2CC] text-[11px] font-semibold text-[#25291E]"
                         >
                           {act.activity_type_title || `Activity #${idx + 1}`}
                         </span>
                       ))} 
                       {dayConfig.activities.length > 2 && (
-                          <span className="px-2.5 py-1 bg-[#FCE9DA] border border-[#E8772E]/25 text-[11px] font-bold text-[#B34F12]">
+                          <span className="px-2.5 py-1 bg-[#E5EBCF] border border-[#50583A]/25 text-[11px] font-bold text-[#3C4330]">
                           +{dayConfig.activities.length - 2} more
                         </span>
                       )}
@@ -745,16 +745,16 @@ return (
                 </div>
 
                 {/* Optional meals summary card */}
-                <div className="bg-[#F6F1E7]/60 border border-[#E4DCCB]  p-4 space-y-3">
-                  <div className="flex items-center justify-between border-b border-[#E4DCCB] pb-3">
-                    <h4 className="text-[11px] font-bold text-[#0F2A2E] flex items-center gap-2 uppercase tracking-widest">
-                      <Utensils className="w-3.5 h-3.5 text-[#F2B544]" />
+                <div className="bg-[#F4F6EC]/60 border border-[#DDE2CC]  p-4 space-y-3">
+                  <div className="flex items-center justify-between border-b border-[#DDE2CC] pb-3">
+                    <h4 className="text-[11px] font-bold text-[#25291E] flex items-center gap-2 uppercase tracking-widest">
+                      <Utensils className="w-3.5 h-3.5 text-[#C9D49A]" />
                       Optional Meals ({dayConfig.optionalMeals.length})
                     </h4>
                     <button
                       type="button"
                       onClick={() => setActiveMealModalDay(index)}
-                      className="px-2.5 py-1.5 bg-[#FDF4DD] hover:bg-[#F9EBC8] text-[#7A4E08] border border-[#F2B544]/40 text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+                      className="px-2.5 py-1.5 bg-[#F1F4E4] hover:bg-[#F9EBC8] text-[#4A5230] border border-[#C9D49A]/40 text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
                     >
                       <Plus className="w-3 h-3" />
                       {dayConfig.optionalMeals.length > 0 ? "Edit" : "Add"}
@@ -762,7 +762,7 @@ return (
                   </div>
 
                   {dayConfig.optionalMeals.length === 0 ? (
-                    <p className="text-xs text-[#6B6459] italic py-2 text-center">
+                    <p className="text-xs text-[#5E6352] italic py-2 text-center">
                       No optional meals specified.
                     </p>
                   ) : (
@@ -770,13 +770,13 @@ return (
                       {dayConfig.optionalMeals.slice(0,2).map((m, idx) => (
                         <span
                           key={idx}
-                          className="px-2.5 py-1 bg-white border border-[#E4DCCB] text-[11px] font-semibold text-[#0F2A2E]"
+                          className="px-2.5 py-1 bg-white border border-[#DDE2CC] text-[11px] font-semibold text-[#25291E]"
                         >
                           {m.meal_name || `Meal #${idx + 1}`}
                         </span>
                       ))}
                       {dayConfig.optionalMeals.length > 2 && (
-                         <span className="px-2.5 py-1 bg-[#FCE9DA] border border-[#E8772E]/25 text-[11px] font-bold text-[#B34F12]">
+                         <span className="px-2.5 py-1 bg-[#E5EBCF] border border-[#50583A]/25 text-[11px] font-bold text-[#3C4330]">
                           +{dayConfig.optionalMeals.length - 2} more
                         </span>
                       )}
@@ -815,31 +815,31 @@ return (
       {/* ==========================================
           PRICING SUMMARY BANNER
           ========================================== */}
-      <div className="relative overflow-hidden bg-[#0F2A2E] border border-[#E4DCCB]/15  p-6 md:p-7 shadow-[0_20px_50px_-20px_rgba(15,42,46,0.4)]">
+      <div className="relative overflow-hidden bg-[#25291E] border border-[#DDE2CC]/15  p-6 md:p-7 shadow-[0_20px_50px_-20px_rgba(15,42,46,0.4)]">
 
         {/* Ambient glows */}
-        <div className="pointer-events-none absolute -top-24 -left-20 w-56 h-56 bg-[#E8772E]/15 l blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 -right-20 w-56 h-56 bg-[#F2B544]/10 l blur-3xl" />
+        <div className="pointer-events-none absolute -top-24 -left-20 w-56 h-56 bg-[#50583A]/15 l blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -right-20 w-56 h-56 bg-[#C9D49A]/10 l blur-3xl" />
 
         <MissingPricesNotice missing={pricing.missing} className="mb-5" />
 
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#E4DCCB]/15 pb-4 mb-5 relative z-10">
+        <div className="flex items-center justify-between border-b border-[#DDE2CC]/15 pb-4 mb-5 relative z-10">
           <div className="flex items-center gap-2">
-            <span className="flex h-2 w-2 l bg-[#F2B544] animate-pulse" />
-            <h3 className="text-[#F6F1E7] font-bold text-xs uppercase tracking-widest">
+            <span className="flex h-2 w-2 l bg-[#C9D49A] animate-pulse" />
+            <h3 className="text-[#F4F6EC] font-bold text-xs uppercase tracking-widest">
               Pricing Summary
             </h3>
           </div>
 
           {commissionPercentage > 0 ? (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 l text-[10px] font-bold uppercase tracking-widest bg-[#E8772E]/15 text-[#F2B544] border border-[#E8772E]/30">
-              <span className="w-1.5 h-1.5 l bg-[#F2B544]" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 l text-[10px] font-bold uppercase tracking-widest bg-[#50583A]/15 text-[#C9D49A] border border-[#50583A]/30">
+              <span className="w-1.5 h-1.5 l bg-[#C9D49A]" />
               {commissionPercentage}% Commission Included
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 l text-[10px] font-bold uppercase tracking-widest bg-[#F2B544]/10 text-[#F2B544] border border-[#F2B544]/30">
-              <span className="w-1.5 h-1.5 l bg-[#F2B544]" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 l text-[10px] font-bold uppercase tracking-widest bg-[#C9D49A]/10 text-[#C9D49A] border border-[#C9D49A]/30">
+              <span className="w-1.5 h-1.5 l bg-[#C9D49A]" />
               Commission Not Included
             </span>
           )}
@@ -853,29 +853,29 @@ return (
 
             {/* Grand total */}
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[#F6F1E7]/50">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#F4F6EC]/50">
                 Grand Total
               </span>
               <div className="mt-1">
-                <span className="text-3xl md:text-4xl font-black text-[#F2B544] tracking-tight">
+                <span className="text-3xl md:text-4xl font-black text-[#C9D49A] tracking-tight">
                   ${grandTotal.toFixed(2)}
                 </span>
               </div>
             </div>
 
             {/* Divider */}
-            <div className="hidden sm:block w-px h-12 bg-gradient-to-b from-transparent via-[#E4DCCB]/25 to-transparent" />
+            <div className="hidden sm:block w-px h-12 bg-gradient-to-b from-transparent via-[#DDE2CC]/25 to-transparent" />
 
             {/* Per person */}
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[#F6F1E7]/50">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#F4F6EC]/50">
                 Per Person
               </span>
               <div className="flex items-baseline gap-2 mt-1">
-                <span className="text-xl font-extrabold text-[#F6F1E7] tracking-tight">
+                <span className="text-xl font-extrabold text-[#F4F6EC] tracking-tight">
                   ${perPerson.toFixed(2)}
                 </span>
-                <span className="text-[11px] font-medium text-[#F6F1E7]/50">
+                <span className="text-[11px] font-medium text-[#F4F6EC]/50">
                   ({pricing.totalTravellers} pax)
                 </span>
               </div>
@@ -886,11 +886,11 @@ return (
           <div className="w-full lg:w-auto">
             <button
               onClick={() => setIsPricingModalOpen(true)}
-              className="group w-full sm:w-auto px-6 py-3.5 bg-[#E8772E] text-[#0F2A2E] text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2.5 cursor-pointer transition-all
-                         hover:bg-[#D4661F] shadow-lg shadow-[#E8772E]/25
-                         hover:shadow-xl hover:shadow-[#E8772E]/40 hover:-translate-y-0.5
-                         active:bg-[#B34F12] active:text-white active:translate-y-0 active:scale-[0.99]
-                         focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+              className="group w-full sm:w-auto px-6 py-3.5 bg-[#50583A] text-white text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2.5 cursor-pointer transition-all
+                         hover:bg-[#434A30] shadow-lg shadow-[#50583A]/25
+                         hover:shadow-xl hover:shadow-[#50583A]/40 hover:-translate-y-0.5
+                         active:bg-[#3C4330] active:text-white active:translate-y-0 active:scale-[0.99]
+                         focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
             >
               <Calculator className="w-4 h-4 transition-transform duration-200 group-hover:rotate-12" />
               View Breakdown & Add Commission
@@ -902,16 +902,16 @@ return (
       {/* ==========================================
           BOTTOM ACTION BAR
           ========================================== */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-6 border-t border-[#E4DCCB]">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-6 border-t border-[#DDE2CC]">
 
         {/* Left: Remove last day */}
         <button
           onClick={handleRemoveDay}
           disabled={dayConfigs.length <= 1}
-          className="w-full sm:w-auto px-4 py-3 bg-white border border-[#E4DCCB] text-[#0F2A2E] text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer
+          className="w-full sm:w-auto px-4 py-3 bg-white border border-[#DDE2CC] text-[#25291E] text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer
                      hover:bg-[#FBE5E2] hover:border-[#8E2A1F]/30 hover:text-[#8E2A1F]
-                     disabled:bg-[#E9E3D6] disabled:text-[#A39C8F] disabled:border-[#E9E3D6] disabled:cursor-not-allowed disabled:hover:bg-[#E9E3D6]
-                     focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+                     disabled:bg-[#E7EBDA] disabled:text-[#9A9F8C] disabled:border-[#E7EBDA] disabled:cursor-not-allowed disabled:hover:bg-[#E7EBDA]
+                     focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
         >
           <Trash2 className="w-4 h-4" /> Remove last day
         </button>
@@ -921,20 +921,20 @@ return (
 
           <button
             onClick={handleAddDay}
-            className="w-full sm:w-auto px-4 py-3 bg-white border border-[#E4DCCB] text-[#0F2A2E] text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer
-                       hover:bg-[#FCE9DA] hover:border-[#E8772E]/40 hover:text-[#B34F12]
-                       focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+            className="w-full sm:w-auto px-4 py-3 bg-white border border-[#DDE2CC] text-[#25291E] text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer
+                       hover:bg-[#E5EBCF] hover:border-[#50583A]/40 hover:text-[#3C4330]
+                       focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
           >
             <Plus className="w-4 h-4" /> Add Day {totalTourDays + 1}
           </button>
 
           <button
             onClick={handleBulkSave}
-            className="w-full sm:w-auto px-6 py-3 bg-[#E8772E] text-[#0F2A2E] text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer
-                       hover:bg-[#D4661F] shadow-lg shadow-[#E8772E]/25
-                       hover:shadow-xl hover:shadow-[#E8772E]/40 hover:-translate-y-0.5
-                       active:bg-[#B34F12] active:text-white active:translate-y-0 active:scale-[0.99]
-                       focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+            className="w-full sm:w-auto px-6 py-3 bg-[#50583A] text-white text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer
+                       hover:bg-[#434A30] shadow-lg shadow-[#50583A]/25
+                       hover:shadow-xl hover:shadow-[#50583A]/40 hover:-translate-y-0.5
+                       active:bg-[#3C4330] active:text-white active:translate-y-0 active:scale-[0.99]
+                       focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
           >
             <CheckCircle2 className="w-4 h-4" /> Save & Generate Itinerary
           </button>
@@ -945,17 +945,17 @@ return (
           SAVING MODAL OVERLAY
           ========================================== */}
       {showSavingModal && (
-        <div className="fixed inset-0 z-50 bg-[#0F2A2E]/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-white border border-[#E4DCCB]  p-6 max-w-sm w-full shadow-[0_20px_60px_-15px_rgba(15,42,46,0.3)] space-y-4 animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 bg-[#25291E]/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
+          <div className="bg-white border border-[#DDE2CC]  p-6 max-w-sm w-full shadow-[0_20px_60px_-15px_rgba(15,42,46,0.3)] space-y-4 animate-in zoom-in-95 duration-200">
 
             {/* Icon */}
             <div className="flex justify-center">
               <div className="relative">
-                <div className={`absolute inset-0 blur-md ${savingMsg.includes("Failed") ? "bg-[#8E2A1F]/20" : "bg-[#E8772E]/20"}`} />
+                <div className={`absolute inset-0 blur-md ${savingMsg.includes("Failed") ? "bg-[#8E2A1F]/20" : "bg-[#50583A]/20"}`} />
                 <div className={`relative w-12 h-12 flex items-center justify-center border ${
                   savingMsg.includes("Failed")
                     ? "bg-[#FBE5E2] border-[#8E2A1F]/25 text-[#8E2A1F]"
-                    : "bg-[#FCE9DA] border-[#E8772E]/25 text-[#B34F12]"
+                    : "bg-[#E5EBCF] border-[#50583A]/25 text-[#3C4330]"
                 }`}>
                   {savingMsg.includes("Failed") ? (
                     <AlertTriangle className="w-5 h-5" />
@@ -967,10 +967,10 @@ return (
             </div>
 
             <div className="text-center space-y-1.5">
-              <h3 className="text-base font-bold text-[#0F2A2E]">
+              <h3 className="text-base font-bold text-[#25291E]">
                 {savingMsg.includes("Failed") ? "Save failed" : "Saving itinerary"}
               </h3>
-              <p className="text-xs text-[#6B6459] leading-relaxed">
+              <p className="text-xs text-[#5E6352] leading-relaxed">
                 {savingMsg.includes("Failed")
                   ? "Please check your connection and try again."
                   : "Please wait a moment while we process your safari itinerary."}

@@ -7,6 +7,12 @@ from django.conf import settings
 from Users.models import UserEmailOTP
 
 
+def brand_logo_url():
+    """SafariGen icon as a PNG on the web app (email apps don't show SVG)."""
+    base = getattr(settings, "FRONTEND_URL", "").rstrip("/")
+    return f"{base}/icon-192.png" if base else ""
+
+
 class OTPThrottled(Exception):
     """Raised when user requests OTP too fast or too many times."""
     def __init__(self, message, retry_after=None):
@@ -38,6 +44,7 @@ def send_email_otp_service(user):
         "email": user.email,
         "otp_code": otp_code,
         "year": now.year,
+        "logo_url": brand_logo_url(),
     }
     html_body = render_to_string("emails/otp_email.html", context)
     text_body = f"Your SafariGen OTP is {otp_code}. Expires in {OTP_TTL_MINUTES} minutes."

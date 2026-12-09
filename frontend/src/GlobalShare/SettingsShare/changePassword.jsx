@@ -31,15 +31,15 @@ const PasswordField = ({ id, label, value, onChange, show, setShow, placeholder 
          <div className="space-y-2">
              <label
                  htmlFor={id}
-                 className="block text-xs font-semibold text-[#0F2A2E]/80 uppercase tracking-wider"
+                 className="block text-xs font-semibold text-[#25291E]/80 uppercase tracking-wider"
              >
-                 {label} <span className="text-[#B34F12]">*</span>
+                 {label} <span className="text-[#3C4330]">*</span>
              </label>
  
              <div className="relative">
                  <Lock
                      size={16}
-                     className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6B6459]/60 pointer-events-none"
+                     className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5E6352]/60 pointer-events-none"
                  />
  
                  <input
@@ -50,18 +50,18 @@ const PasswordField = ({ id, label, value, onChange, show, setShow, placeholder 
                      onChange={(e) => onChange(e.target.value)}
                      placeholder={placeholder}
                      autoComplete="new-password"
-                     className="w-full bg-white border px-4 py-3 pl-10 pr-11 text-sm text-[#0F2A2E]
-                                placeholder:text-[#6B6459]/50 transition-all duration-200
+                     className="w-full bg-white border px-4 py-3 pl-10 pr-11 text-sm text-[#25291E]
+                                placeholder:text-[#5E6352]/50 transition-all duration-200
                                 focus:outline-none focus:ring-2
-                                border-[#E4DCCB] focus:border-[#E8772E] focus:ring-[#E8772E]/20"
+                                border-[#DDE2CC] focus:border-[#50583A] focus:ring-[#50583A]/20"
                  />
  
                  <button
                      type="button"
                      onClick={() => setShow((s) => !s)}
                      aria-label={show ? "Hide password" : "Show password"}
-                     className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B6459]/70
-                                hover:text-[#E8772E] transition-colors p-1 rounded"
+                     className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5E6352]/70
+                                hover:text-[#50583A] transition-colors p-1 rounded"
                  >
                      {show ? <EyeOff size={18} /> : <Eye size={18} />}
                  </button>
@@ -158,12 +158,12 @@ const PasswordField = ({ id, label, value, onChange, show, setShow, placeholder 
          <div className="w-full max-w-xl">
              {/* Header */}
              <div className="mb-6 flex items-center gap-3">
-                 <div className="p-2.5 rounded-2xl bg-[#E8772E]/10">
-                     <ShieldCheck className="text-[#E8772E]" size={22} />
+                 <div className="p-2.5 rounded-2xl bg-[#50583A]/10">
+                     <ShieldCheck className="text-[#50583A]" size={22} />
                  </div>
                  <div>
-                     <h1 className="text-2xl font-bold text-[#0F2A2E]">Update Your Password</h1>
-                     <p className="text-sm text-[#6B6459]">
+                     <h1 className="text-2xl font-bold text-[#25291E]">Update Your Password</h1>
+                     <p className="text-sm text-[#5E6352]">
                          Choose a strong password to keep your account secure.
                      </p>
                  </div>
@@ -171,7 +171,7 @@ const PasswordField = ({ id, label, value, onChange, show, setShow, placeholder 
  
              <form
                  onSubmit={handleChangePassword}
-                 className="space-y-5 bg-white border border-[#E4DCCB] p-6 shadow-sm"
+                 className="space-y-5 bg-white border border-[#DDE2CC] p-6 shadow-sm"
              >
                  {/* Current */}
                  <PasswordField
@@ -200,13 +200,13 @@ const PasswordField = ({ id, label, value, onChange, show, setShow, placeholder 
                          <div className="space-y-2 animate-in fade-in slide-in-from-top-1 duration-200">
                              {/* Strength bar */}
                              <div className="flex items-center gap-2">
-                                 <div className="flex-1 h-1.5 bg-[#E4DCCB] rounded-full overflow-hidden">
+                                 <div className="flex-1 h-1.5 bg-[#DDE2CC] rounded-full overflow-hidden">
                                      <div
                                          className={`h-full ${strength.color} transition-all duration-300`}
                                          style={{ width: `${(strength.score / 5) * 100}%` }}
                                      />
                                  </div>
-                                 <span className="text-xs font-semibold text-[#0F2A2E]/70 min-w-[70px] text-right">
+                                 <span className="text-xs font-semibold text-[#25291E]/70 min-w-[70px] text-right">
                                      {strength.label}
                                  </span>
                              </div>
@@ -217,7 +217,7 @@ const PasswordField = ({ id, label, value, onChange, show, setShow, placeholder 
                                      <li
                                          key={r.id}
                                          className={`flex items-center gap-1.5 text-xs transition-colors ${
-                                             r.passed ? "text-emerald-600" : "text-[#6B6459]"
+                                             r.passed ? "text-emerald-600" : "text-[#5E6352]"
                                          }`}
                                      >
                                          {r.passed ? (
@@ -269,11 +269,11 @@ const PasswordField = ({ id, label, value, onChange, show, setShow, placeholder 
                      type="submit"
                      disabled={isSubmit}
                      className="w-full flex items-center justify-center gap-2
-                                bg-[#E8772E] hover:bg-[#cf6622] active:bg-[#b85819]
+                                bg-[#50583A] hover:bg-[#cf6622] active:bg-[#b85819]
                                 text-white font-semibold py-3 
                                 transition-all duration-200
                                 disabled:opacity-60 disabled:cursor-not-allowed
-                                focus:outline-none focus:ring-2 focus:ring-[#E8772E]/40"
+                                focus:outline-none focus:ring-2 focus:ring-[#50583A]/40"
                  >
                      {isSubmit ? (
                          <>
@@ -288,7 +288,7 @@ const PasswordField = ({ id, label, value, onChange, show, setShow, placeholder 
                      )}
                  </button>
  
-                 <p className="text-[11px] text-center text-[#6B6459]">
+                 <p className="text-[11px] text-center text-[#5E6352]">
                      You'll stay signed in on this device. Other sessions may need to log in again.
                  </p>
              </form>

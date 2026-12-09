@@ -323,36 +323,36 @@ export default function ManagerEditCompanyPoUp({
 
   // ---------- Styles ----------
   const inputBase =
-    "w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border text-[#0F2A2E] placeholder:text-[#6B6459]/60 text-sm focus:outline-none transition-all disabled:bg-[#F6F1E7] disabled:text-[#6B6459] disabled:cursor-not-allowed";
+    "w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border text-[#25291E] placeholder:text-[#5E6352]/60 text-sm focus:outline-none transition-all disabled:bg-[#F4F6EC] disabled:text-[#5E6352] disabled:cursor-not-allowed";
   const inputOk =
-    "border-[#E4DCCB] focus:border-[#E8772E] focus:ring-2 focus:ring-[#E8772E]/20";
+    "border-[#DDE2CC] focus:border-[#50583A] focus:ring-2 focus:ring-[#50583A]/20";
   const inputErr =
     "border-[#8E2A1F] focus:border-[#8E2A1F] focus:ring-2 focus:ring-[#8E2A1F]/20";
   const fileInputBase =
-    "w-full pl-3 pr-3 py-2 rounded-xl bg-white border text-[#0F2A2E] text-sm file:mr-4 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#E8772E] file:text-white hover:file:bg-[#B34F12] transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed";
+    "w-full pl-3 pr-3 py-2 rounded-xl bg-white border text-[#25291E] text-sm file:mr-4 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#50583A] file:text-white hover:file:bg-[#3C4330] transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed";
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F2A2E]/70 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#25291E]/70 backdrop-blur-sm animate-in fade-in duration-200"
       onClick={() => !loading && onClose?.()}
       role="dialog"
       aria-modal="true"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl max-h-[92vh] overflow-y-auto bg-[#F6F1E7] border border-[#E4DCCB] rounded-2xl shadow-2xl relative animate-in zoom-in-95 duration-200"
+        className="w-full max-w-2xl max-h-[92vh] overflow-y-auto bg-[#F4F6EC] border border-[#DDE2CC] rounded-2xl shadow-2xl relative animate-in zoom-in-95 duration-200"
       >
         {/* ===== HEADER ===== */}
-        <div className="sticky top-0 z-10 flex items-center justify-between px-6 sm:px-8 py-4 bg-white border-b border-[#E4DCCB]">
+        <div className="sticky top-0 z-10 flex items-center justify-between px-6 sm:px-8 py-4 bg-white border-b border-[#DDE2CC]">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#0F2A2E] flex items-center justify-center">
-              <Sparkles className="w-4 h-4 text-[#F2B544]" />
+            <div className="w-9 h-9 rounded-xl bg-[#25291E] flex items-center justify-center">
+              <Sparkles className="w-4 h-4 text-[#C9D49A]" />
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-[#0F2A2E]">
+              <h2 className="text-base sm:text-lg font-bold text-[#25291E]">
                 Edit Company
               </h2>
-              <p className="text-[11px] text-[#6B6459] truncate max-w-[240px]">
+              <p className="text-[11px] text-[#5E6352] truncate max-w-[240px]">
                 {company.name}
               </p>
             </div>
@@ -360,7 +360,7 @@ export default function ManagerEditCompanyPoUp({
           <button
             onClick={() => !loading && onClose?.()}
             disabled={loading}
-            className="p-2 rounded-lg text-[#6B6459] hover:text-[#0F2A2E] hover:bg-[#F6F1E7] transition-colors disabled:opacity-50 cursor-pointer"
+            className="p-2 rounded-lg text-[#5E6352] hover:text-[#25291E] hover:bg-[#F4F6EC] transition-colors disabled:opacity-50 cursor-pointer"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
@@ -369,9 +369,9 @@ export default function ManagerEditCompanyPoUp({
 
         {/* ===== VERIFIED INFO BANNER ===== */}
         {isVerified && (
-          <div className="mx-6 sm:mx-8 mt-5 flex items-start gap-2.5 px-4 py-3 rounded-xl bg-[#F2B544]/15 border border-[#F2B544]/40">
-            <Lock className="w-4 h-4 text-[#B34F12] shrink-0 mt-0.5" />
-            <div className="text-xs text-[#B34F12] leading-relaxed">
+          <div className="mx-6 sm:mx-8 mt-5 flex items-start gap-2.5 px-4 py-3 rounded-xl bg-[#C9D49A]/15 border border-[#C9D49A]/40">
+            <Lock className="w-4 h-4 text-[#3C4330] shrink-0 mt-0.5" />
+            <div className="text-xs text-[#3C4330] leading-relaxed">
               <span className="font-bold">Verified company.</span> Some fields
               (name, certificate of incorporation, tax certificate, tax ID) are
               locked and cannot be changed.
@@ -385,7 +385,7 @@ export default function ManagerEditCompanyPoUp({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <Field label="Company Name *" error={errors.name}>
               <div className="relative">
-                <Building2 className="w-4 h-4 text-[#6B6459] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Building2 className="w-4 h-4 text-[#5E6352] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={name}
@@ -402,7 +402,7 @@ export default function ManagerEditCompanyPoUp({
 
             <Field label="Company Email *" error={errors.email}>
               <div className="relative">
-                <Mail className="w-4 h-4 text-[#6B6459] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-[#5E6352] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
                   value={email}
@@ -423,7 +423,7 @@ export default function ManagerEditCompanyPoUp({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <Field label="Phone Number *" error={errors.phone_number}>
               <div className="relative">
-                <PhoneCall className="w-4 h-4 text-[#6B6459] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <PhoneCall className="w-4 h-4 text-[#5E6352] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="tel"
                   value={phone_number}
@@ -451,25 +451,25 @@ export default function ManagerEditCompanyPoUp({
                   ])
                 }
                 className={`${fileInputBase} ${
-                  errors.logo ? "border-[#8E2A1F]" : "border-[#E4DCCB]"
+                  errors.logo ? "border-[#8E2A1F]" : "border-[#DDE2CC]"
                 }`}
               />
               {logoPreview && (
-                <div className="mt-2 flex items-center gap-3 bg-white p-2 rounded-lg border border-[#E4DCCB]">
+                <div className="mt-2 flex items-center gap-3 bg-white p-2 rounded-lg border border-[#DDE2CC]">
                   {typeof logoPreview === "string" &&
                   /\.(jpg|jpeg|png|webp)$/i.test(logoPreview) ? (
                     <img
                       src={logoPreview}
                       alt="Logo Preview"
-                      className="h-12 w-12 object-cover rounded-lg border border-[#E4DCCB]"
+                      className="h-12 w-12 object-cover rounded-lg border border-[#DDE2CC]"
                     />
                   ) : (
-                    <div className="h-12 w-12 rounded-lg border border-[#E4DCCB] bg-[#F6F1E7] flex items-center justify-center text-[#E8772E] font-bold">
+                    <div className="h-12 w-12 rounded-lg border border-[#DDE2CC] bg-[#F4F6EC] flex items-center justify-center text-[#50583A] font-bold">
                       {(company?.name || "?").charAt(0).toUpperCase()}
                     </div>
                   )}
-                  <div className="flex items-center gap-2 text-xs text-[#6B6459] min-w-0">
-                    <ImageIcon className="w-3.5 h-3.5 text-[#B34F12] shrink-0" />
+                  <div className="flex items-center gap-2 text-xs text-[#5E6352] min-w-0">
+                    <ImageIcon className="w-3.5 h-3.5 text-[#3C4330] shrink-0" />
                     <span className="truncate">
                       {logo?.name || getFileName(logoPreview) || "Current logo"}
                     </span>
@@ -487,7 +487,7 @@ export default function ManagerEditCompanyPoUp({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <Field label="Website *" error={errors.website}>
               <div className="relative">
-                <Globe className="w-4 h-4 text-[#6B6459] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Globe className="w-4 h-4 text-[#5E6352] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="url"
                   value={website}
@@ -502,11 +502,11 @@ export default function ManagerEditCompanyPoUp({
             </Field>
 
             <div className="space-y-1.5 relative" ref={countryRef}>
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#0F2A2E]/80">
+              <label className="text-xs font-semibold uppercase tracking-wider text-[#25291E]/80">
                 Operating Country *
               </label>
               <div className="relative">
-                <Globe className="w-4 h-4 text-[#6B6459] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Globe className="w-4 h-4 text-[#5E6352] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={country}
@@ -523,29 +523,29 @@ export default function ManagerEditCompanyPoUp({
                   autoComplete="off"
                 />
                 <ChevronDown
-                  className={`absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6459] transition-transform ${
+                  className={`absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5E6352] transition-transform ${
                     isCountryOpen ? "rotate-180" : ""
                   }`}
                 />
               </div>
 
               {isCountryOpen && country && (
-                <ul className="absolute z-20 w-full mt-1.5 bg-white border border-[#E4DCCB] rounded-xl max-h-48 overflow-y-auto shadow-lg">
+                <ul className="absolute z-20 w-full mt-1.5 bg-white border border-[#DDE2CC] rounded-xl max-h-48 overflow-y-auto shadow-lg">
                   {filteredCountries.length > 0 ? (
                     filteredCountries.map((c) => (
                       <li
                         key={c}
                         onClick={() => handleSelectCountry(c)}
-                        className="px-4 py-2 text-sm text-[#0F2A2E] hover:bg-[#FCE9DA] hover:text-[#B34F12] cursor-pointer flex items-center justify-between"
+                        className="px-4 py-2 text-sm text-[#25291E] hover:bg-[#E5EBCF] hover:text-[#3C4330] cursor-pointer flex items-center justify-between"
                       >
                         {c}
                         {c === country && (
-                          <CheckCircle2 className="w-4 h-4 text-[#E8772E]" />
+                          <CheckCircle2 className="w-4 h-4 text-[#50583A]" />
                         )}
                       </li>
                     ))
                   ) : (
-                    <li className="px-4 py-2 text-sm text-[#6B6459] italic">
+                    <li className="px-4 py-2 text-sm text-[#5E6352] italic">
                       No country found
                     </li>
                   )}
@@ -558,18 +558,18 @@ export default function ManagerEditCompanyPoUp({
           </div>
 
           {/* Pricing used for this company's quotes */}
-          <div className="rounded-2xl border border-[#0F2A2E]/10 bg-[#0F2A2E]/[0.02] p-5 space-y-4">
+          <div className="rounded-2xl border border-[#25291E]/10 bg-[#25291E]/[0.02] p-5 space-y-4">
             <div>
-              <p className="text-sm font-semibold text-[#0F2A2E] flex items-center gap-2">
+              <p className="text-sm font-semibold text-[#25291E] flex items-center gap-2">
                 <Car className="w-4 h-4" /> Pricing
               </p>
-              <p className="text-xs text-[#6B6459] mt-1">
+              <p className="text-xs text-[#5E6352] mt-1">
                 Used when your quotes are priced. Leave empty to use the SafariGen default.
               </p>
             </div>
             <Field label="Vehicle price per day (USD)" error={errors.vehicle_rate_per_day}>
               <div className="relative">
-                <span className="text-sm text-[#6B6459] absolute left-3.5 top-1/2 -translate-y-1/2">$</span>
+                <span className="text-sm text-[#5E6352] absolute left-3.5 top-1/2 -translate-y-1/2">$</span>
                 <input
                   type="number"
                   min="0"
@@ -585,7 +585,7 @@ export default function ManagerEditCompanyPoUp({
                 />
               </div>
             </Field>
-            <p className="text-xs text-[#6B6459]">
+            <p className="text-xs text-[#5E6352]">
               Changing this re-prices your open quotes straight away (drafts, sent, and changes requested).
               Accepted, rejected and archived quotes keep their price.
             </p>
@@ -595,23 +595,23 @@ export default function ManagerEditCompanyPoUp({
           <Link
             to="/dashboard/manager/style-design"
             onClick={() => onClose?.()}
-            className="flex items-center gap-3 rounded-2xl border border-[#0F2A2E]/10 bg-[#0F2A2E]/[0.02] p-5 transition hover:border-[#0F2A2E]/30"
+            className="flex items-center gap-3 rounded-2xl border border-[#25291E]/10 bg-[#25291E]/[0.02] p-5 transition hover:border-[#25291E]/30"
           >
-            <LayoutTemplate className="h-5 w-5 shrink-0 text-[#0F2A2E]" />
+            <LayoutTemplate className="h-5 w-5 shrink-0 text-[#25291E]" />
             <span className="flex-1">
-              <span className="block text-sm font-semibold text-[#0F2A2E]">Style and brand colours</span>
-              <span className="block text-xs text-[#6B6459]">Set the look of your guests' itinerary page in Style design.</span>
+              <span className="block text-sm font-semibold text-[#25291E]">Style and brand colours</span>
+              <span className="block text-xs text-[#5E6352]">Set the look of your guests' itinerary page in Style design.</span>
             </span>
-            <ArrowRight className="h-4 w-4 text-[#0F2A2E]" />
+            <ArrowRight className="h-4 w-4 text-[#25291E]" />
           </Link>
 
           {/* Guest-facing contact details & social media (all optional) */}
-          <div className="rounded-2xl border border-[#0F2A2E]/10 bg-[#0F2A2E]/[0.02] p-5 space-y-5">
+          <div className="rounded-2xl border border-[#25291E]/10 bg-[#25291E]/[0.02] p-5 space-y-5">
             <div>
-              <p className="text-sm font-semibold text-[#0F2A2E] flex items-center gap-2">
+              <p className="text-sm font-semibold text-[#25291E] flex items-center gap-2">
                 <Share2 className="w-4 h-4" /> Shown to your guests
               </p>
-              <p className="text-xs text-[#6B6459] mt-1">
+              <p className="text-xs text-[#5E6352] mt-1">
                 These appear on every quote page and PDF. Leave a field empty to hide it.
               </p>
             </div>
@@ -619,7 +619,7 @@ export default function ManagerEditCompanyPoUp({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <Field label="Office Address" error={errors.address}>
                 <div className="relative">
-                  <MapPin className="w-4 h-4 text-[#6B6459] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <MapPin className="w-4 h-4 text-[#5E6352] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={address}
@@ -632,7 +632,7 @@ export default function ManagerEditCompanyPoUp({
               </Field>
               <Field label="WhatsApp Number" error={errors.whatsapp_number}>
                 <div className="relative">
-                  <MessageCircle className="w-4 h-4 text-[#6B6459] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <MessageCircle className="w-4 h-4 text-[#5E6352] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="tel"
                     value={whatsapp}
@@ -649,7 +649,7 @@ export default function ManagerEditCompanyPoUp({
               {SOCIAL_FIELDS.map(({ key, label, placeholder }) => (
                 <Field key={key} label={label} error={errors[key]}>
                   <div className="relative">
-                    <Globe className="w-4 h-4 text-[#6B6459] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Globe className="w-4 h-4 text-[#5E6352] absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       inputMode="url"
@@ -672,7 +672,7 @@ export default function ManagerEditCompanyPoUp({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <Field label="Tax ID Number *" error={errors.taxNumber}>
               <div className="relative">
-                <Hash className="w-4 h-4 text-[#6B6459] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Hash className="w-4 h-4 text-[#5E6352] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={taxNumber}
@@ -708,7 +708,7 @@ export default function ManagerEditCompanyPoUp({
                   )
                 }
                 className={`${fileInputBase} ${
-                  errors.certIncorporation ? "border-[#8E2A1F]" : "border-[#E4DCCB]"
+                  errors.certIncorporation ? "border-[#8E2A1F]" : "border-[#DDE2CC]"
                 }`}
               />
               {certPreview && (
@@ -742,7 +742,7 @@ export default function ManagerEditCompanyPoUp({
                 )
               }
               className={`${fileInputBase} ${
-                errors.taxCertificate ? "border-[#8E2A1F]" : "border-[#E4DCCB]"
+                errors.taxCertificate ? "border-[#8E2A1F]" : "border-[#DDE2CC]"
               }`}
             />
             {taxPreview && (
@@ -759,14 +759,14 @@ export default function ManagerEditCompanyPoUp({
               type="button"
               onClick={() => !loading && onClose?.()}
               disabled={loading}
-              className="w-full sm:w-auto px-5 py-3 rounded-xl bg-white border border-[#E4DCCB] text-[#0F2A2E] text-sm font-semibold hover:bg-[#F6F1E7] transition-all disabled:opacity-50 cursor-pointer"
+              className="w-full sm:w-auto px-5 py-3 rounded-xl bg-white border border-[#DDE2CC] text-[#25291E] text-sm font-semibold hover:bg-[#F4F6EC] transition-all disabled:opacity-50 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex-1 py-3 px-4 rounded-xl bg-[#E8772E] text-white font-semibold text-sm hover:bg-[#B34F12] shadow-lg shadow-[#E8772E]/25 transition-all active:scale-[0.99] disabled:bg-[#E9E3D6] disabled:text-[#A39C8F] disabled:shadow-none disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#E8772E] focus:ring-offset-2"
+              className="w-full flex-1 py-3 px-4 rounded-xl bg-[#50583A] text-white font-semibold text-sm hover:bg-[#3C4330] shadow-lg shadow-[#50583A]/25 transition-all active:scale-[0.99] disabled:bg-[#E7EBDA] disabled:text-[#9A9F8C] disabled:shadow-none disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#50583A] focus:ring-offset-2"
             >
               {loading ? (
                 <>
@@ -782,8 +782,8 @@ export default function ManagerEditCompanyPoUp({
             </button>
           </div>
 
-          <div className="flex items-center justify-center gap-2 text-[11px] text-[#6B6459] pt-1">
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#E8772E]" />
+          <div className="flex items-center justify-center gap-2 text-[11px] text-[#5E6352] pt-1">
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#50583A]" />
             Changes will be reviewed if sensitive fields are updated.
           </div>
         </form>
@@ -799,11 +799,11 @@ function Field({ label, error, hint, children }) {
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <label className="text-xs font-semibold uppercase tracking-wider text-[#0F2A2E]/80">
+        <label className="text-xs font-semibold uppercase tracking-wider text-[#25291E]/80">
           {label}
         </label>
         {hint && (
-          <span className="text-[9px] text-[#6B6459] inline-flex items-center gap-1">
+          <span className="text-[9px] text-[#5E6352] inline-flex items-center gap-1">
             <Info className="w-3 h-3" />
             {hint}
           </span>
@@ -818,8 +818,8 @@ function Field({ label, error, hint, children }) {
 function FilePreview({ name, isCurrent }) {
   if (!name) return null;
   return (
-    <div className="mt-2 flex items-center gap-2 text-xs text-[#6B6459] bg-white p-2 rounded-lg border border-[#E4DCCB]">
-      <FileText className="w-4 h-4 text-[#B34F12] shrink-0" />
+    <div className="mt-2 flex items-center gap-2 text-xs text-[#5E6352] bg-white p-2 rounded-lg border border-[#DDE2CC]">
+      <FileText className="w-4 h-4 text-[#3C4330] shrink-0" />
       <span className="truncate">{name}</span>
       {isCurrent && (
         <span className="text-[10px] italic shrink-0">(current)</span>

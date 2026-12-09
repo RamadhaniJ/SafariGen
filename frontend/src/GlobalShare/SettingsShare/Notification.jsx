@@ -18,8 +18,8 @@ function ToggleSwitch({ enabled, onToggle, label }) {
         aria-checked={enabled}
         aria-label={label}
         onClick={onToggle}
-        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E] ${
-          enabled ? "bg-[#E8772E]" : "bg-[#E4DCCB]"
+        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A] ${
+          enabled ? "bg-[#50583A]" : "bg-[#DDE2CC]"
         }`}
       >
         <span
@@ -30,7 +30,7 @@ function ToggleSwitch({ enabled, onToggle, label }) {
       </button>
       <span
         className={`text-[11px] font-bold uppercase tracking-widest w-8 text-right ${
-          enabled ? "text-[#1E5A3B]" : "text-[#6B6459]"
+          enabled ? "text-[#1E5A3B]" : "text-[#5E6352]"
         }`}
       >
         {enabled ? "On" : "Off"}
@@ -42,14 +42,14 @@ function ToggleSwitch({ enabled, onToggle, label }) {
 /* ── Reusable Notification Row ─────────────────────────────────── */
 function NotificationRow({ icon: Icon, title, description, enabled, onToggle }) {
   return (
-    <div className="group flex items-center justify-between gap-4 p-4  bg-white border border-[#E4DCCB] hover:border-[#E8772E]/40 hover:shadow-[0_4px_16px_-8px_rgba(232,119,46,0.25)] transition-all duration-300">
+    <div className="group flex items-center justify-between gap-4 p-4  bg-white border border-[#DDE2CC] hover:border-[#50583A]/40 hover:shadow-[0_4px_16px_-8px_rgba(232,119,46,0.25)] transition-all duration-300">
       <div className="flex items-center gap-3.5 min-w-0">
         {/* Icon chip */}
         <div
           className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border transition-all duration-300 ${
             enabled
-              ? "bg-[#FCE9DA] border-[#E8772E]/25 text-[#B34F12]"
-              : "bg-[#F6F1E7] border-[#E4DCCB] text-[#6B6459] group-hover:border-[#E8772E]/30"
+              ? "bg-[#E5EBCF] border-[#50583A]/25 text-[#3C4330]"
+              : "bg-[#F4F6EC] border-[#DDE2CC] text-[#5E6352] group-hover:border-[#50583A]/30"
           }`}
         >
           <Icon className="w-4 h-4" />
@@ -57,10 +57,10 @@ function NotificationRow({ icon: Icon, title, description, enabled, onToggle }) 
 
         {/* Text */}
         <div className="min-w-0">
-          <h3 className="text-sm font-bold text-[#0F2A2E] truncate">
+          <h3 className="text-sm font-bold text-[#25291E] truncate">
             {title}
           </h3>
-          <p className="text-[11px] text-[#6B6459] mt-0.5 truncate">
+          <p className="text-[11px] text-[#5E6352] mt-0.5 truncate">
             {description}
           </p>
         </div>
@@ -117,11 +117,11 @@ export default function NotificationComponentGlobal() {
   const enabledCount = notifications.filter((n) => n.enabled).length;
 
   return (
-    <div className="min-h-screen bg-[#F6F1E7] text-[#0F2A2E] font-sans selection:bg-[#E8772E] selection:text-[#0F2A2E] relative overflow-x-hidden">
+    <div className="min-h-screen bg-[#F4F6EC] text-[#25291E] font-sans selection:bg-[#50583A] selection:text-white relative overflow-x-hidden">
 
       {/* Ambient brand washes */}
-      <div className="pointer-events-none fixed -top-40 -right-40 w-[520px] h-[520px] bg-[#E8772E]/10 blur-[150px] rounded-full" />
-      <div className="pointer-events-none fixed -bottom-40 -left-40 w-[520px] h-[520px] bg-[#F2B544]/12 blur-[150px] rounded-full" />
+      <div className="pointer-events-none fixed -top-40 -right-40 w-[520px] h-[520px] bg-[#50583A]/10 blur-[150px] rounded-full" />
+      <div className="pointer-events-none fixed -bottom-40 -left-40 w-[520px] h-[520px] bg-[#C9D49A]/12 blur-[150px] rounded-full" />
 
       <div className="max-w-2xl relative z-10 space-y-8">
 
@@ -129,21 +129,21 @@ export default function NotificationComponentGlobal() {
         <div className="space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div className="space-y-1.5">
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F2A2E]">
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#25291E]">
                 System notifications
               </h1>
-              <p className="text-sm text-[#6B6459]">
+              <p className="text-sm text-[#5E6352]">
                 Choose what updates you want to receive and how often.
               </p>
             </div>
 
             {/* Enabled counter chip */}
-            <div className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-[#E4DCCB] shadow-[0_1px_2px_rgba(15,42,46,0.04)]">
+            <div className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-[#DDE2CC] shadow-[0_1px_2px_rgba(15,42,46,0.04)]">
               <Check className="w-3.5 h-3.5 text-[#1E5A3B]" />
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[#6B6459]">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#5E6352]">
                 Active
               </span>
-              <span className="font-mono text-xs font-bold text-[#B34F12]">
+              <span className="font-mono text-xs font-bold text-[#3C4330]">
                 {enabledCount} / {notifications.length}
               </span>
             </div>

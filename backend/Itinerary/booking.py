@@ -17,6 +17,8 @@ from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 from django.db import transaction
 from django.utils.html import escape
+
+from Users.send_opt_service import brand_logo_url
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -79,22 +81,37 @@ def guest_page_url(version):
     return f"{base}/preview/safari/itinerary/{version.client_request_id}/{version.id}"
 
 
-def _html(heading, intro, sections, link_label, link):
+def _html(heading, intro, sections, link_label, link, safarigen=False):
+    """safarigen=True: SafariGen header (email to the company). The guest's copy
+    stays plain, since it goes out in the company's name."""
     blocks = []
     for title, rows in sections:
         if not rows:
             continue
         trs = "".join(
-            f'<tr><td style="padding:4px 12px 4px 0;color:#6B6459">{escape(k)}</td>'
+            f'<tr><td style="padding:4px 12px 4px 0;color:#5E6352">{escape(k)}</td>'
             f'<td style="padding:4px 0;font-weight:600">{escape(v)}</td></tr>'
             for k, v in rows
         )
         blocks.append(f'<h3 style="margin:20px 0 6px;font-size:14px">{escape(title)}</h3><table>{trs}</table>')
+    header = ""
+    if safarigen:
+        logo = brand_logo_url()
+        img = (f'<img src="{escape(logo)}" width="30" height="30" alt="" '
+               'style="vertical-align:middle;border:0;margin-right:8px">') if logo else ""
+        header = (
+            '<div style="background:#25291E;padding:16px 20px;border-radius:10px 10px 0 0;'
+            'border-bottom:3px solid #C9D49A;margin-bottom:20px">'
+            f'{img}<span style="vertical-align:middle;font-size:20px;font-weight:800;color:#FFFFFF">'
+            'Safari<span style="color:#C9D49A">Gen</span></span></div>'
+        )
     return (
-        '<div style="font-family:Arial,sans-serif;font-size:14px;color:#0F2A2E;max-width:560px">'
-        f'<h2 style="margin:0 0 12px">{escape(heading)}</h2><p>{escape(intro)}</p>'
+        '<div style="font-family:Arial,sans-serif;font-size:14px;color:#25291E;max-width:560px">'
+        + header
+        + f'<h2 style="margin:0 0 12px">{escape(heading)}</h2><p>{escape(intro)}</p>'
         + "".join(blocks)
-        + f'<p style="margin-top:24px"><a href="{escape(link)}">{escape(link_label)}</a></p></div>'
+        + f'<p style="margin-top:24px"><a href="{escape(link)}" style="color:#50583A;font-weight:600">'
+        f'{escape(link_label)}</a></p></div>'
     )
 
 
@@ -142,7 +159,7 @@ def send_company_email(version):
         to=[to], cc=cc,
         reply_to=[client.email] if client.email else None,
     )
-    msg.attach_alternative(_html(heading, intro, sections, "Open the itinerary", link), "text/html")
+    msg.attach_alternative(_html(heading, intro, sections, "Open the itinerary", link, safarigen=True), "text/html")
     msg.send(fail_silently=False)
     return [to, *cc]
 

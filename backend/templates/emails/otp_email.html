@@ -17,49 +17,50 @@
     }
   </style>
 </head>
-<body style="margin:0; padding:0; background-color:#F2F4F3; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%;">
+<body style="margin:0; padding:0; background-color:#F4F6EC; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%;">
 
   <!-- Preheader (inbox preview text) -->
-  <div style="display:none; max-height:0; overflow:hidden; opacity:0; mso-hide:all; font-size:1px; line-height:1px; color:#F2F4F3;">
+  <div style="display:none; max-height:0; overflow:hidden; opacity:0; mso-hide:all; font-size:1px; line-height:1px; color:#F4F6EC;">
     Your SafariGen code is {{ otp_code }}. It expires in 5 minutes.
     &nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;
   </div>
 
   <!-- Outer wrapper -->
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#F2F4F3;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#F4F6EC;">
     <tr>
       <td align="center" style="padding:40px 16px;">
 
         <!-- Card -->
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"
-               style="max-width:560px; background-color:#FFFFFF; border-radius:16px; overflow:hidden; border:1px solid #E3E8E6;">
+               style="max-width:560px; background-color:#FFFFFF; border-radius:16px; overflow:hidden; border:1px solid #DDE2CC;">
 
           <!-- Brand header -->
           <tr>
-            <td class="px" align="left" style="background-color:#0F2A2E; padding:28px 40px;">
-              <span style="font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:24px; font-weight:800; letter-spacing:0.3px; color:#FFFFFF;">
-                Safari<span style="color:#F2994A;">Gen</span>
+            <td class="px" align="left" style="background-color:#25291E; padding:28px 40px;">
+              {% if logo_url %}<img src="{{ logo_url }}" width="36" height="36" alt="" style="display:inline-block; vertical-align:middle; border:0; margin-right:10px;">{% endif %}
+              <span style="font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:24px; font-weight:800; letter-spacing:0.3px; color:#FFFFFF; vertical-align:middle;">
+                Safari<span style="color:#C9D49A;">Gen</span>
               </span>
             </td>
           </tr>
 
           <!-- Accent line -->
           <tr>
-            <td style="height:4px; line-height:4px; font-size:0; background-color:#F2994A;">&nbsp;</td>
+            <td style="height:4px; line-height:4px; font-size:0; background-color:#C9D49A;">&nbsp;</td>
           </tr>
 
           <!-- Body -->
           <tr>
             <td class="px" style="padding:40px 40px 8px 40px; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">
 
-              <h1 class="h1" style="margin:0 0 16px 0; font-size:28px; line-height:1.25; font-weight:800; color:#0F2A2E;">
+              <h1 class="h1" style="margin:0 0 16px 0; font-size:28px; line-height:1.25; font-weight:800; color:#25291E;">
                 Verify your email
               </h1>
 
-              <p style="margin:0 0 6px 0; font-size:16px; line-height:1.6; color:#2F4044;">
+              <p style="margin:0 0 6px 0; font-size:16px; line-height:1.6; color:#3A3F31;">
                 Hi {{ email }},
               </p>
-              <p style="margin:0 0 28px 0; font-size:16px; line-height:1.6; color:#2F4044;">
+              <p style="margin:0 0 28px 0; font-size:16px; line-height:1.6; color:#3A3F31;">
                 Enter this code in SafariGen to confirm your email and finish creating your account.
               </p>
 
@@ -72,9 +73,9 @@
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
                   <td class="code" align="center"
-                      style="background-color:#F6F8F7; border:2px solid #0F2A2E; border-radius:12px; padding:26px 16px;
+                      style="background-color:#F1F4E4; border:2px solid #25291E; border-radius:12px; padding:26px 16px;
                              font-family:'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace;
-                             font-size:42px; line-height:1; font-weight:700; letter-spacing:12px; color:#0F2A2E;">
+                             font-size:42px; line-height:1; font-weight:700; letter-spacing:12px; color:#25291E;">
                     {{ otp_code }}
                   </td>
                 </tr>
@@ -85,8 +86,8 @@
           <!-- Expiry -->
           <tr>
             <td class="px" align="center" style="padding:20px 40px 8px 40px; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">
-              <p style="margin:0; font-size:14px; line-height:1.5; color:#5B6B6E;">
-                This code expires in <strong style="color:#C4621A;">5 minutes</strong>.
+              <p style="margin:0; font-size:14px; line-height:1.5; color:#5E6352;">
+                This code expires in <strong style="color:#50583A;">5 minutes</strong>.
               </p>
             </td>
           </tr>
@@ -96,7 +97,7 @@
             <td class="px" style="padding:24px 40px 40px 40px; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
-                  <td style="border-left:3px solid #F2994A; padding:2px 0 2px 16px; font-size:13px; line-height:1.65; color:#5B6B6E;">
+                  <td style="border-left:3px solid #C9D49A; padding:2px 0 2px 16px; font-size:13px; line-height:1.65; color:#5E6352;">
                     Never share this code with anyone. SafariGen will never ask you for it.<br>
                     Didn't request this? You can safely ignore this email.
                   </td>
@@ -107,13 +108,13 @@
 
           <!-- Footer -->
           <tr>
-            <td class="px" align="left" style="padding:24px 40px 32px 40px; border-top:1px solid #E3E8E6; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">
-              <p style="margin:0 0 4px 0; font-size:14px; line-height:1.5; color:#2F4044;">
+            <td class="px" align="left" style="padding:24px 40px 32px 40px; border-top:1px solid #DDE2CC; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">
+              <p style="margin:0 0 4px 0; font-size:14px; line-height:1.5; color:#3A3F31;">
                 Warm regards,<br>
-                <strong style="color:#0F2A2E;">The SafariGen Team</strong>
+                <strong style="color:#25291E;">The SafariGen Team</strong>
               </p>
-              <p style="margin:12px 0 0 0; font-size:12px; line-height:1.6; color:#8A9A9C;">
-                <a href="https://safarigen.io" target="_blank" style="color:#C4621A; text-decoration:none; font-weight:600;">safarigen.io</a>
+              <p style="margin:12px 0 0 0; font-size:12px; line-height:1.6; color:#8F947F;">
+                <a href="https://safarigen.io" target="_blank" style="color:#50583A; text-decoration:none; font-weight:600;">safarigen.io</a>
                 &nbsp;|&nbsp; &copy; {{ year }} SafariGen Ltd. All rights reserved.
               </p>
             </td>
@@ -122,7 +123,7 @@
         </table>
 
         <!-- Sub-footer -->
-        <p style="margin:20px 0 0 0; max-width:560px; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:11px; line-height:1.6; color:#8A9A9C; text-align:center;">
+        <p style="margin:20px 0 0 0; max-width:560px; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:11px; line-height:1.6; color:#8F947F; text-align:center;">
           This is an automated message. Please don't reply to this email.
         </p>
 

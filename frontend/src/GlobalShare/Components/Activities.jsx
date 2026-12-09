@@ -317,27 +317,27 @@ export default function ActivitiesComponentGlobal({
   // 5. RENDER
   // ==========================================
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F2A2E]/75 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="bg-white border border-[#E4DCCB] w-full max-w-3xl overflow-hidden shadow-[0_20px_60px_-15px_rgba(15,42,46,0.3)] flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#25291E]/75 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="bg-white border border-[#DDE2CC] w-full max-w-3xl overflow-hidden shadow-[0_20px_60px_-15px_rgba(15,42,46,0.3)] flex flex-col max-h-[90vh]">
 
         {/* HEADER */}
-        <div className="flex items-center justify-between p-5 border-b border-[#E4DCCB] bg-[#F6F1E7]/50">
+        <div className="flex items-center justify-between p-5 border-b border-[#DDE2CC] bg-[#F4F6EC]/50">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 bg-[#FCE9DA] border border-[#E8772E]/20 flex items-center justify-center text-[#B34F12]">
+            <div className="w-11 h-11 bg-[#E5EBCF] border border-[#50583A]/20 flex items-center justify-center text-[#3C4330]">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-[#0F2A2E]">
+              <h3 className="text-base font-bold text-[#25291E]">
                 Day {dayIndex} Activities
               </h3>
-              <p className="text-xs text-[#6B6459]">
+              <p className="text-xs text-[#5E6352]">
                 {editingTempId ? "Editing an activity — update or cancel" : "Add transfers, game drives & optional excursions"}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-[#6B6459] hover:text-[#0F2A2E] bg-transparent hover:bg-[#F6F1E7] transition-colors"
+            className="p-2 text-[#5E6352] hover:text-[#25291E] bg-transparent hover:bg-[#F4F6EC] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -345,8 +345,8 @@ export default function ActivitiesComponentGlobal({
 
         {/* EDITING BANNER */}
         {editingTempId && (
-          <div className="px-5 py-2.5 bg-[#FDF4DD] border-b border-[#F2B544]/40 flex items-center justify-between text-xs">
-            <span className="font-semibold text-[#7A4E08] flex items-center gap-1.5">
+          <div className="px-5 py-2.5 bg-[#F1F4E4] border-b border-[#C9D49A]/40 flex items-center justify-between text-xs">
+            <span className="font-semibold text-[#4A5230] flex items-center gap-1.5">
               <Pencil className="w-3.5 h-3.5" />
               Editing mode — changes will update the staged activity
             </span>
@@ -364,11 +364,11 @@ export default function ActivitiesComponentGlobal({
 
           {/* 1. ACTIVITY TYPE */}
           <div className="relative">
-            <label className="text-xs font-semibold uppercase tracking-widest text-[#0F2A2E]/80 mb-1.5 block">
+            <label className="text-xs font-semibold uppercase tracking-widest text-[#25291E]/80 mb-1.5 block">
               Activity type
             </label>
             <div className="relative flex items-center group">
-              <Search className="absolute left-3.5 w-4 h-4 text-[#6B6459] pointer-events-none" />
+              <Search className="absolute left-3.5 w-4 h-4 text-[#5E6352] pointer-events-none" />
               <input
                 type="text"
                 placeholder="Search activity (e.g. Game Drive, Transfer)..."
@@ -377,30 +377,30 @@ export default function ActivitiesComponentGlobal({
                   setActivityTypeQuery(e.target.value);
                   if (selectedActivityType) setSelectedActivityType(null);
                 }}
-                className="w-full bg-white border border-[#E4DCCB] pl-10 pr-10 py-2.5 text-sm focus:outline-none focus:border-[#E8772E] focus:ring-2 focus:ring-[#E8772E]/20"
+                className="w-full bg-white border border-[#DDE2CC] pl-10 pr-10 py-2.5 text-sm focus:outline-none focus:border-[#50583A] focus:ring-2 focus:ring-[#50583A]/20"
               />
               {activityTypeQuery && (
                 <button
                   type="button"
                   onClick={handleClearActivityTypeSearch}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#6B6459] hover:text-[#0F2A2E]"
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#5E6352] hover:text-[#25291E]"
                 >
                   <X className="w-4 h-4" />
                 </button>
               )}
             </div>
             {isTypesLoading && (
-              <div className="absolute top-full left-0 right-0 mt-2 p-3 bg-white border border-[#E4DCCB] z-20 text-xs text-[#6B6459]">
+              <div className="absolute top-full left-0 right-0 mt-2 p-3 bg-white border border-[#DDE2CC] z-20 text-xs text-[#5E6352]">
                 Searching activities...
               </div>
             )}
             {isTypesDropdownOpen && activityTypesData.length > 0 && (
-              <div className="absolute z-30 left-0 right-0 mt-1.5 bg-white border border-[#E4DCCB] shadow-lg max-h-48 overflow-y-auto divide-y divide-[#E4DCCB]/60">
+              <div className="absolute z-30 left-0 right-0 mt-1.5 bg-white border border-[#DDE2CC] shadow-lg max-h-48 overflow-y-auto divide-y divide-[#DDE2CC]/60">
                 {activityTypesData.map((item) => (
                   <div
                     key={item.id}
                     onClick={() => handleSelectType(item)}
-                    className="p-3 cursor-pointer text-sm hover:bg-[#FCE9DA] flex items-center justify-between"
+                    className="p-3 cursor-pointer text-sm hover:bg-[#E5EBCF] flex items-center justify-between"
                   >
                     <span className="font-semibold">{item.title}</span>
                     {item.involve_transport && (
@@ -416,7 +416,7 @@ export default function ActivitiesComponentGlobal({
 
           {/* 2. LOCATIONS */}
           {showFromViaTo ? (
-            <div className="p-4 bg-[#F6F1E7]/60 border border-[#E4DCCB] space-y-3">
+            <div className="p-4 bg-[#F4F6EC]/60 border border-[#DDE2CC] space-y-3">
               <div className="flex items-center gap-2 text-xs font-bold text-[#1D4E68]">
                 <div className="w-7 h-7 bg-[#E2EEF4] flex items-center justify-center">
                   <Bus className="w-4 h-4 text-[#1D4E68]" />
@@ -426,7 +426,7 @@ export default function ActivitiesComponentGlobal({
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 {["start", "via", "end"].map((field) => (
                   <div key={field} className="relative">
-                    <label className="text-[11px] font-semibold text-[#6B6459] mb-1 block uppercase tracking-widest">
+                    <label className="text-[11px] font-semibold text-[#5E6352] mb-1 block uppercase tracking-widest">
                       {field === "via" ? "Via (optional)" : `To (${field === "start" ? "Start" : "Destination"})`}
                     </label>
                     <input
@@ -434,15 +434,15 @@ export default function ActivitiesComponentGlobal({
                       placeholder={field === "start" ? "e.g. Arusha" : field === "via" ? "e.g. Karatu" : "e.g. Serengeti"}
                       value={field === "start" ? startLocQuery : field === "via" ? viaLocQuery : endLocQuery}
                       onChange={(e) => handleLocationInputChange(e.target.value, field)}
-                      className="w-full bg-white border border-[#E4DCCB] px-3 py-2 text-sm focus:outline-none focus:border-[#E8772E]"
+                      className="w-full bg-white border border-[#DDE2CC] px-3 py-2 text-sm focus:outline-none focus:border-[#50583A]"
                     />
                     {activeLocField === field && locationResults.length > 0 && (
-                      <div className="absolute z-20 left-0 right-0 mt-1.5 bg-white border border-[#E4DCCB] shadow-lg max-h-36 overflow-y-auto">
+                      <div className="absolute z-20 left-0 right-0 mt-1.5 bg-white border border-[#DDE2CC] shadow-lg max-h-36 overflow-y-auto">
                         {locationResults.map((loc) => (
                           <div
                             key={loc.id}
                             onClick={() => handleSelectLocation(loc, field)}
-                            className="p-2.5 text-sm hover:bg-[#FCE9DA] cursor-pointer"
+                            className="p-2.5 text-sm hover:bg-[#E5EBCF] cursor-pointer"
                           >
                             {loc.location_name}
                           </div>
@@ -452,13 +452,13 @@ export default function ActivitiesComponentGlobal({
                   </div>
                 ))}
               </div>
-              <div className="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-[#E4DCCB]">
+              <div className="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-[#DDE2CC]">
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
                     onClick={() => setIncludeTransitFee(!includeTransitFee)}
                     className={`relative rounded-3xl inline-flex h-5 w-10 items-center transition-colors ${
-                      includeTransitFee ? "bg-[#E8772E]" : "bg-[#E4DCCB]"
+                      includeTransitFee ? "bg-[#50583A]" : "bg-[#DDE2CC]"
                     }`}
                   >
                     <span className={`inline-block rounded-full h-3.5 w-3.5 bg-white shadow-sm transition-transform ${
@@ -474,12 +474,12 @@ export default function ActivitiesComponentGlobal({
                       placeholder="Base Rate ($)"
                       value={transitFee}
                       onChange={(e) => setTransitFee(e.target.value)}
-                      className="w-28 bg-white border border-[#E4DCCB] px-2.5 py-1.5 text-xs font-mono focus:outline-none focus:border-[#E8772E]"
+                      className="w-28 bg-white border border-[#DDE2CC] px-2.5 py-1.5 text-xs font-mono focus:outline-none focus:border-[#50583A]"
                     />
                     <select
                       value={transitFeePer}
                       onChange={(e) => setTransitFeePer(e.target.value)}
-                      className="bg-white border border-[#E4DCCB] px-2 py-1.5 text-xs font-semibold focus:outline-none focus:border-[#E8772E]"
+                      className="bg-white border border-[#DDE2CC] px-2 py-1.5 text-xs font-semibold focus:outline-none focus:border-[#50583A]"
                     >
                       <option value="Pax">Per Pax</option>
                       <option value="Group">Per Group</option>
@@ -491,26 +491,26 @@ export default function ActivitiesComponentGlobal({
             </div>
           ) : (
             <div className="relative">
-              <label className="text-xs font-semibold uppercase tracking-widest text-[#0F2A2E]/80 mb-1.5 block">
+              <label className="text-xs font-semibold uppercase tracking-widest text-[#25291E]/80 mb-1.5 block">
                 Activity location / spot
               </label>
               <div className="relative group">
-                <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6459] pointer-events-none" />
+                <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5E6352] pointer-events-none" />
                 <input
                   type="text"
                   placeholder="e.g. Ngorongoro Crater Floor, Seronera Airstrip..."
                   value={mainLocationQuery}
                   onChange={(e) => handleLocationInputChange(e.target.value, "main")}
-                  className="w-full bg-white border border-[#E4DCCB] pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:border-[#E8772E]"
+                  className="w-full bg-white border border-[#DDE2CC] pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:border-[#50583A]"
                 />
               </div>
               {activeLocField === "main" && locationResults.length > 0 && (
-                <div className="absolute z-20 left-0 right-0 mt-1.5 bg-white border border-[#E4DCCB] shadow-lg max-h-40 overflow-y-auto">
+                <div className="absolute z-20 left-0 right-0 mt-1.5 bg-white border border-[#DDE2CC] shadow-lg max-h-40 overflow-y-auto">
                   {locationResults.map((loc) => (
                     <div
                       key={loc.id}
                       onClick={() => handleSelectLocation(loc, "main")}
-                      className="p-2.5 text-sm hover:bg-[#FCE9DA] cursor-pointer"
+                      className="p-2.5 text-sm hover:bg-[#E5EBCF] cursor-pointer"
                     >
                       {loc.location_name}
                     </div>
@@ -523,14 +523,14 @@ export default function ActivitiesComponentGlobal({
           {/* 3. MOMENT & OPTIONAL */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
             <div>
-              <label className="text-xs font-semibold uppercase tracking-widest text-[#0F2A2E]/80 mb-1.5 block">
+              <label className="text-xs font-semibold uppercase tracking-widest text-[#25291E]/80 mb-1.5 block">
                 Time / Moment
               </label>
               <div className="relative">
                 <select
                   value={moment}
                   onChange={(e) => setMoment(e.target.value)}
-                  className="w-full bg-white border border-[#E4DCCB] px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-[#E8772E] appearance-none pr-9"
+                  className="w-full bg-white border border-[#DDE2CC] px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-[#50583A] appearance-none pr-9"
                 >
                   <option value="1_MORNING">Morning Excursion</option>
                   <option value="2_AFTERNOON">Afternoon Excursion</option>
@@ -538,20 +538,20 @@ export default function ActivitiesComponentGlobal({
                   <option value="4_NIGHT">Night Safari</option>
                   <option value="5_FULL_DAY">Full Day Activity</option>
                 </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6459] pointer-events-none" />
+                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5E6352] pointer-events-none" />
               </div>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-semibold uppercase tracking-widest text-[#0F2A2E]/80">
+                <label className="text-xs font-semibold uppercase tracking-widest text-[#25291E]/80">
                   Optional activity?
                 </label>
                 <button
                   type="button"
                   onClick={() => setIsOptional(!isOptional)}
                   className={`relative inline-flex h-5 w-10 items-center rounded-full transition-colors ${
-                    isOptional ? "bg-[#E8772E]" : "bg-[#E4DCCB]"
+                    isOptional ? "bg-[#50583A]" : "bg-[#DDE2CC]"
                   }`}
                 >
                   <span className={`inline-block h-3.5 w-3.5 bg-white rounded-full shadow-sm transition-transform ${
@@ -566,12 +566,12 @@ export default function ActivitiesComponentGlobal({
                     placeholder="Base Price ($)"
                     value={optionalPrice}
                     onChange={(e) => setOptionalPrice(e.target.value)}
-                    className="w-1/2 bg-white border border-[#E4DCCB] px-3 py-2 text-sm font-mono focus:outline-none focus:border-[#E8772E]"
+                    className="w-1/2 bg-white border border-[#DDE2CC] px-3 py-2 text-sm font-mono focus:outline-none focus:border-[#50583A]"
                   />
                   <select
                     value={pricePer}
                     onChange={(e) => setPricePer(e.target.value)}
-                    className="w-1/2 bg-white border border-[#E4DCCB] px-2 py-2 text-sm font-semibold focus:outline-none focus:border-[#E8772E]"
+                    className="w-1/2 bg-white border border-[#DDE2CC] px-2 py-2 text-sm font-semibold focus:outline-none focus:border-[#50583A]"
                   >
                     <option value="PerPersonal">Per Person</option>
                     <option value="PerGroup">Per Group</option>
@@ -591,7 +591,7 @@ export default function ActivitiesComponentGlobal({
             <button
               type="button"
               onClick={handleAddOrUpdateActivity}
-              className="flex-1 py-3 bg-[#E8772E] text-[#0F2A2E] font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#D4661F] transition-all shadow-lg shadow-[#E8772E]/25"
+              className="flex-1 py-3 bg-[#50583A] text-white font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#434A30] transition-all shadow-lg shadow-[#50583A]/25"
             >
               {editingTempId ? (
                 <>
@@ -607,7 +607,7 @@ export default function ActivitiesComponentGlobal({
               <button
                 type="button"
                 onClick={handleCancelEdit}
-                className="px-4 py-3 bg-white border border-[#E4DCCB] text-[#0F2A2E] text-sm font-semibold hover:bg-[#F6F1E7]"
+                className="px-4 py-3 bg-white border border-[#DDE2CC] text-[#25291E] text-sm font-semibold hover:bg-[#F4F6EC]"
               >
                 Cancel
               </button>
@@ -616,8 +616,8 @@ export default function ActivitiesComponentGlobal({
 
           {/* 5. STAGED LIST */}
           {stagedActivities.length > 0 && (
-            <div className="pt-3 border-t border-[#E4DCCB] space-y-2">
-              <span className="text-xs font-semibold uppercase tracking-widest text-[#6B6459] block">
+            <div className="pt-3 border-t border-[#DDE2CC] space-y-2">
+              <span className="text-xs font-semibold uppercase tracking-widest text-[#5E6352] block">
                 Staged activities ({stagedActivities.length})
               </span>
               <div className="space-y-2 max-h-56 overflow-y-auto pr-1 custom-scrollbar">
@@ -628,29 +628,29 @@ export default function ActivitiesComponentGlobal({
                       key={act.temp_id}
                       className={`p-3 border flex items-start justify-between text-xs group transition-colors ${
                         isBeingEdited
-                          ? "bg-[#FDF4DD] border-[#F2B544]"
-                          : "bg-white border-[#E4DCCB] hover:border-[#E8772E]/40"
+                          ? "bg-[#F1F4E4] border-[#C9D49A]"
+                          : "bg-white border-[#DDE2CC] hover:border-[#50583A]/40"
                       }`}
                     >
                       <div className="space-y-1.5 flex-1 min-w-0">
-                        <div className="font-bold text-[#0F2A2E] flex items-center gap-2 flex-wrap">
+                        <div className="font-bold text-[#25291E] flex items-center gap-2 flex-wrap">
                           <span className="truncate">{act.activity_type_title}</span>
-                          <span className="text-[10px] font-bold uppercase tracking-widest bg-[#F6F1E7] text-[#6B6459] px-2 py-0.5 border border-[#E4DCCB]">
+                          <span className="text-[10px] font-bold uppercase tracking-widest bg-[#F4F6EC] text-[#5E6352] px-2 py-0.5 border border-[#DDE2CC]">
                             {act.moment.replace(/_/g, " ")}
                           </span>
                           {act.is_optional && (
-                            <span className="text-[10px] font-bold uppercase tracking-widest bg-[#FDF4DD] text-[#7A4E08] px-2 py-0.5 border border-[#F2B544]/30">
+                            <span className="text-[10px] font-bold uppercase tracking-widest bg-[#F1F4E4] text-[#4A5230] px-2 py-0.5 border border-[#C9D49A]/30">
                               Optional
                             </span>
                           )}
                           {isBeingEdited && (
-                            <span className="text-[10px] font-bold uppercase tracking-widest bg-[#FCE9DA] text-[#B34F12] px-2 py-0.5 border border-[#E8772E]/40">
+                            <span className="text-[10px] font-bold uppercase tracking-widest bg-[#E5EBCF] text-[#3C4330] px-2 py-0.5 border border-[#50583A]/40">
                               Editing
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-[#6B6459] flex items-center gap-1.5">
-                          <MapPin className="w-3 h-3 text-[#E8772E] shrink-0" />
+                        <div className="text-[11px] text-[#5E6352] flex items-center gap-1.5">
+                          <MapPin className="w-3 h-3 text-[#50583A] shrink-0" />
                           {act.involve_transport ? (
                             <span className="truncate">
                               {act.start_location_name} ➔ {act.via_location_name ? `${act.via_location_name} ➔ ` : ""}{act.end_location_name}
@@ -672,7 +672,7 @@ export default function ActivitiesComponentGlobal({
                         <button
                           type="button"
                           onClick={() => handleEditActivity(act)}
-                          className="text-[#6B6459] hover:text-[#B34F12] hover:bg-[#FCE9DA] p-2 rounded-lg transition-colors"
+                          className="text-[#5E6352] hover:text-[#3C4330] hover:bg-[#E5EBCF] p-2 rounded-lg transition-colors"
                           title="Edit activity"
                         >
                           <Pencil className="w-4 h-4" />
@@ -680,7 +680,7 @@ export default function ActivitiesComponentGlobal({
                         <button
                           type="button"
                           onClick={() => handleRemoveActivity(act.temp_id)}
-                          className="text-[#6B6459]/60 hover:text-[#8E2A1F] hover:bg-[#FBE5E2] p-2 rounded-lg transition-colors"
+                          className="text-[#5E6352]/60 hover:text-[#8E2A1F] hover:bg-[#FBE5E2] p-2 rounded-lg transition-colors"
                           title="Delete activity"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -695,18 +695,18 @@ export default function ActivitiesComponentGlobal({
         </div>
 
         {/* FOOTER */}
-        <div className="p-4 border-t border-[#E4DCCB] bg-[#F6F1E7]/50 flex items-center justify-end gap-3">
+        <div className="p-4 border-t border-[#DDE2CC] bg-[#F4F6EC]/50 flex items-center justify-end gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 text-xs font-semibold text-[#0F2A2E] bg-white border border-[#E4DCCB] hover:bg-[#F6F1E7]"
+            className="px-4 py-2.5 text-xs font-semibold text-[#25291E] bg-white border border-[#DDE2CC] hover:bg-[#F4F6EC]"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={handleSaveAndClose}
-            className="px-5 py-2.5 text-xs font-bold text-[#0F2A2E] bg-[#E8772E] flex items-center gap-1.5 hover:bg-[#D4661F] shadow-lg shadow-[#E8772E]/25"
+            className="px-5 py-2.5 text-xs font-bold text-white bg-[#50583A] flex items-center gap-1.5 hover:bg-[#434A30] shadow-lg shadow-[#50583A]/25"
           >
             <Check className="w-4 h-4" /> Save & close draft
           </button>
@@ -715,8 +715,8 @@ export default function ActivitiesComponentGlobal({
         <style jsx>{`
           .custom-scrollbar::-webkit-scrollbar { width: 6px; }
           .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-          .custom-scrollbar::-webkit-scrollbar-thumb { background: #e4dccb; border-radius: 999px; }
-          .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #d4c9b0; }
+          .custom-scrollbar::-webkit-scrollbar-thumb { background: #DDE2CC; border-radius: 999px; }
+          .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #CDD3B8; }
         `}</style>
       </div>
     </div>

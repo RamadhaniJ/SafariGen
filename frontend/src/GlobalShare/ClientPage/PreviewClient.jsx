@@ -13,18 +13,18 @@ import {
 
 
 const InfoRow = ({ icon: Icon, label, value, isBadge = false }) => (
-  <div className="flex items-start gap-3 p-3  bg-[#F6F1E7]/60 border border-[#E4DCCB] hover:border-[#E8772E]/40 transition-colors group">
-    <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center shrink-0 border border-[#E4DCCB] group-hover:bg-[#FCE9DA] transition-colors">
-      <Icon className="w-4 h-4 text-[#B34F12]" />
+  <div className="flex items-start gap-3 p-3  bg-[#F4F6EC]/60 border border-[#DDE2CC] hover:border-[#50583A]/40 transition-colors group">
+    <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center shrink-0 border border-[#DDE2CC] group-hover:bg-[#E5EBCF] transition-colors">
+      <Icon className="w-4 h-4 text-[#3C4330]" />
     </div>
     <div className="min-w-0 flex-1">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-[#6B6459] mb-0.5">{label}</p>
+      <p className="text-[10px] font-bold uppercase tracking-widest text-[#5E6352] mb-0.5">{label}</p>
       {isBadge ? (
-        <span className="inline-block text-xs px-2.5 py-1 rounded-lg bg-[#FDF4DD] text-[#7A4E08] font-semibold border border-[#F2B544]/30">
+        <span className="inline-block text-xs px-2.5 py-1 rounded-lg bg-[#F1F4E4] text-[#4A5230] font-semibold border border-[#C9D49A]/30">
           {value}
         </span>
       ) : (
-        <p className="text-sm text-[#0F2A2E] font-semibold truncate">{value || "—"}</p>
+        <p className="text-sm text-[#25291E] font-semibold truncate">{value || "—"}</p>
       )}
     </div>
   </div>
@@ -94,33 +94,33 @@ export default function PreviewClientInformationGlobal() {
     : [];
 
   return (
-    <div className="min-h-screen bg-[#F6F1E7] text-[#0F2A2E] font-sans antialiased selection:bg-[#E8772E] selection:text-[#0F2A2E] relative overflow-x-hidden">
+    <div className="min-h-screen bg-[#F4F6EC] text-[#25291E] font-sans antialiased selection:bg-[#50583A] selection:text-white relative overflow-x-hidden">
 
       {/* Ambient brand washes */}
-      <div className="fixed top-0 left-1/4 w-[600px] h-[600px] bg-[#E8772E]/10 blur-[140px] rounded-full pointer-events-none" />
-      <div className="fixed bottom-0 right-1/4 w-[600px] h-[600px] bg-[#F2B544]/12 blur-[140px] rounded-full pointer-events-none" />
+      <div className="fixed top-0 left-1/4 w-[600px] h-[600px] bg-[#50583A]/10 blur-[140px] rounded-full pointer-events-none" />
+      <div className="fixed bottom-0 right-1/4 w-[600px] h-[600px] bg-[#C9D49A]/12 blur-[140px] rounded-full pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12 relative z-10 space-y-8">
 
         {/* Top Header Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E4DCCB]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#DDE2CC]">
           <div className="space-y-2">
-            <h1 className="text-2xl lg:text-3xl font-bold text-[#0F2A2E] tracking-tight">
+            <h1 className="text-2xl lg:text-3xl font-bold text-[#25291E] tracking-tight">
               Preview Client Safari Quote
             </h1>
           </div>
 
           <div className="flex items-center gap-3">
             {clientInformation?.tour_code && (
-              <span className="font-mono text-xs px-3 py-1.5  bg-white border border-[#E4DCCB] text-[#B34F12] tracking-wider font-semibold">
+              <span className="font-mono text-xs px-3 py-1.5  bg-white border border-[#DDE2CC] text-[#3C4330] tracking-wider font-semibold">
                 {clientInformation.tour_code}
               </span>
             )}
             <button
               onClick={() => toast.warning("Soon Soon Soon!.")}
-              className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-[#FCE9DA] border border-[#E4DCCB] hover:border-[#E8772E]/40 text-[#0F2A2E] font-semibold text-sm  transition-all duration-200 active:scale-95 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+              className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-[#E5EBCF] border border-[#DDE2CC] hover:border-[#50583A]/40 text-[#25291E] font-semibold text-sm  transition-all duration-200 active:scale-95 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
             >
-              <Edit2 className="w-4 h-4 text-[#B34F12]" />
+              <Edit2 className="w-4 h-4 text-[#3C4330]" />
               <span>Edit Record</span>
             </button>
           </div>
@@ -131,22 +131,22 @@ export default function PreviewClientInformationGlobal() {
 
           {/* Left Column: Personal Profile */}
           <div className="lg:col-span-4 space-y-6">
-            <div className="bg-white border border-[#E4DCCB] l p-6 shadow-[0_1px_2px_rgba(15,42,46,0.04)]">
+            <div className="bg-white border border-[#DDE2CC] l p-6 shadow-[0_1px_2px_rgba(15,42,46,0.04)]">
 
               {/* Client Avatar Header */}
-              <div className="flex items-center gap-4 mb-6 pb-6 border-b border-[#E4DCCB]">
+              <div className="flex items-center gap-4 mb-6 pb-6 border-b border-[#DDE2CC]">
                 <div className="relative shrink-0">
-                  <div className="absolute inset-0 rounded-full bg-[#E8772E]/25 blur-md" />
-                  <div className="relative w-14 h-14 rounded-full bg-[#E8772E] flex items-center justify-center text-[#0F2A2E] font-black text-lg shadow-md shadow-[#E8772E]/25">
+                  <div className="absolute inset-0 rounded-full bg-[#50583A]/25 blur-md" />
+                  <div className="relative w-14 h-14 rounded-full bg-[#50583A] flex items-center justify-center text-white font-black text-lg shadow-md shadow-[#50583A]/25">
                     {clientInformation?.first_name?.[0]}{clientInformation?.last_name?.[0]}
                   </div>
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-lg font-bold text-[#0F2A2E] truncate">
+                  <h3 className="text-lg font-bold text-[#25291E] truncate">
                     {clientInformation?.salutation ? `${clientInformation.salutation}. ` : ""}
                     {clientInformation?.first_name} {clientInformation?.last_name}
                   </h3>
-                  <p className="text-sm text-[#6B6459] font-medium">Client Profile</p>
+                  <p className="text-sm text-[#5E6352] font-medium">Client Profile</p>
                 </div>
               </div>
 
@@ -184,62 +184,62 @@ export default function PreviewClientInformationGlobal() {
 
           {/* Right Column: Tour Details */}
           <div className="lg:col-span-8 space-y-6">
-            <div className="bg-white border border-[#E4DCCB] l p-6 lg:p-8 shadow-[0_1px_2px_rgba(15,42,46,0.04)] space-y-8">
+            <div className="bg-white border border-[#DDE2CC] l p-6 lg:p-8 shadow-[0_1px_2px_rgba(15,42,46,0.04)] space-y-8">
 
               {/* Tour Main Highlight */}
-              <div className="flex items-center gap-2 pb-4 border-b border-[#E4DCCB]">
-                <div className="w-9 h-9 rounded-full  bg-[#FCE9DA] flex items-center justify-center">
-                  <Compass className="w-4 h-4 text-[#B34F12]" />
+              <div className="flex items-center gap-2 pb-4 border-b border-[#DDE2CC]">
+                <div className="w-9 h-9 rounded-full  bg-[#E5EBCF] flex items-center justify-center">
+                  <Compass className="w-4 h-4 text-[#3C4330]" />
                 </div>
-                <h2 className="text-xs font-bold text-[#6B6459] tracking-widest uppercase">
+                <h2 className="text-xs font-bold text-[#5E6352] tracking-widest uppercase">
                   Tour Details
                 </h2>
               </div>
 
               <div>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-2">
-                  <h2 className="text-xl sm:text-2xl font-bold text-[#0F2A2E] tracking-tight leading-snug">
+                  <h2 className="text-xl sm:text-2xl font-bold text-[#25291E] tracking-tight leading-snug">
                     {clientInformation?.tour_title || "Untitled Safari Tour"}
                   </h2>
                   {clientInformation?.tour_type && (
-                    <span className="shrink-0 text-[10px] font-bold uppercase tracking-widest px-3 py-1 ll bg-[#FDF4DD] text-[#7A4E08] border border-[#F2B544]/30">
+                    <span className="shrink-0 text-[10px] font-bold uppercase tracking-widest px-3 py-1 ll bg-[#F1F4E4] text-[#4A5230] border border-[#C9D49A]/30">
                       {clientInformation.tour_type}
                     </span>
                   )}
                 </div>
-                <p className="text-sm text-[#6B6459]">Overview of the requested itinerary and logistics.</p>
+                <p className="text-sm text-[#5E6352]">Overview of the requested itinerary and logistics.</p>
               </div>
 
               {/* Metrics Ribbon */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 l bg-[#F6F1E7]/60 border border-[#E4DCCB]">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 l bg-[#F4F6EC]/60 border border-[#DDE2CC]">
                 <div className="space-y-1">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#6B6459] flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-[#E8772E]" /> Duration
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#5E6352] flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-[#50583A]" /> Duration
                   </span>
-                  <p className="text-lg font-bold text-[#0F2A2E]">
+                  <p className="text-lg font-bold text-[#25291E]">
                     {clientInformation?.tour_length ? `${clientInformation.tour_length} Days` : "N/A"}
                   </p>
                   {clientInformation?.tour_length > 1 && (
-                    <p className="text-xs text-[#6B6459]">{clientInformation.tour_length - 1} Nights</p>
+                    <p className="text-xs text-[#5E6352]">{clientInformation.tour_length - 1} Nights</p>
                   )}
                 </div>
 
                 <div className="space-y-1">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#6B6459] flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-[#E8772E]" /> Start Date
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#5E6352] flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-[#50583A]" /> Start Date
                   </span>
-                  <p className="text-lg font-bold text-[#0F2A2E]">
+                  <p className="text-lg font-bold text-[#25291E]">
                     {clientInformation?.tour_start_date || "TBD"}
                   </p>
                 </div>
 
                 <div className="space-y-1">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#6B6459] flex items-center gap-1.5">
-                    <Compass className="w-3.5 h-3.5 text-[#E8772E]" /> Destination
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#5E6352] flex items-center gap-1.5">
+                    <Compass className="w-3.5 h-3.5 text-[#50583A]" /> Destination
                   </span>
-                  <div className="flex items-center gap-2 text-sm font-semibold text-[#0F2A2E]">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-[#25291E]">
                     <span className="truncate">{clientInformation?.start_destination || "Start"}</span>
-                    <ArrowRight className="w-4 h-4 text-[#B34F12] shrink-0" />
+                    <ArrowRight className="w-4 h-4 text-[#3C4330] shrink-0" />
                     <span className="truncate">{clientInformation?.end_destination || "End"}</span>
                   </div>
                 </div>
@@ -248,7 +248,7 @@ export default function PreviewClientInformationGlobal() {
               {/* Countries Visited */}
               {countriesList.length > 0 && (
                 <div className="space-y-3">
-                  <label className="text-[10px] font-bold uppercase tracking-widest text-[#6B6459] flex items-center gap-1.5">
+                  <label className="text-[10px] font-bold uppercase tracking-widest text-[#5E6352] flex items-center gap-1.5">
                     <Globe className="w-3.5 h-3.5 text-[#1D4E68]" /> Countries Visited
                   </label>
                   <div className="flex flex-wrap gap-2">
@@ -266,49 +266,49 @@ export default function PreviewClientInformationGlobal() {
 
               {/* Requirements & Notes */}
               {clientInformation?.request_info && (
-                <div className="relative p-4 l bg-[#FDF4DD] border border-[#F2B544]/30">
-                  <FileText className="absolute top-4 right-4 w-4 h-4 text-[#7A4E08]/40" />
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#7A4E08] mb-2 flex items-center gap-1.5">
+                <div className="relative p-4 l bg-[#F1F4E4] border border-[#C9D49A]/30">
+                  <FileText className="absolute top-4 right-4 w-4 h-4 text-[#4A5230]/40" />
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#4A5230] mb-2 flex items-center gap-1.5">
                     Special Instructions
                   </p>
-                  <p className="text-sm text-[#0F2A2E] leading-relaxed">
+                  <p className="text-sm text-[#25291E] leading-relaxed">
                     {clientInformation.request_info}
                   </p>
                 </div>
               )}
 
               {/* Group Configuration */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-[#E4DCCB]">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-[#DDE2CC]">
 
                 {/* Travellers Section */}
                 <div className="space-y-3">
-                  <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#6B6459] flex items-center gap-2">
-                    <Users className="w-4 h-4 text-[#E8772E]" /> Travellers
+                  <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#5E6352] flex items-center gap-2">
+                    <Users className="w-4 h-4 text-[#50583A]" /> Travellers
                   </h4>
                   {clientInformation?.travellers?.length > 0 ? (
                     <div className="space-y-2">
                       {clientInformation.travellers.map((item, idx) => (
                         <div
                           key={idx}
-                          className="flex items-center justify-between p-3 rounded-xl bg-[#F6F1E7]/60 border border-[#E4DCCB] hover:border-[#E8772E]/40 transition-colors"
+                          className="flex items-center justify-between p-3 rounded-xl bg-[#F4F6EC]/60 border border-[#DDE2CC] hover:border-[#50583A]/40 transition-colors"
                         >
                           <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-lg bg-[#FCE9DA] flex items-center justify-center">
-                              <Users className="w-4 h-4 text-[#B34F12]" />
+                            <div className="w-8 h-8 rounded-lg bg-[#E5EBCF] flex items-center justify-center">
+                              <Users className="w-4 h-4 text-[#3C4330]" />
                             </div>
                             <div>
-                              <p className="text-sm font-bold text-[#0F2A2E]">{item.age_category}</p>
-                              <p className="text-[11px] text-[#6B6459]">{item.is_resident ? "Resident" : "Non-Resident"}</p>
+                              <p className="text-sm font-bold text-[#25291E]">{item.age_category}</p>
+                              <p className="text-[11px] text-[#5E6352]">{item.is_resident ? "Resident" : "Non-Resident"}</p>
                             </div>
                           </div>
-                          <span className="px-3 py-1 rounded-lg bg-[#FCE9DA] text-[#B34F12] text-xs font-bold font-mono border border-[#E8772E]/25">
+                          <span className="px-3 py-1 rounded-lg bg-[#E5EBCF] text-[#3C4330] text-xs font-bold font-mono border border-[#50583A]/25">
                             x{item.number}
                           </span>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-xs text-[#6B6459] italic bg-[#F6F1E7]/60 p-3 rounded-xl border border-[#E4DCCB]">
+                    <p className="text-xs text-[#5E6352] italic bg-[#F4F6EC]/60 p-3 rounded-xl border border-[#DDE2CC]">
                       No traveler composition details provided.
                     </p>
                   )}
@@ -316,30 +316,30 @@ export default function PreviewClientInformationGlobal() {
 
                 {/* Rooms Section */}
                 <div className="space-y-3">
-                  <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#6B6459] flex items-center gap-2">
-                    <BedDouble className="w-4 h-4 text-[#F2B544]" /> Rooms
+                  <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#5E6352] flex items-center gap-2">
+                    <BedDouble className="w-4 h-4 text-[#C9D49A]" /> Rooms
                   </h4>
                   {clientInformation?.room_selected?.length > 0 ? (
                     <div className="space-y-2">
                       {clientInformation.room_selected.map((room, idx) => (
                         <div
                           key={idx}
-                          className="flex items-center justify-between p-3 rounded-xl bg-[#F6F1E7]/60 border border-[#E4DCCB] hover:border-[#F2B544]/50 transition-colors"
+                          className="flex items-center justify-between p-3 rounded-xl bg-[#F4F6EC]/60 border border-[#DDE2CC] hover:border-[#C9D49A]/50 transition-colors"
                         >
                           <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-lg bg-[#FDF4DD] flex items-center justify-center">
-                              <BedDouble className="w-4 h-4 text-[#7A4E08]" />
+                            <div className="w-8 h-8 rounded-lg bg-[#F1F4E4] flex items-center justify-center">
+                              <BedDouble className="w-4 h-4 text-[#4A5230]" />
                             </div>
-                            <p className="text-sm font-bold text-[#0F2A2E]">{room.label}</p>
+                            <p className="text-sm font-bold text-[#25291E]">{room.label}</p>
                           </div>
-                          <span className="px-3 py-1 rounded-lg bg-[#FDF4DD] text-[#7A4E08] text-xs font-bold font-mono border border-[#F2B544]/30">
+                          <span className="px-3 py-1 rounded-lg bg-[#F1F4E4] text-[#4A5230] text-xs font-bold font-mono border border-[#C9D49A]/30">
                             x{room.number}
                           </span>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-xs text-[#6B6459] italic bg-[#F6F1E7]/60 p-3 rounded-xl border border-[#E4DCCB]">
+                    <p className="text-xs text-[#5E6352] italic bg-[#F4F6EC]/60 p-3 rounded-xl border border-[#DDE2CC]">
                       No room allocation details specified.
                     </p>
                   )}
@@ -354,12 +354,12 @@ export default function PreviewClientInformationGlobal() {
         <div className="flex justify-end pt-4 pb-8">
           <button
             onClick={() => navigate(`${navigateHelper}/itinerary/create/${clientId}`)}
-            className="group relative inline-flex items-center justify-center gap-3 px-8 py-4 bg-[#E8772E] text-[#0F2A2E] font-semibold text-sm
-                       shadow-lg shadow-[#E8772E]/25 transition-all duration-300
-                       hover:bg-[#D4661F] hover:shadow-xl hover:shadow-[#E8772E]/30 hover:-translate-y-0.5
-                       active:bg-[#B34F12] active:text-white active:translate-y-0 active:scale-[0.99]
+            className="group relative inline-flex items-center justify-center gap-3 px-8 py-4 bg-[#50583A] text-white font-semibold text-sm
+                       shadow-lg shadow-[#50583A]/25 transition-all duration-300
+                       hover:bg-[#434A30] hover:shadow-xl hover:shadow-[#50583A]/30 hover:-translate-y-0.5
+                       active:bg-[#3C4330] active:text-white active:translate-y-0 active:scale-[0.99]
                        overflow-hidden cursor-pointer
-                       focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+                       focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
           >
             <Sparkles className="w-4 h-4 relative z-10 transition-transform duration-300 group-hover:rotate-12" />
             <span className="relative z-10">All Clear. Create Safari Quote</span>

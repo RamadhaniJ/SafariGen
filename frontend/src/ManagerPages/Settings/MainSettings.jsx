@@ -54,11 +54,11 @@ export default function MainManagerSettingPage() {
   const activeTabData = TABS.find((t) => t.id === activeTab);
 
   return (
-    <div className="min-h-screen bg-[#F6F1E7] text-[#0F2A2E] font-sans selection:bg-[#E8772E] selection:text-[#0F2A2E] relative overflow-x-hidden">
+    <div className="min-h-screen bg-[#F4F6EC] text-[#25291E] font-sans selection:bg-[#50583A] selection:text-white relative overflow-x-hidden">
 
       {/* Ambient brand washes */}
-      <div className="pointer-events-none fixed -top-40 -right-40 w-[520px] h-[520px] bg-[#E8772E]/10 blur-[150px] rounded-full" />
-      <div className="pointer-events-none fixed -bottom-40 -left-40 w-[520px] h-[520px] bg-[#F2B544]/12 blur-[150px] rounded-full" />
+      <div className="pointer-events-none fixed -top-40 -right-40 w-[520px] h-[520px] bg-[#50583A]/10 blur-[150px] rounded-full" />
+      <div className="pointer-events-none fixed -bottom-40 -left-40 w-[520px] h-[520px] bg-[#C9D49A]/12 blur-[150px] rounded-full" />
 
       <div className="max-w-5xl mx-auto relative z-10 px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
 
@@ -66,14 +66,14 @@ export default function MainManagerSettingPage() {
         <div className="space-y-3">
 
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-[#E8772E] flex items-center justify-center shadow-md shadow-[#E8772E]/25 shrink-0">
-              <Settings className="w-5 h-5 text-[#0F2A2E]" />
+            <div className="w-11 h-11 rounded-2xl bg-[#50583A] flex items-center justify-center shadow-md shadow-[#50583A]/25 shrink-0">
+              <Settings className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F2A2E]">
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#25291E]">
                 Manager settings
               </h1>
-              <p className="text-sm text-[#6B6459] mt-0.5">
+              <p className="text-sm text-[#5E6352] mt-0.5">
                 Manage your account, notifications, referrals, and personalization.
               </p>
             </div>
@@ -81,7 +81,7 @@ export default function MainManagerSettingPage() {
         </div>
 
         {/* ── Tab navigation ── */}
-        <div className="bg-white border border-[#E4DCCB] p-2 shadow-[0_1px_2px_rgba(15,42,46,0.04)]">
+        <div className="bg-white border border-[#DDE2CC] p-2 shadow-[0_1px_2px_rgba(15,42,46,0.04)]">
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
 
             {TABS.map((tab) => {
@@ -93,10 +93,10 @@ export default function MainManagerSettingPage() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`group relative flex items-center justify-center gap-2 px-3 py-3 rounded-md text-xs font-bold transition-all duration-300 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E] ${
+                  className={`group relative flex items-center justify-center gap-2 px-3 py-3 rounded-md text-xs font-bold transition-all duration-300 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A] ${
                     isActive
-                      ? "bg-[#E8772E] text-[#0F2A2E] shadow-md shadow-[#E8772E]/25"
-                      : "bg-transparent text-[#6B6459] hover:bg-[#F6F1E7] hover:text-[#0F2A2E]"
+                      ? "bg-[#50583A] text-white shadow-md shadow-[#50583A]/25"
+                      : "bg-transparent text-[#5E6352] hover:bg-[#F4F6EC] hover:text-white"
                   }`}
                 >
                   <Icon
@@ -108,7 +108,7 @@ export default function MainManagerSettingPage() {
 
                   {/* Active dot */}
                   {isActive && (
-                    <span className="hidden sm:block w-1.5 h-1.5 rounded-full bg-[#0F2A2E] shrink-0" />
+                    <span className="hidden sm:block w-1.5 h-1.5 rounded-full bg-[#25291E] shrink-0" />
                   )}
                 </button>
               );

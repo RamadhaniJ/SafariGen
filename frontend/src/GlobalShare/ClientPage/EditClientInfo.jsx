@@ -122,27 +122,27 @@ export default function EditClientInfoComponentGlobal({
     };
 
     return (
-        <div className="fixed inset-0 z-50 bg-[#0F2A2E]/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-            <div className="bg-white border border-[#E4DCCB] rounded-2xl p-6 max-w-xl w-full shadow-[0_20px_60px_-15px_rgba(15,42,46,0.3)] space-y-6 my-8 overflow-y-auto max-h-screen animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 bg-[#25291E]/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
+            <div className="bg-white border border-[#DDE2CC] rounded-2xl p-6 max-w-xl w-full shadow-[0_20px_60px_-15px_rgba(15,42,46,0.3)] space-y-6 my-8 overflow-y-auto max-h-screen animate-in zoom-in-95 duration-200">
 
                 {/* ── Header ───────────────────────────────────── */}
-                <div className="flex items-center justify-between border-b border-[#E4DCCB] pb-4">
+                <div className="flex items-center justify-between border-b border-[#DDE2CC] pb-4">
                     <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-xl bg-[#FCE9DA] flex items-center justify-center">
-                            <Edit3 className="w-4 h-4 text-[#B34F12]" />
+                        <div className="w-9 h-9 rounded-xl bg-[#E5EBCF] flex items-center justify-center">
+                            <Edit3 className="w-4 h-4 text-[#3C4330]" />
                         </div>
                         <div>
-                            <h3 className="text-base font-bold text-[#0F2A2E]">
+                            <h3 className="text-base font-bold text-[#25291E]">
                                 Edit client information
                             </h3>
-                            <p className="text-xs text-[#6B6459]">
+                            <p className="text-xs text-[#5E6352]">
                                 Update personal and source profile details.
                             </p>
                         </div>
                     </div>
                     <button
                         onClick={onClose}
-                        className="text-[#6B6459] hover:text-[#0F2A2E] p-1.5 rounded-lg hover:bg-[#F6F1E7] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+                        className="text-[#5E6352] hover:text-[#25291E] p-1.5 rounded-lg hover:bg-[#F4F6EC] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
                         aria-label="Close"
                     >
                         <X className="w-5 h-5" />
@@ -153,74 +153,74 @@ export default function EditClientInfoComponentGlobal({
 
                     {/* Salutation */}
                     <div>
-                        <label className="block text-xs font-semibold text-[#0F2A2E]/80 uppercase tracking-widest mb-1.5">
-                            Salutation <span className="text-[#B34F12]">*</span>
+                        <label className="block text-xs font-semibold text-[#25291E]/80 uppercase tracking-widest mb-1.5">
+                            Salutation <span className="text-[#3C4330]">*</span>
                         </label>
                         <div className="relative">
                             <select
                                 required
                                 value={salutation}
                                 onChange={(e) => setSalutation(e.target.value)}
-                                className="w-full bg-white border border-[#E4DCCB] rounded-xl px-4 py-3 text-sm text-[#0F2A2E] focus:outline-none focus:border-[#E8772E] focus:ring-2 focus:ring-[#E8772E]/20 transition-all appearance-none cursor-pointer"
+                                className="w-full bg-white border border-[#DDE2CC] rounded-xl px-4 py-3 text-sm text-[#25291E] focus:outline-none focus:border-[#50583A] focus:ring-2 focus:ring-[#50583A]/20 transition-all appearance-none cursor-pointer"
                             >
                                 <option value="" disabled>Select salutation…</option>
                                 {SALUTATIONS.map((s) => (
                                     <option key={s} value={s}>{s}</option>
                                 ))}
                             </select>
-                            <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6459] pointer-events-none" />
+                            <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5E6352] pointer-events-none" />
                         </div>
                     </div>
 
                     {/* Names */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-xs font-semibold text-[#0F2A2E]/80 uppercase tracking-widest mb-1.5">
-                                First name <span className="text-[#B34F12]">*</span>
+                            <label className="block text-xs font-semibold text-[#25291E]/80 uppercase tracking-widest mb-1.5">
+                                First name <span className="text-[#3C4330]">*</span>
                             </label>
                             <input
                                 type="text"
                                 value={fName}
                                 onChange={(e) => setFName(e.target.value)}
                                 required
-                                className="w-full bg-white border border-[#E4DCCB] rounded-xl px-4 py-3 text-sm text-[#0F2A2E] focus:outline-none focus:border-[#E8772E] focus:ring-2 focus:ring-[#E8772E]/20 transition-all"
+                                className="w-full bg-white border border-[#DDE2CC] rounded-xl px-4 py-3 text-sm text-[#25291E] focus:outline-none focus:border-[#50583A] focus:ring-2 focus:ring-[#50583A]/20 transition-all"
                             />
                         </div>
                         <div>
-                            <label className="block text-xs font-semibold text-[#0F2A2E]/80 uppercase tracking-widest mb-1.5">
-                                Last name <span className="text-[#B34F12]">*</span>
+                            <label className="block text-xs font-semibold text-[#25291E]/80 uppercase tracking-widest mb-1.5">
+                                Last name <span className="text-[#3C4330]">*</span>
                             </label>
                             <input
                                 type="text"
                                 value={lName}
                                 onChange={(e) => setLName(e.target.value)}
                                 required
-                                className="w-full bg-white border border-[#E4DCCB] rounded-xl px-4 py-3 text-sm text-[#0F2A2E] focus:outline-none focus:border-[#E8772E] focus:ring-2 focus:ring-[#E8772E]/20 transition-all"
+                                className="w-full bg-white border border-[#DDE2CC] rounded-xl px-4 py-3 text-sm text-[#25291E] focus:outline-none focus:border-[#50583A] focus:ring-2 focus:ring-[#50583A]/20 transition-all"
                             />
                         </div>
                     </div>
 
                     {/* Email */}
                     <div>
-                        <label className="block text-xs font-semibold text-[#0F2A2E]/80 uppercase tracking-widest mb-1.5">
-                            Email address <span className="text-[#B34F12]">*</span>
+                        <label className="block text-xs font-semibold text-[#25291E]/80 uppercase tracking-widest mb-1.5">
+                            Email address <span className="text-[#3C4330]">*</span>
                         </label>
                         <input
                             type="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             required
-                            className="w-full bg-white border border-[#E4DCCB] rounded-xl px-4 py-3 text-sm text-[#0F2A2E] focus:outline-none focus:border-[#E8772E] focus:ring-2 focus:ring-[#E8772E]/20 transition-all"
+                            className="w-full bg-white border border-[#DDE2CC] rounded-xl px-4 py-3 text-sm text-[#25291E] focus:outline-none focus:border-[#50583A] focus:ring-2 focus:ring-[#50583A]/20 transition-all"
                         />
                     </div>
 
                     {/* Country autocomplete */}
                     <div className="relative" ref={countryRef}>
-                        <label className="block text-xs font-semibold text-[#0F2A2E]/80 uppercase tracking-widest mb-1.5">
-                            Country <span className="text-[#B34F12]">*</span>
+                        <label className="block text-xs font-semibold text-[#25291E]/80 uppercase tracking-widest mb-1.5">
+                            Country <span className="text-[#3C4330]">*</span>
                         </label>
                         <div className="relative group">
-                            <Globe className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6459] transition-colors group-focus-within:text-[#E8772E]" />
+                            <Globe className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5E6352] transition-colors group-focus-within:text-[#50583A]" />
                             <input
                                 type="text"
                                 value={country}
@@ -231,32 +231,32 @@ export default function EditClientInfoComponentGlobal({
                                 onFocus={() => setIsCountryOpen(true)}
                                 required
                                 placeholder="Search or select country..."
-                                className="w-full bg-white border border-[#E4DCCB] rounded-xl pl-11 pr-10 py-3 text-sm text-[#0F2A2E] placeholder:text-[#6B6459]/50 focus:outline-none focus:border-[#E8772E] focus:ring-2 focus:ring-[#E8772E]/20 transition-all"
+                                className="w-full bg-white border border-[#DDE2CC] rounded-xl pl-11 pr-10 py-3 text-sm text-[#25291E] placeholder:text-[#5E6352]/50 focus:outline-none focus:border-[#50583A] focus:ring-2 focus:ring-[#50583A]/20 transition-all"
                             />
                             <ChevronDown
-                                className={`absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6459] transition-transform duration-200 pointer-events-none ${
+                                className={`absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5E6352] transition-transform duration-200 pointer-events-none ${
                                     isCountryOpen ? "rotate-180" : ""
                                 }`}
                             />
                         </div>
 
                         {isCountryOpen && (
-                            <ul className="absolute z-30 w-full mt-1.5 bg-white border border-[#E4DCCB] rounded-xl max-h-48 overflow-y-auto shadow-[0_12px_32px_-8px_rgba(15,42,46,0.18)] py-1">
+                            <ul className="absolute z-30 w-full mt-1.5 bg-white border border-[#DDE2CC] rounded-xl max-h-48 overflow-y-auto shadow-[0_12px_32px_-8px_rgba(15,42,46,0.18)] py-1">
                                 {filteredCountries.length > 0 ? (
                                     filteredCountries.map((c) => (
                                         <li
                                             key={c}
                                             onClick={() => handleSelectCountry(c)}
-                                            className="px-4 py-2 text-sm text-[#0F2A2E] hover:bg-[#FCE9DA] hover:text-[#B34F12] cursor-pointer transition-colors flex items-center justify-between"
+                                            className="px-4 py-2 text-sm text-[#25291E] hover:bg-[#E5EBCF] hover:text-[#3C4330] cursor-pointer transition-colors flex items-center justify-between"
                                         >
                                             <span>{c}</span>
                                             {c === country && (
-                                                <CheckCircle2 className="w-4 h-4 text-[#E8772E]" />
+                                                <CheckCircle2 className="w-4 h-4 text-[#50583A]" />
                                             )}
                                         </li>
                                     ))
                                 ) : (
-                                    <li className="px-4 py-2.5 text-xs text-[#6B6459] italic">
+                                    <li className="px-4 py-2.5 text-xs text-[#5E6352] italic">
                                         No country found
                                     </li>
                                 )}
@@ -266,31 +266,31 @@ export default function EditClientInfoComponentGlobal({
 
                     {/* Phone */}
                     <div>
-                        <label className="block text-xs font-semibold text-[#0F2A2E]/80 uppercase tracking-widest mb-1.5">
-                            Phone number <span className="text-[#B34F12]">*</span>
+                        <label className="block text-xs font-semibold text-[#25291E]/80 uppercase tracking-widest mb-1.5">
+                            Phone number <span className="text-[#3C4330]">*</span>
                         </label>
                         <div className="relative group">
-                            <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6459] transition-colors group-focus-within:text-[#E8772E]" />
+                            <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5E6352] transition-colors group-focus-within:text-[#50583A]" />
                             <input
                                 type="tel"
                                 value={phone}
                                 onChange={(e) => setPhone(e.target.value)}
                                 required
                                 placeholder="+1 234 567 8900"
-                                className="w-full bg-white border border-[#E4DCCB] rounded-xl pl-11 pr-4 py-3 text-sm text-[#0F2A2E] placeholder:text-[#6B6459]/50 focus:outline-none focus:border-[#E8772E] focus:ring-2 focus:ring-[#E8772E]/20 transition-all"
+                                className="w-full bg-white border border-[#DDE2CC] rounded-xl pl-11 pr-4 py-3 text-sm text-[#25291E] placeholder:text-[#5E6352]/50 focus:outline-none focus:border-[#50583A] focus:ring-2 focus:ring-[#50583A]/20 transition-all"
                             />
                         </div>
                     </div>
 
                     {/* Company Selection */}
                     <div className="space-y-1.5">
-                        <label className="block text-xs font-semibold text-[#0F2A2E]/80 uppercase tracking-wider">
-                            Company for this Client <span className="text-[#B34F12]">*</span>
+                        <label className="block text-xs font-semibold text-[#25291E]/80 uppercase tracking-wider">
+                            Company for this Client <span className="text-[#3C4330]">*</span>
                         </label>
 
                         {loadingCompanies ? (
-                            <div className="flex items-center justify-center p-4 border border-dashed border-[#E4DCCB] bg-[#F6F1E7]/50 rounded-xl">
-                                <span className="text-sm text-[#6B6459] animate-pulse">
+                            <div className="flex items-center justify-center p-4 border border-dashed border-[#DDE2CC] bg-[#F4F6EC]/50 rounded-xl">
+                                <span className="text-sm text-[#5E6352] animate-pulse">
                                     Loading companies...
                                 </span>
                             </div>
@@ -308,21 +308,21 @@ export default function EditClientInfoComponentGlobal({
                                             }}
                                             className={`flex items-center gap-3 p-3 rounded-xl border text-left transition-all duration-200 ${
                                                 isSelected
-                                                    ? "border-[#E8772E] bg-[#E8772E]/5 ring-1 ring-[#E8772E]"
-                                                    : "border-[#E4DCCB] hover:border-[#E8772E]/50 hover:bg-[#F6F1E7]/60"
+                                                    ? "border-[#50583A] bg-[#50583A]/5 ring-1 ring-[#50583A]"
+                                                    : "border-[#DDE2CC] hover:border-[#50583A]/50 hover:bg-[#F4F6EC]/60"
                                             }`}
                                         >
                                             <img
                                                 src={comp.logo || "https://via.placeholder.com/32?text=C"}
                                                 alt={comp.name}
                                                 loading="lazy"
-                                                className="w-8 h-8 rounded-full object-cover border border-[#E4DCCB] bg-white shrink-0"
+                                                className="w-8 h-8 rounded-full object-cover border border-[#DDE2CC] bg-white shrink-0"
                                             />
-                                            <span className="flex-1 text-sm font-medium text-[#0F2A2E] truncate">
+                                            <span className="flex-1 text-sm font-medium text-[#25291E] truncate">
                                                 {comp.name}
                                             </span>
                                             {isSelected && (
-                                                <CheckCircle2 className="w-5 h-5 text-[#E8772E] shrink-0" />
+                                                <CheckCircle2 className="w-5 h-5 text-[#50583A] shrink-0" />
                                             )}
                                         </button>
                                     );
@@ -345,8 +345,8 @@ export default function EditClientInfoComponentGlobal({
 
                     {/* Source */}
                     <div>
-                        <label className="block text-xs font-semibold text-[#0F2A2E]/80 uppercase tracking-widest mb-1.5">
-                            Source <span className="text-[#B34F12]">*</span>
+                        <label className="block text-xs font-semibold text-[#25291E]/80 uppercase tracking-widest mb-1.5">
+                            Source <span className="text-[#3C4330]">*</span>
                         </label>
                         <div className="grid grid-cols-2 gap-2">
                             {SOURCE_OPTIONS.map((src) => {
@@ -358,20 +358,20 @@ export default function EditClientInfoComponentGlobal({
                                         onClick={() => setSource(src)}
                                         className={`flex items-center justify-between p-3 rounded-xl border text-left transition-all cursor-pointer ${
                                             isSelected
-                                                ? "bg-[#FCE9DA] border-[#E8772E]/60 text-[#0F2A2E] shadow-sm shadow-[#E8772E]/10 ring-1 ring-[#E8772E]/30"
-                                                : "bg-white border-[#E4DCCB] text-[#6B6459] hover:border-[#0F2A2E]/25 hover:text-[#0F2A2E] hover:bg-[#F6F1E7]/60"
+                                                ? "bg-[#E5EBCF] border-[#50583A]/60 text-[#25291E] shadow-sm shadow-[#50583A]/10 ring-1 ring-[#50583A]/30"
+                                                : "bg-white border-[#DDE2CC] text-[#5E6352] hover:border-[#25291E]/25 hover:text-[#25291E] hover:bg-[#F4F6EC]/60"
                                         }`}
                                     >
                                         <span className="text-xs font-semibold">{src}</span>
                                         <div
                                             className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center transition-colors shrink-0 ${
                                                 isSelected
-                                                    ? "border-[#E8772E] bg-[#E8772E]"
-                                                    : "border-[#E4DCCB] bg-white"
+                                                    ? "border-[#50583A] bg-[#50583A]"
+                                                    : "border-[#DDE2CC] bg-white"
                                             }`}
                                         >
                                             {isSelected && (
-                                                <div className="w-1 h-1 rounded-full bg-[#0F2A2E]" />
+                                                <div className="w-1 h-1 rounded-full bg-[#25291E]" />
                                             )}
                                         </div>
                                     </button>
@@ -381,25 +381,25 @@ export default function EditClientInfoComponentGlobal({
                     </div>
 
                     {/* Actions */}
-                    <div className="pt-4 flex items-center justify-end gap-3 border-t border-[#E4DCCB]">
+                    <div className="pt-4 flex items-center justify-end gap-3 border-t border-[#DDE2CC]">
                         <button
                             type="button"
                             onClick={onClose}
                             disabled={isEditing}
-                            className="px-4 py-2.5 text-xs font-semibold text-[#0F2A2E] bg-white border border-[#E4DCCB] hover:bg-[#F6F1E7] rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+                            className="px-4 py-2.5 text-xs font-semibold text-[#25291E] bg-white border border-[#DDE2CC] hover:bg-[#F4F6EC] rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={isEditing}
-                            className="px-5 py-2.5 text-xs font-semibold text-[#0F2A2E] bg-[#E8772E] rounded-xl transition-all
-                                       hover:bg-[#D4661F] shadow-lg shadow-[#E8772E]/25
-                                       hover:shadow-xl hover:shadow-[#E8772E]/30 hover:-translate-y-0.5
-                                       active:bg-[#B34F12] active:text-white active:translate-y-0 active:scale-[0.99]
-                                       disabled:bg-[#E9E3D6] disabled:text-[#A39C8F] disabled:shadow-none disabled:translate-y-0 disabled:cursor-not-allowed
+                            className="px-5 py-2.5 text-xs font-semibold text-white bg-[#50583A] rounded-xl transition-all
+                                       hover:bg-[#434A30] shadow-lg shadow-[#50583A]/25
+                                       hover:shadow-xl hover:shadow-[#50583A]/30 hover:-translate-y-0.5
+                                       active:bg-[#3C4330] active:text-white active:translate-y-0 active:scale-[0.99]
+                                       disabled:bg-[#E7EBDA] disabled:text-[#9A9F8C] disabled:shadow-none disabled:translate-y-0 disabled:cursor-not-allowed
                                        cursor-pointer
-                                       focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+                                       focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
                         >
                             {isEditing ? "Saving changes..." : "Save changes"}
                         </button>

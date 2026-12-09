@@ -114,7 +114,7 @@ export default function InvitationComponentGlobal() {
       id: "threads",
       label: "Threads",
       icon: ThreadsIcon,
-      color: "bg-[#F6F1E7] text-[#0F2A2E] border-[#E4DCCB]",
+      color: "bg-[#F4F6EC] text-[#25291E] border-[#DDE2CC]",
       href: `https://www.threads.net/intent/post?text=${fullText}`,
     },
     {
@@ -137,7 +137,7 @@ export default function InvitationComponentGlobal() {
       id: "tiktok",
       label: "TikTok",
       icon: TikTokIcon,
-      color: "bg-[#F6F1E7] text-[#0F2A2E] border-[#E4DCCB]",
+      color: "bg-[#F4F6EC] text-[#25291E] border-[#DDE2CC]",
       // TikTok has no direct share URL — copy and open
       onClick: async () => {
         await navigator.clipboard.writeText(
@@ -168,44 +168,44 @@ export default function InvitationComponentGlobal() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F6F1E7] text-[#0F2A2E] font-sans selection:bg-[#E8772E] selection:text-[#0F2A2E] relative overflow-x-hidden">
+    <div className="min-h-screen bg-[#F4F6EC] text-[#25291E] font-sans selection:bg-[#50583A] selection:text-white relative overflow-x-hidden">
 
       {/* Ambient brand washes */}
-      <div className="pointer-events-none fixed -top-40 -right-40 w-[520px] h-[520px] bg-[#E8772E]/10 blur-[150px] rounded-full" />
-      <div className="pointer-events-none fixed -bottom-40 -left-40 w-[520px] h-[520px] bg-[#F2B544]/12 blur-[150px] rounded-full" />
+      <div className="pointer-events-none fixed -top-40 -right-40 w-[520px] h-[520px] bg-[#50583A]/10 blur-[150px] rounded-full" />
+      <div className="pointer-events-none fixed -bottom-40 -left-40 w-[520px] h-[520px] bg-[#C9D49A]/12 blur-[150px] rounded-full" />
 
       <div className="max-w-2xl relative z-10 space-y-8">
 
         {/* ── Header ── */}
         <div className="space-y-3">
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F2A2E]">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#25291E]">
             Invite friends, earn rewards
           </h1>
-          <p className="text-sm text-[#6B6459] max-w-lg leading-relaxed">
+          <p className="text-sm text-[#5E6352] max-w-lg leading-relaxed">
             Share your unique invite code with friends. When they join SafariGen
             and start planning, you both earn rewards.
           </p>
         </div>
 
         {/* ── Hero card ── */}
-        <div className="relative overflow-hidden bg-[#0F2A2E] border border-[#E4DCCB]/15  p-6 sm:p-8 shadow-[0_20px_50px_-20px_rgba(15,42,46,0.4)]">
+        <div className="relative overflow-hidden bg-[#25291E] border border-[#DDE2CC]/15  p-6 sm:p-8 shadow-[0_20px_50px_-20px_rgba(15,42,46,0.4)]">
 
           {/* Ambient glows inside the dark card */}
-          <div className="pointer-events-none absolute -top-24 -left-20 w-56 h-56 bg-[#E8772E]/20 rounded-full blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -right-20 w-56 h-56 bg-[#F2B544]/12 rounded-full blur-3xl" />
+          <div className="pointer-events-none absolute -top-24 -left-20 w-56 h-56 bg-[#50583A]/20 rounded-full blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -right-20 w-56 h-56 bg-[#C9D49A]/12 rounded-full blur-3xl" />
 
           <div className="relative space-y-6">
 
             {/* Icon + title */}
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-[#E8772E] flex items-center justify-center shadow-md shadow-[#E8772E]/30">
-                <Gift className="w-5 h-5 text-[#0F2A2E]" />
+              <div className="w-11 h-11 rounded-2xl bg-[#50583A] flex items-center justify-center shadow-md shadow-[#50583A]/30">
+                <Gift className="w-5 h-5 text-white" />
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#F2B544]">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#C9D49A]">
                   Your invite code
                 </p>
-                <p className="text-xs text-[#F6F1E7]/70 mt-0.5">
+                <p className="text-xs text-[#F4F6EC]/70 mt-0.5">
                   Share it with friends to earn {inviteData.rewardCurrency}{" "}
                   {inviteData.rewardAmount}
                 </p>
@@ -214,17 +214,17 @@ export default function InvitationComponentGlobal() {
 
             {/* Code display */}
             <div className="relative">
-              <div className="flex items-center justify-between gap-3 bg-[#1C3B40] border border-[#E4DCCB]/20  px-5 py-4">
-                <code className="font-mono text-lg sm:text-xl font-black text-[#F2B544] tracking-wider truncate">
+              <div className="flex items-center justify-between gap-3 bg-[#343A2A] border border-[#DDE2CC]/20  px-5 py-4">
+                <code className="font-mono text-lg sm:text-xl font-black text-[#C9D49A] tracking-wider truncate">
                   {inviteData.inviteCode}
                 </code>
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E] ${
+                  className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A] ${
                     copied
                       ? "bg-[#E3F1E8] text-[#1E5A3B] border border-[#1E5A3B]/25"
-                      : "bg-[#E8772E] text-[#0F2A2E] border border-[#E8772E] hover:bg-[#D4661F] active:bg-[#B34F12] active:text-white"
+                      : "bg-[#50583A] text-white border border-[#50583A] hover:bg-[#434A30] active:bg-[#3C4330] active:text-white"
                   }`}
                 >
                   {copied ? (
@@ -247,11 +247,11 @@ export default function InvitationComponentGlobal() {
               <button
                 type="button"
                 onClick={handleShare}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5  bg-[#E8772E] text-[#0F2A2E] text-sm font-bold
-                           shadow-lg shadow-[#E8772E]/25 transition-all duration-300
-                           hover:bg-[#D4661F] hover:shadow-xl hover:shadow-[#E8772E]/30 hover:-translate-y-0.5
-                           active:bg-[#B34F12] active:text-white active:translate-y-0 active:scale-[0.99]
-                           focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5  bg-[#50583A] text-white text-sm font-bold
+                           shadow-lg shadow-[#50583A]/25 transition-all duration-300
+                           hover:bg-[#434A30] hover:shadow-xl hover:shadow-[#50583A]/30 hover:-translate-y-0.5
+                           active:bg-[#3C4330] active:text-white active:translate-y-0 active:scale-[0.99]
+                           focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
               >
                 <Share2 className="w-4 h-4" />
                 Share invite
@@ -260,11 +260,11 @@ export default function InvitationComponentGlobal() {
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5  bg-transparent border border-[#E4DCCB]/25 text-[#F6F1E7] text-sm font-bold
+                className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5  bg-transparent border border-[#DDE2CC]/25 text-[#F4F6EC] text-sm font-bold
                            transition-all duration-300
-                           hover:bg-[#1C3B40] hover:border-[#E4DCCB]/40
+                           hover:bg-[#343A2A] hover:border-[#DDE2CC]/40
                            active:scale-[0.99]
-                           focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+                           focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
               >
                 <Link2 className="w-4 h-4" />
                 Copy link
@@ -275,31 +275,31 @@ export default function InvitationComponentGlobal() {
 
         {/* ── Stats cards ── */}
         <div className="grid grid-cols-2 gap-4">
-          <div className="bg-white border border-[#E4DCCB]  p-5 shadow-[0_1px_2px_rgba(15,42,46,0.04)]">
+          <div className="bg-white border border-[#DDE2CC]  p-5 shadow-[0_1px_2px_rgba(15,42,46,0.04)]">
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-9 h-9 bg-[#FCE9DA] flex items-center justify-center">
-                <Users className="w-4 h-4 text-[#B34F12]" />
+              <div className="w-9 h-9 bg-[#E5EBCF] flex items-center justify-center">
+                <Users className="w-4 h-4 text-[#3C4330]" />
               </div>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[#6B6459]">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#5E6352]">
                 Friends joined
               </span>
             </div>
-            <p className="text-2xl font-black text-[#0F2A2E] tabular-nums">
+            <p className="text-2xl font-black text-[#25291E] tabular-nums">
               {inviteData.joinedCount}
             </p>
           </div>
 
-          <div className="bg-white border border-[#E4DCCB]  p-5 shadow-[0_1px_2px_rgba(15,42,46,0.04)]">
+          <div className="bg-white border border-[#DDE2CC]  p-5 shadow-[0_1px_2px_rgba(15,42,46,0.04)]">
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-9 h-9 bg-[#FDF4DD] flex items-center justify-center">
-                <Trophy className="w-4 h-4 text-[#7A4E08]" />
+              <div className="w-9 h-9 bg-[#F1F4E4] flex items-center justify-center">
+                <Trophy className="w-4 h-4 text-[#4A5230]" />
               </div>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[#6B6459]">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#5E6352]">
                 Total earned
               </span>
             </div>
-            <p className="text-2xl font-black text-[#0F2A2E] tabular-nums">
-              <span className="text-xs font-bold text-[#6B6459] mr-1">
+            <p className="text-2xl font-black text-[#25291E] tabular-nums">
+              <span className="text-xs font-bold text-[#5E6352] mr-1">
                 {inviteData.rewardCurrency}
               </span>
               {inviteData.totalEarned}
@@ -308,12 +308,12 @@ export default function InvitationComponentGlobal() {
         </div>
 
         {/* ── How it works ── */}
-        <div className="bg-white border border-[#E4DCCB]  p-6 shadow-[0_1px_2px_rgba(15,42,46,0.04)] space-y-4">
-          <div className="flex items-center gap-2 pb-3 border-b border-[#E4DCCB]">
-            <div className="w-8 h-8 bg-[#FCE9DA] flex items-center justify-center">
-              <Sparkles className="w-3.5 h-3.5 text-[#B34F12]" />
+        <div className="bg-white border border-[#DDE2CC]  p-6 shadow-[0_1px_2px_rgba(15,42,46,0.04)] space-y-4">
+          <div className="flex items-center gap-2 pb-3 border-b border-[#DDE2CC]">
+            <div className="w-8 h-8 bg-[#E5EBCF] flex items-center justify-center">
+              <Sparkles className="w-3.5 h-3.5 text-[#3C4330]" />
             </div>
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-[#0F2A2E]">
+            <h3 className="text-[11px] font-bold uppercase tracking-widest text-[#25291E]">
               How it works
             </h3>
           </div>
@@ -325,10 +325,10 @@ export default function InvitationComponentGlobal() {
               "You both get rewarded instantly",
             ].map((step, i) => (
               <div key={i} className="flex items-start gap-3">
-                <span className="w-6 h-6 l bg-[#FCE9DA] text-[#B34F12] text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-6 h-6 l bg-[#E5EBCF] text-[#3C4330] text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                   {i + 1}
                 </span>
-                <p className="text-sm text-[#6B6459] leading-relaxed">{step}</p>
+                <p className="text-sm text-[#5E6352] leading-relaxed">{step}</p>
               </div>
             ))}
           </div>
@@ -340,26 +340,26 @@ export default function InvitationComponentGlobal() {
       {showSharePopup && (
         <div
           onClick={() => setShowSharePopup(false)}
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0F2A2E]/75 backdrop-blur-sm p-4 animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#25291E]/75 backdrop-blur-sm p-4 animate-in fade-in duration-200"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white border border-[#E4DCCB]  p-6 shadow-[0_20px_60px_-15px_rgba(15,42,46,0.3)] animate-in zoom-in-95 slide-in-from-bottom-4 duration-300"
+            className="w-full max-w-md bg-white border border-[#DDE2CC]  p-6 shadow-[0_20px_60px_-15px_rgba(15,42,46,0.3)] animate-in zoom-in-95 slide-in-from-bottom-4 duration-300"
           >
             {/* Header */}
             <div className="flex items-start justify-between gap-4 mb-6">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#6B6459]">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#5E6352]">
                   Share via
                 </p>
-                <h3 className="text-lg font-bold text-[#0F2A2E] mt-0.5">
+                <h3 className="text-lg font-bold text-[#25291E] mt-0.5">
                   Pick a channel
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowSharePopup(false)}
-                className="w-9 h-9 border border-[#E4DCCB] bg-white text-[#6B6459] hover:bg-[#F6F1E7] hover:text-[#0F2A2E] flex items-center justify-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+                className="w-9 h-9 border border-[#DDE2CC] bg-white text-[#5E6352] hover:bg-[#F4F6EC] hover:text-[#25291E] flex items-center justify-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />
@@ -377,7 +377,7 @@ export default function InvitationComponentGlobal() {
                     >
                       <Icon className="w-5 h-5" />
                     </span>
-                    <span className="text-[11px] font-bold text-[#0F2A2E]">
+                    <span className="text-[11px] font-bold text-[#25291E]">
                       {ch.label}
                     </span>
                   </>
@@ -390,7 +390,7 @@ export default function InvitationComponentGlobal() {
                       href={ch.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group flex flex-col items-center gap-2.5 p-3 rounded-2xl hover:bg-[#F6F1E7] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+                      className="group flex flex-col items-center gap-2.5 p-3 rounded-2xl hover:bg-[#F4F6EC] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
                     >
                       {content}
                     </a>
@@ -402,7 +402,7 @@ export default function InvitationComponentGlobal() {
                     key={ch.id}
                     type="button"
                     onClick={ch.onClick}
-                    className="group flex flex-col items-center gap-2.5 p-3 rounded-2xl hover:bg-[#F6F1E7] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+                    className="group flex flex-col items-center gap-2.5 p-3 rounded-2xl hover:bg-[#F4F6EC] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
                   >
                     {content}
                   </button>
@@ -411,8 +411,8 @@ export default function InvitationComponentGlobal() {
             </div>
 
             {/* Footer tip */}
-            <div className="mt-6 pt-4 border-t border-[#E4DCCB]">
-              <p className="text-[11px] text-[#6B6459] leading-relaxed text-center">
+            <div className="mt-6 pt-4 border-t border-[#DDE2CC]">
+              <p className="text-[11px] text-[#5E6352] leading-relaxed text-center">
                 Your invite code and link are included automatically when sharing.
               </p>
             </div>

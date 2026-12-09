@@ -65,8 +65,8 @@ export default function PreviewEditPage() {
 
   if (!data || !draft) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F6F1E7]">
-        <Loader2 className="h-6 w-6 animate-spin text-[#B34F12]" />
+      <div className="flex min-h-screen items-center justify-center bg-[#F4F6EC]">
+        <Loader2 className="h-6 w-6 animate-spin text-[#3C4330]" />
       </div>
     );
   }
@@ -92,25 +92,25 @@ export default function PreviewEditPage() {
   };
 
   return (
-    <div className="flex h-screen flex-col bg-[#F6F1E7] text-[#0F2A2E]">
+    <div className="flex h-screen flex-col bg-[#F4F6EC] text-[#25291E]">
       {/* top bar */}
-      <header className="flex flex-wrap items-center gap-3 border-b border-[#E4DCCB] bg-white px-4 py-3">
+      <header className="flex flex-wrap items-center gap-3 border-b border-[#DDE2CC] bg-white px-4 py-3">
         <button
           type="button"
           onClick={() => navigate(`${base}/quotes/editing/${clientId}/${versionId}`)}
-          className="inline-flex items-center gap-1.5 rounded-sm px-2 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#6B6459] hover:bg-[#F5F1E8] hover:text-[#0F2A2E]"
+          className="inline-flex items-center gap-1.5 rounded-sm px-2 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#5E6352] hover:bg-[#F5F1E8] hover:text-[#25291E]"
         >
           <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.5} /> Edit days
         </button>
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#B34F12]">Step 3 · Preview & Edit</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#3C4330]">Step 3 · Preview & Edit</p>
           <h1 className="truncate text-lg font-extrabold leading-tight">{draft.tour_title || "Your quote"}</h1>
         </div>
         <a
           href={guestUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-sm border border-[#E4DCCB] px-3 py-2 text-sm font-semibold hover:bg-[#F6F1E7]"
+          className="inline-flex items-center gap-1.5 rounded-sm border border-[#DDE2CC] px-3 py-2 text-sm font-semibold hover:bg-[#F4F6EC]"
         >
           <ExternalLink className="h-4 w-4" /> Open guest page
         </a>
@@ -120,7 +120,7 @@ export default function PreviewEditPage() {
             if (dirty && !window.confirm("You have changes that aren't saved. Leave without saving them?")) return;
             navigate(guestUrl);
           }}
-          className="inline-flex items-center gap-1.5 rounded-sm bg-[#E8772E] px-4 py-2 text-sm font-bold text-[#0F2A2E] shadow-sm hover:bg-[#F08A45]"
+          className="inline-flex items-center gap-1.5 rounded-sm bg-[#50583A] px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-[#F08A45]"
         >
           <Send className="h-4 w-4" /> Done, go to share
         </button>
@@ -128,22 +128,22 @@ export default function PreviewEditPage() {
 
       <div className="flex min-h-0 flex-1">
         {/* sections */}
-        <nav className="hidden w-56 shrink-0 overflow-y-auto border-r border-[#E4DCCB] bg-white p-2 md:block" aria-label="Sections">
-          <p className="px-2 pb-2 pt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#6B6459]">Sections</p>
+        <nav className="hidden w-56 shrink-0 overflow-y-auto border-r border-[#DDE2CC] bg-white p-2 md:block" aria-label="Sections">
+          <p className="px-2 pb-2 pt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#5E6352]">Sections</p>
           {sections.map((s) => (
             <button
               key={s.key}
               type="button"
               onClick={() => pick(s.key)}
               className={`mb-1 flex w-full items-start gap-2 rounded-sm px-2.5 py-2 text-left transition ${
-                s.key === section ? "bg-[#FCE9DA] text-[#0F2A2E]" : "hover:bg-[#F6F1E7]"
+                s.key === section ? "bg-[#E5EBCF] text-[#25291E]" : "hover:bg-[#F4F6EC]"
               }`}
             >
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-bold">{s.label}</span>
-                <span className="block truncate text-xs text-[#6B6459]">{s.sub}</span>
+                <span className="block truncate text-xs text-[#5E6352]">{s.sub}</span>
               </span>
-              {s.edited && <span title="Changed for this quote" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#E8772E]" />}
+              {s.edited && <span title="Changed for this quote" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#50583A]" />}
             </button>
           ))}
         </nav>
@@ -158,15 +158,15 @@ export default function PreviewEditPage() {
         </main>
 
         {/* editor */}
-        <aside className="flex w-[420px] max-w-[45vw] shrink-0 flex-col border-l border-[#E4DCCB] bg-white">
-          <div className="flex items-center gap-2 border-b border-[#E4DCCB] px-5 py-3">
-            <Sparkles className="h-4 w-4 text-[#B34F12]" />
+        <aside className="flex w-[420px] max-w-[45vw] shrink-0 flex-col border-l border-[#DDE2CC] bg-white">
+          <div className="flex items-center gap-2 border-b border-[#DDE2CC] px-5 py-3">
+            <Sparkles className="h-4 w-4 text-[#3C4330]" />
             <p className="flex-1 text-sm font-bold">Edit {sections[idx]?.label}</p>
             {/* small screens: section select */}
             <select
               value={section}
               onChange={(e) => pick(e.target.value)}
-              className="rounded-sm border border-[#E4DCCB] px-2 py-1 text-xs md:hidden"
+              className="rounded-sm border border-[#DDE2CC] px-2 py-1 text-xs md:hidden"
             >
               {sections.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
             </select>
@@ -184,12 +184,12 @@ export default function PreviewEditPage() {
             ) : null}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 border-t border-[#E4DCCB] px-5 py-3">
+          <div className="flex flex-wrap items-center gap-2 border-t border-[#DDE2CC] px-5 py-3">
             <button
               type="button"
               disabled={!dirty || saving}
               onClick={() => setDraft(toDraft(data))}
-              className="inline-flex items-center gap-1 rounded-sm px-2 py-2 text-xs font-semibold text-[#6B6459] hover:text-[#0F2A2E] disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-sm px-2 py-2 text-xs font-semibold text-[#5E6352] hover:text-[#25291E] disabled:opacity-40"
             >
               <RotateCcw className="h-3.5 w-3.5" /> Undo
             </button>
@@ -198,7 +198,7 @@ export default function PreviewEditPage() {
               type="button"
               disabled={saving || !dirty}
               onClick={() => save()}
-              className="rounded-sm border border-[#E4DCCB] px-3 py-2 text-sm font-semibold hover:bg-[#F6F1E7] disabled:opacity-40"
+              className="rounded-sm border border-[#DDE2CC] px-3 py-2 text-sm font-semibold hover:bg-[#F4F6EC] disabled:opacity-40"
             >
               Save
             </button>
@@ -207,7 +207,7 @@ export default function PreviewEditPage() {
                 type="button"
                 disabled={saving}
                 onClick={() => (dirty ? save(next.key) : pick(next.key))}
-                className="inline-flex items-center gap-1.5 rounded-sm bg-[#0F2A2E] px-3 py-2 text-sm font-bold text-white hover:bg-[#1B3F44] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-sm bg-[#25291E] px-3 py-2 text-sm font-bold text-white hover:bg-[#1B3F44] disabled:opacity-50"
               >
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
                 {dirty ? "Save & next" : "Next"}: {next.label}
@@ -234,7 +234,7 @@ function CoverEditor({ data, draft, setDraft }) {
           value={draft.tour_title}
           maxLength={255}
           onChange={(e) => set({ tour_title: e.target.value })}
-          className="w-full rounded-sm border border-[#E4DCCB] px-3 py-2 text-sm focus:border-[#E8772E] focus:outline-none"
+          className="w-full rounded-sm border border-[#DDE2CC] px-3 py-2 text-sm focus:border-[#50583A] focus:outline-none"
         />
       </Field>
       <Field label="Letter to the guest" hint="Shown under the cover. Leave empty to show nothing.">
@@ -244,7 +244,7 @@ function CoverEditor({ data, draft, setDraft }) {
           value={draft.cover.intro}
           placeholder={"Dear …,\n\nThank you for planning your safari with us. Here is the trip we put together for you."}
           onChange={(e) => setCover({ intro: e.target.value })}
-          className="w-full rounded-sm border border-[#E4DCCB] px-3 py-2 text-sm leading-relaxed focus:border-[#E8772E] focus:outline-none"
+          className="w-full rounded-sm border border-[#DDE2CC] px-3 py-2 text-sm leading-relaxed focus:border-[#50583A] focus:outline-none"
         />
       </Field>
       <Field label="Cover photo" hint="Automatic picks a cover photo matching the title.">
@@ -272,7 +272,7 @@ function DayEditor({ day, edit, onChange }) {
           maxLength={6000}
           value={e.story}
           onChange={(ev) => set({ story: ev.target.value })}
-          className="mt-2 w-full rounded-sm border border-[#E4DCCB] px-3 py-2 text-sm leading-relaxed focus:border-[#E8772E] focus:outline-none"
+          className="mt-2 w-full rounded-sm border border-[#DDE2CC] px-3 py-2 text-sm leading-relaxed focus:border-[#50583A] focus:outline-none"
         />
       </Field>
       <Field label="Photos" hint="Tick photos in the order you want them. The first is the big one. None ticked = automatic.">
@@ -289,7 +289,7 @@ function DayEditor({ day, edit, onChange }) {
               maxLength={6000}
               value={e.lodge_text}
               onChange={(ev) => set({ lodge_text: ev.target.value })}
-              className="mt-2 w-full rounded-sm border border-[#E4DCCB] px-3 py-2 text-sm leading-relaxed focus:border-[#E8772E] focus:outline-none"
+              className="mt-2 w-full rounded-sm border border-[#DDE2CC] px-3 py-2 text-sm leading-relaxed focus:border-[#50583A] focus:outline-none"
             />
           </Field>
           <Field label="Lodge photos" hint="The first is the main lodge photo.">
@@ -302,7 +302,7 @@ function DayEditor({ day, edit, onChange }) {
         <button
           type="button"
           onClick={() => onChange(emptyEdit())}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B34F12] hover:underline"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3C4330] hover:underline"
         >
           <RotateCcw className="h-3.5 w-3.5" /> Back to automatic for this day
         </button>
@@ -313,8 +313,8 @@ function DayEditor({ day, edit, onChange }) {
 
 function SectionTitle({ icon: Icon, children }) {
   return (
-    <p className="flex items-center gap-2 border-b border-[#E4DCCB] pb-2 text-base font-extrabold">
-      <Icon className="h-4 w-4 text-[#B34F12]" /> {children}
+    <p className="flex items-center gap-2 border-b border-[#DDE2CC] pb-2 text-base font-extrabold">
+      <Icon className="h-4 w-4 text-[#3C4330]" /> {children}
     </p>
   );
 }
@@ -322,8 +322,8 @@ function SectionTitle({ icon: Icon, children }) {
 function Field({ label, hint, children }) {
   return (
     <div>
-      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0F2A2E]">{label}</p>
-      {hint && <p className="mb-2 mt-0.5 text-xs text-[#6B6459]">{hint}</p>}
+      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#25291E]">{label}</p>
+      {hint && <p className="mb-2 mt-0.5 text-xs text-[#5E6352]">{hint}</p>}
       {children}
     </div>
   );
@@ -331,7 +331,7 @@ function Field({ label, hint, children }) {
 
 /** Library texts as small cards: click one to put it in the box. */
 function TextChoices({ options, onPick }) {
-  if (!options?.length) return <p className="text-xs italic text-[#6B6459]">No texts in the library yet.</p>;
+  if (!options?.length) return <p className="text-xs italic text-[#5E6352]">No texts in the library yet.</p>;
   return (
     <div className="space-y-1.5">
       {options.map((t, i) => (
@@ -340,9 +340,9 @@ function TextChoices({ options, onPick }) {
           type="button"
           onClick={() => onPick(t)}
           title="Use this text"
-          className="block w-full rounded-sm border border-dashed border-[#E4DCCB] px-2.5 py-1.5 text-left text-xs text-[#6B6459] hover:border-[#E8772E] hover:text-[#0F2A2E]"
+          className="block w-full rounded-sm border border-dashed border-[#DDE2CC] px-2.5 py-1.5 text-left text-xs text-[#5E6352] hover:border-[#50583A] hover:text-[#25291E]"
         >
-          <span className="font-semibold text-[#B34F12]">Use library text {i + 1}:</span>{" "}
+          <span className="font-semibold text-[#3C4330]">Use library text {i + 1}:</span>{" "}
           <span className="line-clamp-2">{t}</span>
         </button>
       ))}
@@ -354,7 +354,7 @@ function TextChoices({ options, onPick }) {
 function PhotoPicker({ options, value, onChange, single = false }) {
   if (!options?.length) {
     return (
-      <p className="flex items-center gap-2 text-xs italic text-[#6B6459]">
+      <p className="flex items-center gap-2 text-xs italic text-[#5E6352]">
         <ImageIcon className="h-4 w-4" /> No photos in the library yet.
       </p>
     );
@@ -366,7 +366,7 @@ function PhotoPicker({ options, value, onChange, single = false }) {
   return (
     <>
       {value.length > 0 && (
-        <button type="button" onClick={() => onChange([])} className="mb-2 inline-flex items-center gap-1 text-xs font-semibold text-[#6B6459] hover:text-[#0F2A2E]">
+        <button type="button" onClick={() => onChange([])} className="mb-2 inline-flex items-center gap-1 text-xs font-semibold text-[#5E6352] hover:text-[#25291E]">
           <X className="h-3.5 w-3.5" /> Clear (automatic)
         </button>
       )}
@@ -380,12 +380,12 @@ function PhotoPicker({ options, value, onChange, single = false }) {
               onClick={() => toggle(p.path)}
               title={p.label || ""}
               className={`relative aspect-[4/3] overflow-hidden rounded-sm border-2 transition ${
-                n >= 0 ? "border-[#E8772E]" : "border-transparent hover:border-[#E4DCCB]"
+                n >= 0 ? "border-[#50583A]" : "border-transparent hover:border-[#DDE2CC]"
               }`}
             >
               <img src={p.url} alt={p.label || ""} loading="lazy" className="h-full w-full object-cover" />
               {n >= 0 && (
-                <span className="absolute right-1 top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E8772E] px-1 text-[11px] font-bold text-[#0F2A2E]">
+                <span className="absolute right-1 top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#50583A] px-1 text-[11px] font-bold text-white">
                   {single ? <Check className="h-3 w-3" strokeWidth={3} /> : n + 1}
                 </span>
               )}
@@ -433,7 +433,7 @@ function PreviewFrame({ src, anchor }) {
 
   const scale = w ? w / PAGE_WIDTH : 0;
   return (
-    <div ref={box} className="relative h-full w-full overflow-hidden rounded-sm border border-[#E4DCCB] bg-[#262827]">
+    <div ref={box} className="relative h-full w-full overflow-hidden rounded-sm border border-[#DDE2CC] bg-[#262827]">
       {scale > 0 && (
         <iframe
           ref={frame}
