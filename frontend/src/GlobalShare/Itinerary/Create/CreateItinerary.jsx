@@ -10,11 +10,11 @@ import { toast } from "react-toastify";
 function Ornament({ className = "" }) {
   return (
     <div className={`flex items-center justify-center gap-2 ${className}`}>
-      <span className="h-px w-12 bg-gradient-to-r from-transparent to-[#E8772E]/55" />
-      <span className="h-1 w-1 rotate-45 bg-[#E8772E]/70" />
-      <span className="h-1.5 w-1.5 rotate-45 border border-[#E8772E]" />
-      <span className="h-1 w-1 rotate-45 bg-[#E8772E]/70" />
-      <span className="h-px w-12 bg-gradient-to-l from-transparent to-[#E8772E]/55" />
+      <span className="h-px w-12 bg-gradient-to-r from-transparent to-[#50583A]/55" />
+      <span className="h-1 w-1 rotate-45 bg-[#50583A]/70" />
+      <span className="h-1.5 w-1.5 rotate-45 border border-[#50583A]" />
+      <span className="h-1 w-1 rotate-45 bg-[#50583A]/70" />
+      <span className="h-px w-12 bg-gradient-to-l from-transparent to-[#50583A]/55" />
     </div>
   );
 }
@@ -31,19 +31,19 @@ function GateCard({
   onClick,
 }) {
   const isPrimary = tone === "ember";
-  const accent = isPrimary ? "#E8772E" : "#0F2A2E";
-  const accentLight = isPrimary ? "#F2B544" : "#1C3B40";
-  const accentDeep = isPrimary ? "#B34F12" : "#0F2A2E";
+  const accent = isPrimary ? "#50583A" : "#25291E";
+  const accentLight = isPrimary ? "#C9D49A" : "#343A2A";
+  const accentDeep = isPrimary ? "#3C4330" : "#25291E";
 
   return (
     <button
       type="button"
       onClick={onClick}
-      className="group relative flex w-full flex-col justify-between overflow-hidden border border-[#E4DCCB] bg-white p-8 text-left
+      className="group relative flex w-full flex-col justify-between overflow-hidden border border-[#DDE2CC] bg-white p-8 text-left
                  shadow-[0_15px_50px_-30px_rgba(15,42,46,0.35)]
                  transition-all duration-300 ease-out
-                 hover:-translate-y-1 hover:border-[#E8772E]/50 hover:shadow-[0_25px_60px_-30px_rgba(232,119,46,0.45)]
-                 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+                 hover:-translate-y-1 hover:border-[#50583A]/50 hover:shadow-[0_25px_60px_-30px_rgba(232,119,46,0.45)]
+                 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
     >
       {/* ══ Left rule ══ */}
       <span
@@ -58,13 +58,13 @@ function GateCard({
         className="absolute inset-x-6 top-0 h-px"
         style={{
           background:
-            "linear-gradient(to right, transparent, #E8772E 35%, #F2B544 50%, #E8772E 65%, transparent)",
+            "linear-gradient(to right, transparent, #50583A 35%, #C9D49A 50%, #50583A 65%, transparent)",
         }}
       />
 
       {/* ══ Corner flourish ══ */}
-      <span className="absolute right-3 top-3 h-3 w-3 border-r border-t border-[#E4DCCB] transition-colors duration-300 group-hover:border-[#E8772E]/50" />
-      <span className="absolute bottom-3 right-3 h-3 w-3 border-b border-r border-[#E4DCCB] transition-colors duration-300 group-hover:border-[#E8772E]/50" />
+      <span className="absolute right-3 top-3 h-3 w-3 border-r border-t border-[#DDE2CC] transition-colors duration-300 group-hover:border-[#50583A]/50" />
+      <span className="absolute bottom-3 right-3 h-3 w-3 border-b border-r border-[#DDE2CC] transition-colors duration-300 group-hover:border-[#50583A]/50" />
 
       {/* ══ Big ghost numeral (chapter number) ══ */}
       <span
@@ -105,20 +105,20 @@ function GateCard({
         </div>
 
         {/* Title */}
-        <h2 className="ddw-serif text-[26px] font-bold leading-[1.1] tracking-tight text-[#0F2A2E]">
+        <h2 className="ddw-serif text-[26px] font-bold leading-[1.1] tracking-tight text-[#25291E]">
           {title}
         </h2>
 
         {/* Description */}
-        <p className="mt-3 max-w-[42ch] text-[13.5px] leading-relaxed text-[#6B6459]">
+        <p className="mt-3 max-w-[42ch] text-[13.5px] leading-relaxed text-[#5E6352]">
           {description}
         </p>
       </div>
 
       {/* ══ Footer row ══ */}
-      <div className="relative z-10 mt-8 flex items-center justify-between gap-4 border-t border-[#E4DCCB] pt-5">
+      <div className="relative z-10 mt-8 flex items-center justify-between gap-4 border-t border-[#DDE2CC] pt-5">
         {/* Metric */}
-        <span className="flex items-center gap-2 text-[10.5px] font-medium uppercase tracking-[0.22em] text-[#6B6459]">
+        <span className="flex items-center gap-2 text-[10.5px] font-medium uppercase tracking-[0.22em] text-[#5E6352]">
           <span
             className="h-1 w-1 rotate-45"
             style={{ background: accent }}
@@ -177,10 +177,10 @@ export default function CreateQuoteGlobal() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#F6F1E7] font-sans text-[#0F2A2E] selection:bg-[#E8772E] selection:text-[#0F2A2E]">
+    <div className="relative min-h-screen overflow-hidden bg-[#F4F6EC] font-sans text-[#25291E] selection:bg-[#50583A] selection:text-white">
       {/* ══ Ambient washes ══ */}
-      <div className="pointer-events-none absolute -top-40 -right-40 h-[520px] w-[520px] rounded-full bg-[#E8772E]/12 blur-[150px]" />
-      <div className="pointer-events-none absolute -bottom-40 -left-40 h-[520px] w-[520px] rounded-full bg-[#F2B544]/15 blur-[150px]" />
+      <div className="pointer-events-none absolute -top-40 -right-40 h-[520px] w-[520px] rounded-full bg-[#50583A]/12 blur-[150px]" />
+      <div className="pointer-events-none absolute -bottom-40 -left-40 h-[520px] w-[520px] rounded-full bg-[#C9D49A]/15 blur-[150px]" />
 
       {/* ══ Compass rose watermark ══ */}
       <svg
@@ -195,7 +195,7 @@ export default function CreateQuoteGlobal() {
             cy="200"
             r={r}
             fill="none"
-            stroke="#E8772E"
+            stroke="#50583A"
             strokeWidth="0.7"
           />
         ))}
@@ -206,14 +206,14 @@ export default function CreateQuoteGlobal() {
             y1="10"
             x2="200"
             y2={i % 6 === 0 ? "26" : "18"}
-            stroke="#E8772E"
+            stroke="#50583A"
             strokeWidth="0.7"
             transform={`rotate(${i * 5} 200 200)`}
           />
         ))}
         <path
           d="M200 18 L216 184 L382 200 L216 216 L200 382 L184 216 L18 200 L184 184 Z"
-          fill="#E8772E"
+          fill="#50583A"
           opacity="0.45"
         />
       </svg>
@@ -234,28 +234,28 @@ export default function CreateQuoteGlobal() {
           {/* Stacked page edges */}
           <div
             aria-hidden
-            className="absolute -left-2.5 -right-2.5 top-2.5 -bottom-2.5 border border-[#E4DCCB] bg-[#EFE8DA]"
+            className="absolute -left-2.5 -right-2.5 top-2.5 -bottom-2.5 border border-[#DDE2CC] bg-[#ECEFDF]"
           />
           <div
             aria-hidden
-            className="absolute -left-5 -right-5 top-5 -bottom-5 border border-[#D4C9B0] bg-[#E8E0D2]"
+            className="absolute -left-5 -right-5 top-5 -bottom-5 border border-[#CDD3B8] bg-[#E8E0D2]"
           />
 
           {/* Book body */}
-          <div className="relative border border-[#E4DCCB] bg-white px-8 py-12 shadow-[0_40px_90px_-45px_rgba(15,42,46,0.55)] sm:px-12 sm:py-14">
+          <div className="relative border border-[#DDE2CC] bg-white px-8 py-12 shadow-[0_40px_90px_-45px_rgba(15,42,46,0.55)] sm:px-12 sm:py-14">
 
             {/* Inner gold frame */}
-            <div className="pointer-events-none absolute inset-3 border border-[#E8772E]/30" />
-            <div className="pointer-events-none absolute inset-[16px] border border-[#E8772E]/12" />
+            <div className="pointer-events-none absolute inset-3 border border-[#50583A]/30" />
+            <div className="pointer-events-none absolute inset-[16px] border border-[#50583A]/12" />
 
             {/* ── Title block ── */}
             <div className="relative mx-auto mb-10 max-w-2xl text-center">
-              <h1 className="ddw-serif text-[38px] font-bold leading-[1.06] tracking-tight text-[#0F2A2E] sm:text-[46px]">
+              <h1 className="ddw-serif text-[38px] font-bold leading-[1.06] tracking-tight text-[#25291E] sm:text-[46px]">
                 Begin a New{" "}
-                <span className="italic text-[#E8772E]">Safari</span>
+                <span className="italic text-[#50583A]">Safari</span>
               </h1>
 
-              <p className="mx-auto mt-5 max-w-lg text-[13.5px] leading-relaxed text-[#6B6459]">
+              <p className="mx-auto mt-5 max-w-lg text-[13.5px] leading-relaxed text-[#5E6352]">
                 Choose your path below. Build a brand-new client request, or pick
                 up where you left off with a returning traveller.
               </p>
@@ -295,7 +295,7 @@ export default function CreateQuoteGlobal() {
             {/* ── Footer signature ── */}
             <div className="relative mx-auto mt-12 max-w-2xl text-center">
               <Ornament className="opacity-60" />
-              <p className="mt-5 text-[10px] font-medium uppercase tracking-[0.32em] text-[#6B6459]/70">
+              <p className="mt-5 text-[10px] font-medium uppercase tracking-[0.32em] text-[#5E6352]/70">
                 @SafariGen · {currentYear}
               </p>
             </div>

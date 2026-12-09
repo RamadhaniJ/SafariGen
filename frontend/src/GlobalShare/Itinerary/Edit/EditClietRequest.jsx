@@ -101,22 +101,22 @@ export default function ClientRequestInformationEditingGlobal({ dataToEdit, clie
 
     return (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-4xl mx-auto">
-            <div className="bg-white border border-[#E4DCCB] p-6 sm:p-8 space-y-8 shadow-sm">
+            <div className="bg-white border border-[#DDE2CC] p-6 sm:p-8 space-y-8 shadow-sm">
                 
                 {/* Header */}
-                <div className="flex items-center gap-3 pb-4 border-b border-[#E4DCCB]">
+                <div className="flex items-center gap-3 pb-4 border-b border-[#DDE2CC]">
                     <div className="p-2 bg-[#1E5A3B]/10 rounded-lg">
                         <Users className="w-5 h-5 text-[#1E5A3B]" />
                     </div>
                     <div>
-                        <h2 className="text-xl font-bold text-[#0F2A2E]">Client Request Information</h2>
-                        <p className="text-sm text-[#6B6459]">Update the core details of this safari request</p>
+                        <h2 className="text-xl font-bold text-[#25291E]">Client Request Information</h2>
+                        <p className="text-sm text-[#5E6352]">Update the core details of this safari request</p>
                     </div>
                 </div>
 
                 {/* Tour Title */}
                 <div className="space-y-2">
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#0F2A2E]/80">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#25291E]/80">
                         Tour Title <span className="text-[#8E2A1F]">*</span>
                     </label>
                     <input
@@ -124,13 +124,13 @@ export default function ClientRequestInformationEditingGlobal({ dataToEdit, clie
                         value={formData.tour_title}
                         onChange={(e) => handleChange('tour_title', e.target.value)}
                         placeholder="e.g., 7 Days Serengeti Migration Safari"
-                        className="w-full bg-white border border-[#E4DCCB] px-4 py-3 text-sm text-[#0F2A2E] placeholder:text-[#6B6459]/50 focus:outline-none focus:border-[#E8772E] focus:ring-2 focus:ring-[#E8772E]/20 transition-all duration-200"
+                        className="w-full bg-white border border-[#DDE2CC] px-4 py-3 text-sm text-[#25291E] placeholder:text-[#5E6352]/50 focus:outline-none focus:border-[#50583A] focus:ring-2 focus:ring-[#50583A]/20 transition-all duration-200"
                     />
                 </div>
  
                 {/* Tour Type */}
                 <div className="space-y-2">
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#0F2A2E]/80">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#25291E]/80">
                         Tour Type <span className="text-[#8E2A1F]">*</span>
                     </label>
                     <div className="flex flex-wrap gap-2">
@@ -141,8 +141,8 @@ export default function ClientRequestInformationEditingGlobal({ dataToEdit, clie
                                 onClick={() => handleChange('tour_type', type)}
                                 className={`px-4 py-2 text-xs font-semibold transition-all duration-200 cursor-pointer border ${
                                     formData.tour_type === type 
-                                    ? 'bg-[#E8772E] text-white border-[#E8772E] shadow-md shadow-[#E8772E]/20' 
-                                    : 'bg-white text-[#6B6459] border-[#E4DCCB] hover:border-[#E8772E] hover:text-[#E8772E]'
+                                    ? 'bg-[#50583A] text-white border-[#50583A] shadow-md shadow-[#50583A]/20' 
+                                    : 'bg-white text-[#5E6352] border-[#DDE2CC] hover:border-[#50583A] hover:text-[#50583A]'
                                 }`}
                             >
                                 {type}
@@ -153,7 +153,7 @@ export default function ClientRequestInformationEditingGlobal({ dataToEdit, clie
 
                 {/* Countries Visited */}
                 <div className="space-y-3">
-                    <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#0F2A2E]/80">
+                    <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#25291E]/80">
                         <Globe className="w-3.5 h-3.5 text-[#1E5A3B]" /> Visited Countries <span className="text-[#8E2A1F]">*</span>
                     </label>
                     <div className="flex flex-wrap gap-2">
@@ -167,7 +167,7 @@ export default function ClientRequestInformationEditingGlobal({ dataToEdit, clie
                                     className={`px-3.5 py-2 text-xs font-semibold transition-all duration-200 cursor-pointer border ${
                                         isSelected
                                             ? "bg-[#1E5A3B]/10 border-[#1E5A3B]/40 text-[#1E5A3B] shadow-sm"
-                                            : "bg-white border-[#E4DCCB] text-[#6B6459] hover:border-[#E8772E] hover:text-[#E8772E]"
+                                            : "bg-white border-[#DDE2CC] text-[#5E6352] hover:border-[#50583A] hover:text-[#50583A]"
                                     }`}
                                 >
                                     <span className="flex items-center gap-1.5">
@@ -183,7 +183,7 @@ export default function ClientRequestInformationEditingGlobal({ dataToEdit, clie
                 {/* Destinations */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div className="space-y-2">
-                    <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#0F2A2E]/80">
+                    <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#25291E]/80">
                       <MapPin className="w-3.5 h-3.5 text-[#1E5A3B]" /> Start Destination <span className="text-[#8E2A1F]">*</span>
                     </label>
                     <DestinationComponentGlobal
@@ -193,7 +193,7 @@ export default function ClientRequestInformationEditingGlobal({ dataToEdit, clie
                   </div>
 
                   <div className="space-y-2">
-                    <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#0F2A2E]/80">
+                    <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#25291E]/80">
                       <MapPin className="w-3.5 h-3.5 text-[#8E2A1F]" /> End Destination <span className="text-[#8E2A1F]">*</span>
                     </label>
                     <DestinationComponentGlobal
@@ -206,22 +206,22 @@ export default function ClientRequestInformationEditingGlobal({ dataToEdit, clie
                 {/* Length & Date */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-[#0F2A2E]/80">
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[#25291E]/80">
                             Tour Length (Days) <span className="text-[#8E2A1F]">*</span>
                         </label>
                         <div className="relative">
                             <select 
                                 value={formData.tour_length} 
                                 onChange={(e) => handleChange('tour_length', parseInt(e.target.value))}
-                                className="w-full bg-white border border-[#E4DCCB] px-4 py-3 text-sm text-[#0F2A2E] outline-none cursor-pointer focus:border-[#E8772E] focus:ring-2 focus:ring-[#E8772E]/20 transition-all duration-200 appearance-none"
+                                className="w-full bg-white border border-[#DDE2CC] px-4 py-3 text-sm text-[#25291E] outline-none cursor-pointer focus:border-[#50583A] focus:ring-2 focus:ring-[#50583A]/20 transition-all duration-200 appearance-none"
                             >
                                 {TOUR_LENGTH_OPTIONS.map(num => <option key={num} value={num}>{num} Days</option>)}
                             </select>
-                            <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6459] pointer-events-none" />
+                            <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5E6352] pointer-events-none" />
                         </div>
                     </div>
                     <div className="space-y-2">
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-[#0F2A2E]/80">
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[#25291E]/80">
                             Start Date <span className="text-[#8E2A1F]">*</span>
                         </label>
                         <div className="relative">
@@ -229,20 +229,20 @@ export default function ClientRequestInformationEditingGlobal({ dataToEdit, clie
                                 type="date" 
                                 value={formData.tour_start_date} 
                                 onChange={(e) => handleChange('tour_start_date', e.target.value)}
-                                className="w-full bg-white border border-[#E4DCCB] px-4 py-3 text-sm text-[#0F2A2E] outline-none cursor-pointer focus:border-[#E8772E] focus:ring-2 focus:ring-[#E8772E]/20 transition-all duration-200 [color-scheme:light]" 
+                                className="w-full bg-white border border-[#DDE2CC] px-4 py-3 text-sm text-[#25291E] outline-none cursor-pointer focus:border-[#50583A] focus:ring-2 focus:ring-[#50583A]/20 transition-all duration-200 [color-scheme:light]" 
                             />
-                            <Calendar className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6459] pointer-events-none" />
+                            <Calendar className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5E6352] pointer-events-none" />
                         </div>
                     </div>
                 </div>
 
                 {/* Travellers */}
-                <div className="bg-white border border-[#E4DCCB] p-5 space-y-4 shadow-[0_1px_2px_rgba(15,42,46,0.04)]">
-                    <div className="flex items-center justify-between pb-3 border-b border-[#E4DCCB]">
-                        <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#0F2A2E]/80">
-                            <Users className="w-4 h-4 text-[#E8772E]" /> Travellers
+                <div className="bg-white border border-[#DDE2CC] p-5 space-y-4 shadow-[0_1px_2px_rgba(15,42,46,0.04)]">
+                    <div className="flex items-center justify-between pb-3 border-b border-[#DDE2CC]">
+                        <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#25291E]/80">
+                            <Users className="w-4 h-4 text-[#50583A]" /> Travellers
                         </label>
-                        <span className="text-xs font-mono text-[#B34F12] bg-[#FCE9DA] px-2.5 py-1 border border-[#E8772E]/20">
+                        <span className="text-xs font-mono text-[#3C4330] bg-[#E5EBCF] px-2.5 py-1 border border-[#50583A]/20">
                             {totalTravellers} Total
                         </span>
                     </div>
@@ -251,20 +251,20 @@ export default function ClientRequestInformationEditingGlobal({ dataToEdit, clie
                         {formData.travellers.map((item, index) => (
                             <div
                                 key={index}
-                                className="group flex flex-col sm:flex-row items-start sm:items-center gap-3 p-3 bg-[#F6F1E7]/50 border border-[#E4DCCB] hover:border-[#E8772E]/40 transition-all duration-200"
+                                className="group flex flex-col sm:flex-row items-start sm:items-center gap-3 p-3 bg-[#F4F6EC]/50 border border-[#DDE2CC] hover:border-[#50583A]/40 transition-all duration-200"
                             >
                                 {/* Quantity */}
                                 <div className="relative w-full sm:w-20">
                                     <select
                                         value={item.number}
                                         onChange={(e) => handleArrayChange('travellers', index, 'number', parseInt(e.target.value))}
-                                        className="w-full appearance-none bg-white border border-[#E4DCCB] pl-3 pr-7 py-2 text-xs font-semibold text-[#0F2A2E] focus:outline-none focus:border-[#E8772E] focus:ring-2 focus:ring-[#E8772E]/20 cursor-pointer transition-all duration-200"
+                                        className="w-full appearance-none bg-white border border-[#DDE2CC] pl-3 pr-7 py-2 text-xs font-semibold text-[#25291E] focus:outline-none focus:border-[#50583A] focus:ring-2 focus:ring-[#50583A]/20 cursor-pointer transition-all duration-200"
                                     >
                                         {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15].map((num) => (
                                             <option key={num} value={num}>{num}</option>
                                         ))}
                                     </select>
-                                    <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-[#6B6459] pointer-events-none" />
+                                    <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-[#5E6352] pointer-events-none" />
                                 </div>
 
                                 {/* Category */}
@@ -272,13 +272,13 @@ export default function ClientRequestInformationEditingGlobal({ dataToEdit, clie
                                     <select
                                         value={item.age_category}
                                         onChange={(e) => handleArrayChange('travellers', index, 'age_category', e.target.value)}
-                                        className="w-full appearance-none bg-white border border-[#E4DCCB] pl-3 pr-7 py-2 text-xs font-semibold text-[#0F2A2E] focus:outline-none focus:border-[#E8772E] focus:ring-2 focus:ring-[#E8772E]/20 cursor-pointer transition-all duration-200"
+                                        className="w-full appearance-none bg-white border border-[#DDE2CC] pl-3 pr-7 py-2 text-xs font-semibold text-[#25291E] focus:outline-none focus:border-[#50583A] focus:ring-2 focus:ring-[#50583A]/20 cursor-pointer transition-all duration-200"
                                     >
                                         <option value="ADULT">Adults (16+ yrs)</option>
                                         <option value="CHILD">Children (5-15 yrs)</option>
                                         <option value="INFANT">Infants (0-4 yrs)</option>
                                     </select>
-                                    <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-[#6B6459] pointer-events-none" />
+                                    <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-[#5E6352] pointer-events-none" />
                                 </div>
 
                                 {/* Resident toggle */}
@@ -286,8 +286,8 @@ export default function ClientRequestInformationEditingGlobal({ dataToEdit, clie
                                     <button
                                         type="button"
                                         onClick={() => handleArrayChange('travellers', index, 'is_resident', !item.is_resident)}
-                                        className={`relative rounded-2xl inline-flex h-6 w-11 items-center transition-colors duration-200 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E] ${
-                                            item.is_resident ? "bg-[#E8772E]" : "bg-[#E4DCCB]"
+                                        className={`relative rounded-2xl inline-flex h-6 w-11 items-center transition-colors duration-200 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A] ${
+                                            item.is_resident ? "bg-[#50583A]" : "bg-[#DDE2CC]"
                                         }`}
                                     >
                                         <span
@@ -296,7 +296,7 @@ export default function ClientRequestInformationEditingGlobal({ dataToEdit, clie
                                             }`}
                                         />
                                     </button>
-                                    <span className="text-[11px] font-medium text-[#6B6459] w-20 text-right">
+                                    <span className="text-[11px] font-medium text-[#5E6352] w-20 text-right">
                                         {item.is_resident ? "Resident" : "Non-Resident"}
                                     </span>
                                 </div>
@@ -306,7 +306,7 @@ export default function ClientRequestInformationEditingGlobal({ dataToEdit, clie
                                     <button
                                         type="button"
                                         onClick={() => removeItem('travellers', index)}
-                                        className="p-2 text-[#6B6459]/60 hover:text-[#8E2A1F] hover:bg-[#8E2A1F]/10 transition-colors self-end sm:self-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+                                        className="p-2 text-[#5E6352]/60 hover:text-[#8E2A1F] hover:bg-[#8E2A1F]/10 transition-colors self-end sm:self-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
                                     >
                                         <Trash2 size={14} />
                                     </button>
@@ -318,7 +318,7 @@ export default function ClientRequestInformationEditingGlobal({ dataToEdit, clie
                     <button
                         type="button"
                         onClick={() => addItem('travellers', { age_category: "ADULT", is_resident: false, number: 1 })}
-                        className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 bg-[#F6F1E7] hover:bg-[#FCE9DA] border border-dashed border-[#E4DCCB] hover:border-[#E8772E]/40 text-[#6B6459] hover:text-[#B34F12] text-xs font-semibold transition-all duration-200 cursor-pointer"
+                        className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 bg-[#F4F6EC] hover:bg-[#E5EBCF] border border-dashed border-[#DDE2CC] hover:border-[#50583A]/40 text-[#5E6352] hover:text-[#3C4330] text-xs font-semibold transition-all duration-200 cursor-pointer"
                     >
                         <Plus size={14} />
                         <span>Add traveller category</span>
@@ -326,26 +326,26 @@ export default function ClientRequestInformationEditingGlobal({ dataToEdit, clie
                 </div>
 
                 {/* Rooms */}
-                <div className="bg-white border border-[#E4DCCB] p-5 space-y-4 shadow-[0_1px_2px_rgba(15,42,46,0.04)]">
-                    <div className="flex items-center justify-between pb-3 border-b border-[#E4DCCB]">
-                        <label className="text-xs font-semibold uppercase tracking-wider text-[#0F2A2E]/80 flex items-center gap-2">
+                <div className="bg-white border border-[#DDE2CC] p-5 space-y-4 shadow-[0_1px_2px_rgba(15,42,46,0.04)]">
+                    <div className="flex items-center justify-between pb-3 border-b border-[#DDE2CC]">
+                        <label className="text-xs font-semibold uppercase tracking-wider text-[#25291E]/80 flex items-center gap-2">
                             <Bed className="w-4 h-4 text-[#1E5A3B]" /> Rooms
                         </label>
                     </div>
                     <div className="space-y-3">
                         {formData.rooms.map((item, index) => (
-                            <div key={index} className="flex flex-wrap items-center gap-3 p-3 bg-[#F6F1E7]/50 border border-[#E4DCCB] hover:border-[#E8772E]/40 transition-all duration-200">
+                            <div key={index} className="flex flex-wrap items-center gap-3 p-3 bg-[#F4F6EC]/50 border border-[#DDE2CC] hover:border-[#50583A]/40 transition-all duration-200">
                                 <select 
                                     value={item.number} 
                                     onChange={(e) => handleArrayChange('rooms', index, 'number', parseInt(e.target.value))}
-                                    className="bg-white border border-[#E4DCCB] px-3 py-2 text-xs text-[#0F2A2E] outline-none focus:border-[#E8772E] w-20 cursor-pointer"
+                                    className="bg-white border border-[#DDE2CC] px-3 py-2 text-xs text-[#25291E] outline-none focus:border-[#50583A] w-20 cursor-pointer"
                                 >
                                     {[1,2,3,4,5,6,8,10].map(n => <option key={n} value={n}>{n}</option>)}
                                 </select>
                                 <select 
                                     value={item.label} 
                                     onChange={(e) => handleArrayChange('rooms', index, 'label', e.target.value)}
-                                    className="bg-white border border-[#E4DCCB] px-3 py-2 text-xs text-[#0F2A2E] outline-none focus:border-[#E8772E] flex-1 cursor-pointer"
+                                    className="bg-white border border-[#DDE2CC] px-3 py-2 text-xs text-[#25291E] outline-none focus:border-[#50583A] flex-1 cursor-pointer"
                                 >
                                     <option value="SINGLE">Single Room</option>
                                     <option value="DOUBLE">Double Room</option>
@@ -357,7 +357,7 @@ export default function ClientRequestInformationEditingGlobal({ dataToEdit, clie
                                     <button 
                                         type="button" 
                                         onClick={() => removeItem('rooms', index)} 
-                                        className="p-2 text-[#6B6459] hover:text-[#8E2A1F] hover:bg-[#8E2A1F]/10 transition-all cursor-pointer ml-auto"
+                                        className="p-2 text-[#5E6352] hover:text-[#8E2A1F] hover:bg-[#8E2A1F]/10 transition-all cursor-pointer ml-auto"
                                     >
                                         <Trash2 size={16} />
                                     </button>
@@ -368,7 +368,7 @@ export default function ClientRequestInformationEditingGlobal({ dataToEdit, clie
                     <button
                         type="button"
                         onClick={() => addItem('rooms', { label: "DOUBLE", number: 1 })}
-                        className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 bg-[#F6F1E7] hover:bg-[#FCE9DA] border border-dashed border-[#E4DCCB] hover:border-[#E8772E]/40 text-[#6B6459] hover:text-[#B34F12] text-xs font-semibold transition-all duration-200 cursor-pointer"
+                        className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 bg-[#F4F6EC] hover:bg-[#E5EBCF] border border-dashed border-[#DDE2CC] hover:border-[#50583A]/40 text-[#5E6352] hover:text-[#3C4330] text-xs font-semibold transition-all duration-200 cursor-pointer"
                     >
                         <Plus size={14} />
                         <span>Add room type</span>
@@ -377,7 +377,7 @@ export default function ClientRequestInformationEditingGlobal({ dataToEdit, clie
 
                 {/* Special Notes */}
                 <div className="space-y-2">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#0F2A2E]/80">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#25291E]/80">
                     Special Client Notes
                   </label>
                   <textarea
@@ -385,14 +385,14 @@ export default function ClientRequestInformationEditingGlobal({ dataToEdit, clie
                     value={formData.request_info}
                     onChange={(e) => handleChange('request_info', e.target.value)}
                     placeholder="Dietary requirements, physical limitations, honeymoon preferences..."
-                    className="w-full bg-white border border-[#E4DCCB] p-4 text-sm text-[#0F2A2E] placeholder:text-[#6B6459]/60 focus:outline-none focus:border-[#E8772E] focus:ring-2 focus:ring-[#E8772E]/20 transition-all duration-200 resize-none"
+                    className="w-full bg-white border border-[#DDE2CC] p-4 text-sm text-[#25291E] placeholder:text-[#5E6352]/60 focus:outline-none focus:border-[#50583A] focus:ring-2 focus:ring-[#50583A]/20 transition-all duration-200 resize-none"
                   />
                 </div>
 
                 {/* Next Button */}
                 <button 
                     onClick={handleNext}
-                    className="w-full py-4 bg-[#E8772E] hover:bg-[#B34F12] text-white font-semibold text-sm shadow-lg shadow-[#E8772E]/20 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer mt-8 group"
+                    className="w-full py-4 bg-[#50583A] hover:bg-[#3C4330] text-white font-semibold text-sm shadow-lg shadow-[#50583A]/20 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer mt-8 group"
                 >
                     <span>Continue to Day by Day Itinerary</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />

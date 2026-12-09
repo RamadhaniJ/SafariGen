@@ -215,34 +215,34 @@ export default function ManagerEditStaffPoUp({
 
   // ---------- Styles ----------
   const inputBase =
-    "w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border text-[#0F2A2E] placeholder:text-[#6B6459]/60 text-sm focus:outline-none transition-all disabled:bg-[#F6F1E7] disabled:cursor-not-allowed";
+    "w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border text-[#25291E] placeholder:text-[#5E6352]/60 text-sm focus:outline-none transition-all disabled:bg-[#F4F6EC] disabled:cursor-not-allowed";
   const inputOk =
-    "border-[#E4DCCB] focus:border-[#E8772E] focus:ring-2 focus:ring-[#E8772E]/20";
+    "border-[#DDE2CC] focus:border-[#50583A] focus:ring-2 focus:ring-[#50583A]/20";
   const inputErr =
     "border-[#8E2A1F] focus:border-[#8E2A1F] focus:ring-2 focus:ring-[#8E2A1F]/20";
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F2A2E]/70 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#25291E]/70 backdrop-blur-sm animate-in fade-in duration-200"
       onClick={handleClose}
       role="dialog"
       aria-modal="true"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl max-h-[92vh] overflow-y-auto bg-[#F6F1E7] border border-[#E4DCCB] rounded-2xl shadow-2xl relative animate-in zoom-in-95 duration-200"
+        className="w-full max-w-2xl max-h-[92vh] overflow-y-auto bg-[#F4F6EC] border border-[#DDE2CC] rounded-2xl shadow-2xl relative animate-in zoom-in-95 duration-200"
       >
         {/* ===== HEADER ===== */}
-        <div className="sticky top-0 z-10 flex items-center justify-between px-6 sm:px-8 py-4 bg-white border-b border-[#E4DCCB]">
+        <div className="sticky top-0 z-10 flex items-center justify-between px-6 sm:px-8 py-4 bg-white border-b border-[#DDE2CC]">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#0F2A2E] flex items-center justify-center">
-              <UserCog className="w-4 h-4 text-[#F2B544]" />
+            <div className="w-9 h-9 rounded-xl bg-[#25291E] flex items-center justify-center">
+              <UserCog className="w-4 h-4 text-[#C9D49A]" />
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-[#0F2A2E]">
+              <h2 className="text-base sm:text-lg font-bold text-[#25291E]">
                 Edit Staff Member
               </h2>
-              <p className="text-[11px] text-[#6B6459] truncate max-w-[280px]">
+              <p className="text-[11px] text-[#5E6352] truncate max-w-[280px]">
                 {staff.full_name || staff.email}
               </p>
             </div>
@@ -250,7 +250,7 @@ export default function ManagerEditStaffPoUp({
           <button
             onClick={handleClose}
             disabled={submitting}
-            className="p-2 rounded-lg text-[#6B6459] hover:text-[#0F2A2E] hover:bg-[#F6F1E7] transition-colors disabled:opacity-50 cursor-pointer"
+            className="p-2 rounded-lg text-[#5E6352] hover:text-[#25291E] hover:bg-[#F4F6EC] transition-colors disabled:opacity-50 cursor-pointer"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
@@ -258,9 +258,9 @@ export default function ManagerEditStaffPoUp({
         </div>
 
         {/* ===== INFO BANNER ===== */}
-        <div className="mx-6 sm:mx-8 mt-5 flex items-start gap-2.5 px-4 py-3 rounded-xl bg-[#F2B544]/15 border border-[#F2B544]/40">
-          <Info className="w-4 h-4 text-[#B34F12] shrink-0 mt-0.5" />
-          <div className="text-xs text-[#B34F12] leading-relaxed">
+        <div className="mx-6 sm:mx-8 mt-5 flex items-start gap-2.5 px-4 py-3 rounded-xl bg-[#C9D49A]/15 border border-[#C9D49A]/40">
+          <Info className="w-4 h-4 text-[#3C4330] shrink-0 mt-0.5" />
+          <div className="text-xs text-[#3C4330] leading-relaxed">
             <span className="font-bold">Leave password empty</span> to keep the
             current one unchanged. Only fill it if you want to reset the
             staff's password.
@@ -273,7 +273,7 @@ export default function ManagerEditStaffPoUp({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <Field label="First Name *" error={errors.fname}>
               <div className="relative">
-                <User2 className="w-4 h-4 text-[#6B6459] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <User2 className="w-4 h-4 text-[#5E6352] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={fname}
@@ -290,7 +290,7 @@ export default function ManagerEditStaffPoUp({
 
             <Field label="Last Name *" error={errors.lname}>
               <div className="relative">
-                <User2 className="w-4 h-4 text-[#6B6459] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <User2 className="w-4 h-4 text-[#5E6352] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={lname}
@@ -310,7 +310,7 @@ export default function ManagerEditStaffPoUp({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <Field label="Email *" error={errors.email}>
               <div className="relative">
-                <Mail className="w-4 h-4 text-[#6B6459] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-[#5E6352] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
                   value={email}
@@ -331,7 +331,7 @@ export default function ManagerEditStaffPoUp({
               hint="Optional"
             >
               <div className="relative">
-                <Lock className="w-4 h-4 text-[#6B6459] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-[#5E6352] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type={showPassword ? "text" : "password"}
                   value={password}
@@ -348,7 +348,7 @@ export default function ManagerEditStaffPoUp({
                 <button
                   type="button"
                   onClick={() => setShowPassword((s) => !s)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6B6459] hover:text-[#0F2A2E] transition-colors cursor-pointer"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#5E6352] hover:text-[#25291E] transition-colors cursor-pointer"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? (
@@ -364,19 +364,19 @@ export default function ManagerEditStaffPoUp({
           {/* ===== COMPANY SELECTION ===== */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#0F2A2E]/80">
+              <label className="text-xs font-semibold uppercase tracking-wider text-[#25291E]/80">
                 Assigned Companies *
               </label>
               {selectedCompanies.length > 0 && (
-                <span className="text-[10px] font-semibold text-[#B34F12]">
+                <span className="text-[10px] font-semibold text-[#3C4330]">
                   {selectedCompanies.length} selected
                 </span>
               )}
             </div>
 
             {companiesLoading ? (
-              <div className="flex items-center justify-center py-8 bg-white rounded-xl border border-[#E4DCCB]">
-                <Loader2 className="w-4 h-4 text-[#E8772E] animate-spin" />
+              <div className="flex items-center justify-center py-8 bg-white rounded-xl border border-[#DDE2CC]">
+                <Loader2 className="w-4 h-4 text-[#50583A] animate-spin" />
               </div>
             ) : companiesData.length > 0 ? (
               <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
@@ -398,12 +398,12 @@ export default function ManagerEditStaffPoUp({
                       disabled={submitting}
                       className={`w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-all cursor-pointer ${
                         isSelected
-                          ? "bg-[#FCE9DA] border-[#E8772E] shadow-sm"
-                          : "bg-white border-[#E4DCCB] hover:border-[#E8772E]/40 hover:bg-[#F6F1E7]/60"
+                          ? "bg-[#E5EBCF] border-[#50583A] shadow-sm"
+                          : "bg-white border-[#DDE2CC] hover:border-[#50583A]/40 hover:bg-[#F4F6EC]/60"
                       } disabled:opacity-60 disabled:cursor-not-allowed`}
                     >
                       {/* Logo */}
-                      <div className="w-11 h-11 shrink-0 rounded-lg bg-[#F6F1E7] border border-[#E4DCCB] overflow-hidden flex items-center justify-center">
+                      <div className="w-11 h-11 shrink-0 rounded-lg bg-[#F4F6EC] border border-[#DDE2CC] overflow-hidden flex items-center justify-center">
                         {logoSrc ? (
                           <img
                             src={logoSrc}
@@ -411,7 +411,7 @@ export default function ManagerEditStaffPoUp({
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <span className="text-sm font-bold text-[#E8772E]">
+                          <span className="text-sm font-bold text-[#50583A]">
                             {(company.name || "?").charAt(0).toUpperCase()}
                           </span>
                         )}
@@ -419,11 +419,11 @@ export default function ManagerEditStaffPoUp({
 
                       {/* Info */}
                       <div className="flex-1 min-w-0">
-                        <h4 className="text-sm font-bold text-[#0F2A2E] truncate">
+                        <h4 className="text-sm font-bold text-[#25291E] truncate">
                           {company.name}
                         </h4>
                         {cleanWebsite && (
-                          <div className="flex items-center gap-1 text-[11px] text-[#6B6459] truncate">
+                          <div className="flex items-center gap-1 text-[11px] text-[#5E6352] truncate">
                             <Globe2 className="w-3 h-3 shrink-0" />
                             <span className="truncate">{cleanWebsite}</span>
                           </div>
@@ -434,8 +434,8 @@ export default function ManagerEditStaffPoUp({
                       <div
                         className={`w-5 h-5 shrink-0 rounded-md border flex items-center justify-center transition-all ${
                           isSelected
-                            ? "bg-[#E8772E] border-[#E8772E]"
-                            : "border-[#E4DCCB] bg-white"
+                            ? "bg-[#50583A] border-[#50583A]"
+                            : "border-[#DDE2CC] bg-white"
                         }`}
                       >
                         {isSelected && (
@@ -447,9 +447,9 @@ export default function ManagerEditStaffPoUp({
                 })}
               </div>
             ) : (
-              <div className="flex items-start gap-2.5 px-4 py-4 rounded-xl bg-white border border-dashed border-[#E4DCCB]">
-                <Info className="w-4 h-4 text-[#B34F12] shrink-0 mt-0.5" />
-                <div className="text-xs text-[#6B6459] leading-relaxed">
+              <div className="flex items-start gap-2.5 px-4 py-4 rounded-xl bg-white border border-dashed border-[#DDE2CC]">
+                <Info className="w-4 h-4 text-[#3C4330] shrink-0 mt-0.5" />
+                <div className="text-xs text-[#5E6352] leading-relaxed">
                   You don't have any <b>verified</b> companies yet. You can only
                   assign staff to verified companies.
                 </div>
@@ -467,14 +467,14 @@ export default function ManagerEditStaffPoUp({
               type="button"
               onClick={handleClose}
               disabled={submitting}
-              className="w-full sm:w-auto px-5 py-3 rounded-xl bg-white border border-[#E4DCCB] text-[#0F2A2E] text-sm font-semibold hover:bg-[#F6F1E7] transition-all disabled:opacity-50 cursor-pointer"
+              className="w-full sm:w-auto px-5 py-3 rounded-xl bg-white border border-[#DDE2CC] text-[#25291E] text-sm font-semibold hover:bg-[#F4F6EC] transition-all disabled:opacity-50 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="w-full flex-1 py-3 px-4 rounded-xl bg-[#E8772E] text-white font-semibold text-sm hover:bg-[#B34F12] shadow-lg shadow-[#E8772E]/25 transition-all active:scale-[0.99] disabled:bg-[#E9E3D6] disabled:text-[#A39C8F] disabled:shadow-none disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#E8772E] focus:ring-offset-2"
+              className="w-full flex-1 py-3 px-4 rounded-xl bg-[#50583A] text-white font-semibold text-sm hover:bg-[#3C4330] shadow-lg shadow-[#50583A]/25 transition-all active:scale-[0.99] disabled:bg-[#E7EBDA] disabled:text-[#9A9F8C] disabled:shadow-none disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#50583A] focus:ring-offset-2"
             >
               {submitting ? (
                 <>
@@ -490,8 +490,8 @@ export default function ManagerEditStaffPoUp({
             </button>
           </div>
 
-          <div className="flex items-center justify-center gap-2 text-[11px] text-[#6B6459] pt-1">
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#E8772E]" />
+          <div className="flex items-center justify-center gap-2 text-[11px] text-[#5E6352] pt-1">
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#50583A]" />
             Changes apply immediately to the staff member's access.
           </div>
         </form>
@@ -507,11 +507,11 @@ function Field({ label, error, hint, children }) {
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <label className="text-xs font-semibold uppercase tracking-wider text-[#0F2A2E]/80">
+        <label className="text-xs font-semibold uppercase tracking-wider text-[#25291E]/80">
           {label}
         </label>
         {hint && (
-          <span className="text-[10px] font-medium text-[#6B6459] inline-flex items-center gap-1">
+          <span className="text-[10px] font-medium text-[#5E6352] inline-flex items-center gap-1">
             <Info className="w-3 h-3" />
             {hint}
           </span>

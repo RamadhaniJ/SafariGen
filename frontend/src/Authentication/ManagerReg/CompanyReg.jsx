@@ -19,6 +19,7 @@ import {
     Mail,
     PhoneCall
 } from "lucide-react";
+import BrandMark from "../../Component/BrandMark";
 
 export default function CompanyDetailsStep3Page() {
     const navigate = useNavigate();
@@ -252,21 +253,21 @@ export default function CompanyDetailsStep3Page() {
 
   // ---------- Reusable input classes ----------
   const inputBase =
-    "w-full pl-11 pr-4 py-3 bg-white border text-sm text-[#0F2A2E] placeholder:text-[#6B6459]/50 transition-all duration-200 focus:outline-none focus:ring-2";
+    "w-full pl-11 pr-4 py-3 bg-white border text-sm text-[#25291E] placeholder:text-[#5E6352]/50 transition-all duration-200 focus:outline-none focus:ring-2";
   const inputOk =
-    "border-[#E4DCCB] focus:border-[#E8772E] focus:ring-[#E8772E]/20";
+    "border-[#DDE2CC] focus:border-[#50583A] focus:ring-[#50583A]/20";
   const inputErr =
     "border-[#8E2A1F] focus:border-[#8E2A1F] focus:ring-[#8E2A1F]/20";
 
   const fileInputBase =
-    "w-full pl-3 pr-3 py-2.5 bg-white border text-sm text-[#0F2A2E] file:mr-4 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#E8772E] file:text-[#0F2A2E] hover:file:bg-[#D4661F] transition-all duration-200 cursor-pointer focus:outline-none";
+    "w-full pl-3 pr-3 py-2.5 bg-white border text-sm text-[#25291E] file:mr-4 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#50583A] file:text-white hover:file:bg-[#434A30] transition-all duration-200 cursor-pointer focus:outline-none";
 
   return (
-    <div className="min-h-screen bg-[#EFE8DA] text-[#0F2A2E] font-sans selection:bg-[#E8772E] selection:text-[#0F2A2E] relative overflow-hidden">
+    <div className="min-h-screen bg-[#ECEFDF] text-[#25291E] font-sans selection:bg-[#50583A] selection:text-white relative overflow-hidden">
 
       {/* Ambient brand washes */}
-      <div className="pointer-events-none absolute -top-40 -right-40 w-[520px] h-[520px] bg-[#E8772E]/12 blur-[150px]" />
-      <div className="pointer-events-none absolute -bottom-40 -left-40 w-[520px] h-[520px] bg-[#F2B544]/15 blur-[150px]" />
+      <div className="pointer-events-none absolute -top-40 -right-40 w-[520px] h-[520px] bg-[#50583A]/12 blur-[150px]" />
+      <div className="pointer-events-none absolute -bottom-40 -left-40 w-[520px] h-[520px] bg-[#C9D49A]/15 blur-[150px]" />
 
       <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16">
 
@@ -276,18 +277,18 @@ export default function CompanyDetailsStep3Page() {
           {/* Stacked page edges peeking out from under the spread */}
           <div
             aria-hidden
-            className="hidden lg:block absolute -left-2.5 -right-2.5 top-2.5 -bottom-2.5 bg-[#E6DDCA] border border-[#D8CDB6]"
+            className="hidden lg:block absolute -left-2.5 -right-2.5 top-2.5 -bottom-2.5 bg-[#DFE4CD] border border-[#D2D8BE]"
           />
           <div
             aria-hidden
-            className="hidden lg:block absolute -left-5 -right-5 top-5 -bottom-5 bg-[#DDD2BB] border border-[#CEC1A6]"
+            className="hidden lg:block absolute -left-5 -right-5 top-5 -bottom-5 bg-[#D6DCC2] border border-[#C7CEB0]"
           />
 
           {/* Book body — two facing pages */}
-          <div className="relative grid grid-cols-1 lg:grid-cols-5 items-stretch border border-[#D9CFBA] bg-[#FDFBF6] shadow-[0_40px_90px_-45px_rgba(15,42,46,0.6)]">
+          <div className="relative grid grid-cols-1 lg:grid-cols-5 items-stretch border border-[#D3D9BF] bg-[#FBFCF7] shadow-[0_40px_90px_-45px_rgba(15,42,46,0.6)]">
 
             {/* ─── LEFT PAGE — Brand & Step Indicator ─── */}
-            <aside className="relative lg:col-span-2 min-h-[520px] bg-[#0F2A2E] overflow-hidden">
+            <aside className="relative lg:col-span-2 min-h-[520px] bg-[#25291E] overflow-hidden">
 
               {/* Full-bleed image */}
               <img
@@ -297,8 +298,8 @@ export default function CompanyDetailsStep3Page() {
               />
 
               {/* Legibility overlays */}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#08191C] via-[#0F2A2E]/50 to-[#0F2A2E]/10" />
-              <div className="absolute inset-0 bg-gradient-to-br from-[#0F2A2E]/45 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#181B13] via-[#25291E]/50 to-[#25291E]/10" />
+              <div className="absolute inset-0 bg-gradient-to-br from-[#25291E]/45 via-transparent to-transparent" />
 
               {/* Gutter shadow — inner edge of the left page */}
               <div
@@ -313,7 +314,7 @@ export default function CompanyDetailsStep3Page() {
                 <div className="space-y-4">
                   <button
                     onClick={() => navigate(-1)}
-                    className="inline-flex items-center gap-1.5 text-[#F6F1E7]/70 hover:text-[#F6F1E7] text-xs font-semibold uppercase tracking-wider transition-colors focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+                    className="inline-flex items-center gap-1.5 text-[#F4F6EC]/70 hover:text-[#F4F6EC] text-xs font-semibold uppercase tracking-wider transition-colors focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
                   >
                     <ArrowRight className="w-3.5 h-3.5 rotate-180" />
                     Back
@@ -321,10 +322,11 @@ export default function CompanyDetailsStep3Page() {
 
                   <Link
                     to="/"
-                    className="inline-flex items-center gap-1 w-fit focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E8772E]"
+                    className="inline-flex items-center gap-2.5 w-fit focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#50583A]"
                   >
-                    <span className="text-2xl sm:text-3xl font-black tracking-tight text-[#E8772E]">
-                      Safari<span className="text-[#FDFBF6]">Gen</span>
+                    <BrandMark className="w-9 h-9 shrink-0" />
+                    <span className="text-2xl sm:text-3xl font-black tracking-tight text-[#FBFCF7]">
+                      Safari<span className="text-[#C9D49A]">Gen</span>
                     </span>
                   </Link>
                 </div>
@@ -333,33 +335,33 @@ export default function CompanyDetailsStep3Page() {
                 <div className="space-y-6">
 
                   {/* Step badge */}
-                  <div className="inline-flex w-fit items-center gap-2.5 border border-[#F6F1E7]/20 bg-[#0F2A2E]/60 px-3.5 py-2 backdrop-blur-md">
-                    <Sparkles className="w-3.5 h-3.5 text-[#F2B544]" />
-                    <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#F2B544]">
+                  <div className="inline-flex w-fit items-center gap-2.5 border border-[#F4F6EC]/20 bg-[#25291E]/60 px-3.5 py-2 backdrop-blur-md">
+                    <Sparkles className="w-3.5 h-3.5 text-[#C9D49A]" />
+                    <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#C9D49A]">
                       Step 3 / 3
                     </span>
-                    <span className="h-3 w-px bg-[#F6F1E7]/25" />
-                    <span className="text-[11px] font-semibold text-[#F6F1E7]/85">
+                    <span className="h-3 w-px bg-[#F4F6EC]/25" />
+                    <span className="text-[11px] font-semibold text-[#F4F6EC]/85">
                       Company details
                     </span>
                   </div>
 
-                  <h2 className="font-serif text-[26px] sm:text-[30px] lg:text-[34px] font-bold leading-[1.12] tracking-tight text-[#FDFBF6]">
+                  <h2 className="font-serif text-[26px] sm:text-[30px] lg:text-[34px] font-bold leading-[1.12] tracking-tight text-[#FBFCF7]">
                     Let's set up your{" "}
-                    <span className="italic text-[#F2B544]">
+                    <span className="italic text-[#C9D49A]">
                       company profile
                     </span>
                     .
                   </h2>
 
-                  <div className="space-y-3 text-sm text-[#F6F1E7]/80">
+                  <div className="space-y-3 text-sm text-[#F4F6EC]/80">
                     {[
                       "Verify your business for trust and credibility.",
                       "Unlock advanced team collaboration features.",
                       "Start building professional itineraries immediately.",
                     ].map((feature, i) => (
                       <div key={i} className="flex items-start gap-3">
-                        <CheckCircle2 className="w-4.5 h-4.5 mt-0.5 text-[#F2B544] shrink-0" />
+                        <CheckCircle2 className="w-4.5 h-4.5 mt-0.5 text-[#C9D49A] shrink-0" />
                         <span className="leading-relaxed">{feature}</span>
                       </div>
                     ))}
@@ -367,50 +369,51 @@ export default function CompanyDetailsStep3Page() {
                 </div>
 
                 {/* Copyright footer */}
-                <div className="text-[11px] tracking-wide text-[#F6F1E7]/40">
+                <div className="text-[11px] tracking-wide text-[#F4F6EC]/40">
                   © {new Date().getFullYear()} SafariGen. All rights reserved.
                 </div>
               </div>
             </aside>
 
             {/* ─── RIGHT PAGE — Company Form ─── */}
-            <section className="relative lg:col-span-3 bg-[#FDFBF6] p-6 sm:p-9 lg:p-12">
+            <section className="relative lg:col-span-3 bg-[#FBFCF7] p-6 sm:p-9 lg:p-12">
 
               {/* Gutter shadow — inner edge of the right page */}
               <div
                 aria-hidden
-                className="hidden lg:block absolute inset-y-0 left-0 w-14 bg-gradient-to-r from-[#0F2A2E]/10 via-[#0F2A2E]/[0.03] to-transparent pointer-events-none z-10"
+                className="hidden lg:block absolute inset-y-0 left-0 w-14 bg-gradient-to-r from-[#25291E]/10 via-[#25291E]/[0.03] to-transparent pointer-events-none z-10"
               />
 
               {/* Mobile logo */}
               <div className="lg:hidden mb-6 text-center">
                 <Link
                   to="/"
-                  className="inline-flex items-center gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E8772E]"
+                  className="inline-flex items-center gap-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#50583A]"
                 >
-                  <span className="text-3xl font-black tracking-tight text-[#E8772E]">
-                    Safari<span className="text-[#0F2A2E]">Gen</span>
+                  <BrandMark className="w-9 h-9 shrink-0" />
+                  <span className="text-3xl font-black tracking-tight text-[#25291E]">
+                    Safari<span className="text-[#50583A]">Gen</span>
                   </span>
                 </Link>
               </div>
 
               {/* Card header */}
-              <header className="relative pb-6 mb-7 border-b border-[#E4DCCB]">
+              <header className="relative pb-6 mb-7 border-b border-[#DDE2CC]">
                 <div className="flex items-center gap-3 mb-3">
-                  <span className="h-px w-8 bg-[#E8772E]" />
-                  <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#B34F12]">
+                  <span className="h-px w-8 bg-[#50583A]" />
+                  <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#3C4330]">
                     Final step
                   </span>
                 </div>
 
-                <h1 className="font-serif text-[26px] sm:text-[30px] font-bold tracking-tight text-[#0F2A2E]">
+                <h1 className="font-serif text-[26px] sm:text-[30px] font-bold tracking-tight text-[#25291E]">
                   Company details
                 </h1>
 
-                <p className="text-xs sm:text-sm text-[#6B6459] mt-1.5">
+                <p className="text-xs sm:text-sm text-[#5E6352] mt-1.5">
                   Provide your official business information for verification.
                   Fields marked with{" "}
-                  <span className="text-[#B34F12] font-semibold">*</span> are
+                  <span className="text-[#3C4330] font-semibold">*</span> are
                   required.
                 </p>
               </header>
@@ -420,11 +423,11 @@ export default function CompanyDetailsStep3Page() {
                 {/* ── Row 1: Name + Email ── */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-semibold text-[#0F2A2E]/80 uppercase tracking-wider">
-                      Company name <span className="text-[#B34F12]">*</span>
+                    <label className="block text-xs font-semibold text-[#25291E]/80 uppercase tracking-wider">
+                      Company name <span className="text-[#3C4330]">*</span>
                     </label>
                     <div className="relative group">
-                      <Building2 className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6459] transition-colors group-focus-within:text-[#E8772E]" />
+                      <Building2 className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5E6352] transition-colors group-focus-within:text-[#50583A]" />
                       <input
                         type="text"
                         value={name}
@@ -445,11 +448,11 @@ export default function CompanyDetailsStep3Page() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-semibold text-[#0F2A2E]/80 uppercase tracking-wider">
-                      Company email <span className="text-[#B34F12]">*</span>
+                    <label className="block text-xs font-semibold text-[#25291E]/80 uppercase tracking-wider">
+                      Company email <span className="text-[#3C4330]">*</span>
                     </label>
                     <div className="relative group">
-                      <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6459] transition-colors group-focus-within:text-[#E8772E]" />
+                      <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5E6352] transition-colors group-focus-within:text-[#50583A]" />
                       <input
                         type="email"
                         value={email}
@@ -473,11 +476,11 @@ export default function CompanyDetailsStep3Page() {
                 {/* ── Row 2: Phone + Logo ── */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-semibold text-[#0F2A2E]/80 uppercase tracking-wider">
-                      Phone number <span className="text-[#B34F12]">*</span>
+                    <label className="block text-xs font-semibold text-[#25291E]/80 uppercase tracking-wider">
+                      Phone number <span className="text-[#3C4330]">*</span>
                     </label>
                     <div className="relative group">
-                      <PhoneCall className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6459] transition-colors group-focus-within:text-[#E8772E]" />
+                      <PhoneCall className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5E6352] transition-colors group-focus-within:text-[#50583A]" />
                       <input
                         type="tel"
                         value={phone_number}
@@ -498,8 +501,8 @@ export default function CompanyDetailsStep3Page() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-semibold text-[#0F2A2E]/80 uppercase tracking-wider">
-                      Company logo <span className="text-[#B34F12]">*</span>
+                    <label className="block text-xs font-semibold text-[#25291E]/80 uppercase tracking-wider">
+                      Company logo <span className="text-[#3C4330]">*</span>
                     </label>
                     <input
                       type="file"
@@ -514,7 +517,7 @@ export default function CompanyDetailsStep3Page() {
                         )
                       }
                       className={`${fileInputBase} ${
-                        errors.logo ? "border-[#8E2A1F]" : "border-[#E4DCCB]"
+                        errors.logo ? "border-[#8E2A1F]" : "border-[#DDE2CC]"
                       }`}
                     />
                     {errors.logo && (
@@ -523,14 +526,14 @@ export default function CompanyDetailsStep3Page() {
                       </p>
                     )}
                     {logoPreview && (
-                      <div className="mt-2 flex items-center gap-3 bg-white p-2 border border-[#E4DCCB]">
+                      <div className="mt-2 flex items-center gap-3 bg-white p-2 border border-[#DDE2CC]">
                         <img
                           src={logoPreview}
                           alt="Logo preview"
-                          className="h-11 w-11 object-cover border border-[#E4DCCB]"
+                          className="h-11 w-11 object-cover border border-[#DDE2CC]"
                         />
-                        <div className="flex items-center gap-1.5 text-xs text-[#6B6459] min-w-0">
-                          <ImageIcon className="w-3.5 h-3.5 text-[#B34F12] shrink-0" />
+                        <div className="flex items-center gap-1.5 text-xs text-[#5E6352] min-w-0">
+                          <ImageIcon className="w-3.5 h-3.5 text-[#3C4330] shrink-0" />
                           <span className="truncate">{logo?.name}</span>
                         </div>
                       </div>
@@ -541,11 +544,11 @@ export default function CompanyDetailsStep3Page() {
                 {/* ── Row 3: Website + Country ── */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-semibold text-[#0F2A2E]/80 uppercase tracking-wider">
-                      Website <span className="text-[#B34F12]">*</span>
+                    <label className="block text-xs font-semibold text-[#25291E]/80 uppercase tracking-wider">
+                      Website <span className="text-[#3C4330]">*</span>
                     </label>
                     <div className="relative group">
-                      <Globe className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6459] transition-colors group-focus-within:text-[#E8772E]" />
+                      <Globe className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5E6352] transition-colors group-focus-within:text-[#50583A]" />
                       <input
                         type="url"
                         value={website}
@@ -566,11 +569,11 @@ export default function CompanyDetailsStep3Page() {
                   </div>
 
                   <div className="space-y-1.5 relative" ref={countryRef}>
-                    <label className="block text-xs font-semibold text-[#0F2A2E]/80 uppercase tracking-wider">
-                      Operating country <span className="text-[#B34F12]">*</span>
+                    <label className="block text-xs font-semibold text-[#25291E]/80 uppercase tracking-wider">
+                      Operating country <span className="text-[#3C4330]">*</span>
                     </label>
                     <div className="relative group">
-                      <Globe className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6459] transition-colors group-focus-within:text-[#E8772E]" />
+                      <Globe className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5E6352] transition-colors group-focus-within:text-[#50583A]" />
                       <input
                         type="text"
                         value={country}
@@ -585,29 +588,29 @@ export default function CompanyDetailsStep3Page() {
                         className={`${inputBase} pr-11 ${errors.country ? inputErr : inputOk}`}
                       />
                       <ChevronDown
-                        className={`absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6459] transition-transform duration-200 ${
+                        className={`absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5E6352] transition-transform duration-200 ${
                           isCountryOpen ? "rotate-180" : ""
                         }`}
                       />
                     </div>
 
                     {isCountryOpen && country && (
-                      <ul className="absolute z-30 w-full mt-1.5 bg-white border border-[#E4DCCB] max-h-60 overflow-y-auto shadow-[0_12px_32px_-8px_rgba(15,42,46,0.18)] custom-scrollbar">
+                      <ul className="absolute z-30 w-full mt-1.5 bg-white border border-[#DDE2CC] max-h-60 overflow-y-auto shadow-[0_12px_32px_-8px_rgba(15,42,46,0.18)] custom-scrollbar">
                         {filteredCountries.length > 0 ? (
                           filteredCountries.map((c) => (
                             <li
                               key={c}
                               onClick={() => handleSelectCountry(c)}
-                              className="px-4 py-2.5 text-sm text-[#0F2A2E] hover:bg-[#FCE9DA] hover:text-[#B34F12] cursor-pointer transition-colors duration-150 flex items-center gap-2"
+                              className="px-4 py-2.5 text-sm text-[#25291E] hover:bg-[#E5EBCF] hover:text-[#3C4330] cursor-pointer transition-colors duration-150 flex items-center gap-2"
                             >
                               {c}
                               {c === country && (
-                                <CheckCircle2 className="w-4 h-4 text-[#E8772E] ml-auto" />
+                                <CheckCircle2 className="w-4 h-4 text-[#50583A] ml-auto" />
                               )}
                             </li>
                           ))
                         ) : (
-                          <li className="px-4 py-2.5 text-sm text-[#6B6459] italic">
+                          <li className="px-4 py-2.5 text-sm text-[#5E6352] italic">
                             No country found
                           </li>
                         )}
@@ -624,11 +627,11 @@ export default function CompanyDetailsStep3Page() {
                 {/* ── Row 4: Tax ID + Cert of Incorporation ── */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-semibold text-[#0F2A2E]/80 uppercase tracking-wider">
-                      Tax ID number <span className="text-[#B34F12]">*</span>
+                    <label className="block text-xs font-semibold text-[#25291E]/80 uppercase tracking-wider">
+                      Tax ID number <span className="text-[#3C4330]">*</span>
                     </label>
                     <div className="relative group">
-                      <Hash className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6459] transition-colors group-focus-within:text-[#E8772E]" />
+                      <Hash className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5E6352] transition-colors group-focus-within:text-[#50583A]" />
                       <input
                         type="text"
                         value={taxNumber}
@@ -648,9 +651,9 @@ export default function CompanyDetailsStep3Page() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-semibold text-[#0F2A2E]/80 uppercase tracking-wider">
+                    <label className="block text-xs font-semibold text-[#25291E]/80 uppercase tracking-wider">
                       Certificate of incorporation{" "}
-                      <span className="text-[#B34F12]">*</span>
+                      <span className="text-[#3C4330]">*</span>
                     </label>
                     <input
                       type="file"
@@ -667,7 +670,7 @@ export default function CompanyDetailsStep3Page() {
                       className={`${fileInputBase} ${
                         errors.certIncorporation
                           ? "border-[#8E2A1F]"
-                          : "border-[#E4DCCB]"
+                          : "border-[#DDE2CC]"
                       }`}
                     />
                     {errors.certIncorporation && (
@@ -676,8 +679,8 @@ export default function CompanyDetailsStep3Page() {
                       </p>
                     )}
                     {certPreview && (
-                      <div className="mt-2 flex items-center gap-1.5 text-xs text-[#6B6459] bg-white p-2 border border-[#E4DCCB]">
-                        <FileText className="w-4 h-4 text-[#B34F12] shrink-0" />
+                      <div className="mt-2 flex items-center gap-1.5 text-xs text-[#5E6352] bg-white p-2 border border-[#DDE2CC]">
+                        <FileText className="w-4 h-4 text-[#3C4330] shrink-0" />
                         <span className="truncate">{certIncorporation.name}</span>
                       </div>
                     )}
@@ -686,8 +689,8 @@ export default function CompanyDetailsStep3Page() {
 
                 {/* ── Row 5: Tax ID Certificate (full width) ── */}
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-[#0F2A2E]/80 uppercase tracking-wider">
-                    Tax ID certificate <span className="text-[#B34F12]">*</span>
+                  <label className="block text-xs font-semibold text-[#25291E]/80 uppercase tracking-wider">
+                    Tax ID certificate <span className="text-[#3C4330]">*</span>
                   </label>
                   <input
                     type="file"
@@ -704,7 +707,7 @@ export default function CompanyDetailsStep3Page() {
                     className={`${fileInputBase} ${
                       errors.taxCertificate
                         ? "border-[#8E2A1F]"
-                        : "border-[#E4DCCB]"
+                        : "border-[#DDE2CC]"
                     }`}
                   />
                   {errors.taxCertificate && (
@@ -713,8 +716,8 @@ export default function CompanyDetailsStep3Page() {
                     </p>
                   )}
                   {taxPreview && (
-                    <div className="mt-2 flex items-center gap-1.5 text-xs text-[#6B6459] bg-white p-2 border border-[#E4DCCB]">
-                      <FileText className="w-4 h-4 text-[#B34F12] shrink-0" />
+                    <div className="mt-2 flex items-center gap-1.5 text-xs text-[#5E6352] bg-white p-2 border border-[#DDE2CC]">
+                      <FileText className="w-4 h-4 text-[#3C4330] shrink-0" />
                       <span className="truncate">{taxCertificate.name}</span>
                     </div>
                   )}
@@ -725,13 +728,13 @@ export default function CompanyDetailsStep3Page() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full relative flex items-center justify-center gap-2.5 bg-[#E8772E] text-[#0F2A2E] font-semibold py-3.5 px-6 text-sm sm:text-base
+                    className="w-full relative flex items-center justify-center gap-2.5 bg-[#50583A] text-white font-semibold py-3.5 px-6 text-sm sm:text-base
                                transition-all duration-300
-                               hover:bg-[#D4661F] hover:shadow-xl hover:shadow-[#E8772E]/30 hover:-translate-y-0.5
-                               active:bg-[#B34F12] active:text-white active:translate-y-0 active:scale-[0.99]
-                               disabled:bg-[#E9E3D6] disabled:text-[#A39C8F] disabled:shadow-none disabled:translate-y-0 disabled:cursor-not-allowed disabled:hover:bg-[#E9E3D6]
-                               shadow-lg shadow-[#E8772E]/25
-                               focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+                               hover:bg-[#434A30] hover:shadow-xl hover:shadow-[#50583A]/30 hover:-translate-y-0.5
+                               active:bg-[#3C4330] active:text-white active:translate-y-0 active:scale-[0.99]
+                               disabled:bg-[#E7EBDA] disabled:text-[#9A9F8C] disabled:shadow-none disabled:translate-y-0 disabled:cursor-not-allowed disabled:hover:bg-[#E7EBDA]
+                               shadow-lg shadow-[#50583A]/25
+                               focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
                   >
                     {loading ? (
                       <>
@@ -748,8 +751,8 @@ export default function CompanyDetailsStep3Page() {
                 </div>
 
                 {/* ── Trust badge ── */}
-                <div className="flex items-center justify-center gap-2 pt-1 text-[11px] tracking-wide text-[#6B6459]">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#E8772E]" />
+                <div className="flex items-center justify-center gap-2 pt-1 text-[11px] tracking-wide text-[#5E6352]">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#50583A]" />
                   Your business information is encrypted and reviewed securely.
                 </div>
               </form>
@@ -758,7 +761,7 @@ export default function CompanyDetailsStep3Page() {
             {/* ─── The Spine ─── */}
             <div
               aria-hidden
-              className="hidden lg:block absolute inset-y-0 left-[40%] w-px bg-[#0F2A2E]/20 z-10 pointer-events-none"
+              className="hidden lg:block absolute inset-y-0 left-[40%] w-px bg-[#25291E]/20 z-10 pointer-events-none"
             />
           </div>
         </div>
@@ -773,11 +776,11 @@ export default function CompanyDetailsStep3Page() {
           background: transparent;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: #e4dccb;
+          background: #DDE2CC;
           border-radius: 999px;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: #d4c9b0;
+          background: #CDD3B8;
         }
       `}</style>
     </div>

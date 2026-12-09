@@ -371,8 +371,8 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
 
   if (!dataToEdit) {
     return (
-      <div className="min-h-screen bg-[#FAFAFA] flex flex-col items-center justify-center text-[#6B6459] gap-3">
-        <Loader2 className="w-10 h-10 animate-spin text-[#E8772E]" />
+      <div className="min-h-screen bg-[#FAFAFA] flex flex-col items-center justify-center text-[#5E6352] gap-3">
+        <Loader2 className="w-10 h-10 animate-spin text-[#50583A]" />
         <p className="text-sm font-medium">Loading itinerary workspace...</p>
       </div>
     );
@@ -381,19 +381,19 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
   const totalTourDays = enrichedDays[enrichedDays.length - 1]?.endDaySpan || 0;
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-[#0F2A2E] p-4 md:p-8 font-sans">
+    <div className="min-h-screen bg-[#FAFAFA] text-[#25291E] p-4 md:p-8 font-sans">
       <div className="max-w-5xl mx-auto space-y-8">
         
         {/* Header */}
         <div className="flex items-center gap-4 mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-[#0F2A2E]">{clientInfo.tour_title || "Edit Itinerary"}</h1>
-            <p className="text-sm text-[#6B6459] flex items-center gap-2 mt-1">
+            <h1 className="text-2xl font-bold text-[#25291E]">{clientInfo.tour_title || "Edit Itinerary"}</h1>
+            <p className="text-sm text-[#5E6352] flex items-center gap-2 mt-1">
               <span className="px-2 py-0.5 bg-[#1E5A3B]/10 text-[#1E5A3B] rounded-md text-xs font-semibold">{clientInfo.tour_type}</span>
               <span>•</span>
               <Clock className="w-3.5 h-3.5" /> {totalTourDays} Days Total
             </p>
-            <p className="text-xs text-[#6B6459] mt-1 flex items-center gap-1">
+            <p className="text-xs text-[#5E6352] mt-1 flex items-center gap-1">
               <Calendar className="w-3.5 h-3.5" /> Starts: {calculateDateForDay(clientInfo.tour_start_date, 1)}
             </p>
           </div>
@@ -410,46 +410,46 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
               : calculateDateForDay(clientInfo.tour_start_date, dayIndex);
 
             return (
-              <div key={dayConfig.id} className="bg-white border border-[#E4DCCB] p-5 md:p-6 space-y-6 shadow-sm hover:shadow-md transition-shadow duration-300">
+              <div key={dayConfig.id} className="bg-white border border-[#DDE2CC] p-5 md:p-6 space-y-6 shadow-sm hover:shadow-md transition-shadow duration-300">
                 
                 {/* Card Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E4DCCB] pb-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#DDE2CC] pb-4">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-[#1E5A3B]/10 flex items-center justify-center text-[#1E5A3B] font-bold text-base">
                       {dayIndex}
                     </div>
                     <div>
-                      <h3 className="text-lg font-bold text-[#0F2A2E] flex items-center gap-2 flex-wrap">
+                      <h3 className="text-lg font-bold text-[#25291E] flex items-center gap-2 flex-wrap">
                         {dayTitle}
-                        {isMultiNight && <span className="px-2.5 py-0.5 bg-[#E8772E]/10 text-[#E8772E] text-xs rounded-full font-semibold">{nightCount} Nights Stay</span>}
+                        {isMultiNight && <span className="px-2.5 py-0.5 bg-[#50583A]/10 text-[#50583A] text-xs rounded-full font-semibold">{nightCount} Nights Stay</span>}
                         {isLastDay && !dayConfig.accommodation && (
                           <span className="py-1 px-2 rounded-lg bg-[#8E2A1F]/10 border border-[#8E2A1F]/20 text-xs text-[#8E2A1F] flex items-center gap-2">
                             <AlertTriangle className="w-3.5 h-3.5" /> Departure Day (No accommodation)
                           </span>
                         )}
                       </h3>
-                      <p className="text-xs text-[#6B6459] flex items-center gap-1.5 mt-1">
+                      <p className="text-xs text-[#5E6352] flex items-center gap-1.5 mt-1">
                         <Calendar className="w-3 h-3" /> {dateDisplay}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3">
-                    <div className="flex items-center gap-2 bg-[#FAFAFA] px-3 py-1.5 border border-[#E4DCCB]">
+                    <div className="flex items-center gap-2 bg-[#FAFAFA] px-3 py-1.5 border border-[#DDE2CC]">
                       <Moon className="w-4 h-4 text-[#1E5A3B]" />
-                      <label className="text-xs text-[#6B6459] font-medium">Nights:</label>
+                      <label className="text-xs text-[#5E6352] font-medium">Nights:</label>
                       <select
                         value={nightCount}
                         onChange={(e) => handleNightsChange(index, e.target.value)}
-                        className="bg-transparent text-xs font-bold text-[#0F2A2E] focus:outline-none cursor-pointer"
+                        className="bg-transparent text-xs font-bold text-[#25291E] focus:outline-none cursor-pointer"
                       >
                         {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
-                          <option key={n} value={n} className="bg-white text-[#0F2A2E]">{n} {n === 1 ? "Night" : "Nights"}</option>
+                          <option key={n} value={n} className="bg-white text-[#25291E]">{n} {n === 1 ? "Night" : "Nights"}</option>
                         ))}
                       </select>
                     </div>
 
-                    <div className="flex items-center gap-1.5 bg-[#FAFAFA] p-1 border border-[#E4DCCB]">
+                    <div className="flex items-center gap-1.5 bg-[#FAFAFA] p-1 border border-[#DDE2CC]">
                       {MEAL_OPTIONS.map((meal) => {
                         const isSelected = dayConfig.selectedMeals.includes(meal);
                         return (
@@ -458,7 +458,7 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
                             type="button"
                             onClick={() => handleToggleMeal(index, meal)}
                             className={`px-3 py-1.5 text-xs font-semibold transition-all duration-200 cursor-pointer flex items-center gap-1 ${
-                              isSelected ? "bg-[#E8772E] text-white shadow-sm" : "text-[#6B6459] hover:text-[#0F2A2E] hover:bg-[#E4DCCB]"
+                              isSelected ? "bg-[#50583A] text-white shadow-sm" : "text-[#5E6352] hover:text-white hover:bg-[#DDE2CC]"
                             }`}
                           >
                             {isSelected && <CheckCircle2 className="w-3 h-3" />}
@@ -473,7 +473,7 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
                 {/* Accommodation & Destination Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[#6B6459] mb-2 uppercase tracking-wider">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[#5E6352] mb-2 uppercase tracking-wider">
                       <Building2 className="w-3.5 h-3.5 text-[#1E5A3B]" /> Accommodation Setup
                     </div>
                     <AccommodationComponentGlobal
@@ -485,7 +485,7 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
                     />
                   </div>
                   <div>
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[#6B6459] mb-2 uppercase tracking-wider">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[#5E6352] mb-2 uppercase tracking-wider">
                       <MapPin className="w-3.5 h-3.5 text-[#1E5A3B]" /> Destination Setup
                     </div>
                     <DestinationComponentGlobal
@@ -499,25 +499,25 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
 
                 {/* Activities & Optional Meals Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-                  <div className="bg-[#FAFAFA] border border-[#E4DCCB] p-4 space-y-3">
-                    <div className="flex items-center justify-between border-b border-[#E4DCCB] pb-3">
-                      <h4 className="text-xs font-bold text-[#0F2A2E] flex items-center gap-2 uppercase tracking-wider">
-                        <Sparkles className="w-4 h-4 text-[#E8772E]" /> Day Activities ({dayConfig.activities.length})
+                  <div className="bg-[#FAFAFA] border border-[#DDE2CC] p-4 space-y-3">
+                    <div className="flex items-center justify-between border-b border-[#DDE2CC] pb-3">
+                      <h4 className="text-xs font-bold text-[#25291E] flex items-center gap-2 uppercase tracking-wider">
+                        <Sparkles className="w-4 h-4 text-[#50583A]" /> Day Activities ({dayConfig.activities.length})
                       </h4>
                       <button
                         type="button"
                         onClick={() => setActiveActivityModalDay(index)}
-                        className="px-3 py-1.5 bg-white hover:bg-[#E8772E]/10 text-[#E8772E] border border-[#E4DCCB] hover:border-[#E8772E] text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+                        className="px-3 py-1.5 bg-white hover:bg-[#50583A]/10 text-[#50583A] border border-[#DDE2CC] hover:border-[#50583A] text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" /> {dayConfig.activities.length > 0 ? "Edit" : "Add"}
                       </button>
                     </div>
                     {dayConfig.activities.length === 0 ? (
-                      <p className="text-xs text-[#6B6459] italic py-2 text-center">No activities added for this day.</p>
+                      <p className="text-xs text-[#5E6352] italic py-2 text-center">No activities added for this day.</p>
                     ) : (
                       <div className="flex flex-wrap gap-2 py-1">
                         {dayConfig.activities.map((act, idx) => (
-                          <span key={act.id || idx} className="px-2.5 py-1 bg-white border border-[#E4DCCB] text-xs text-[#0F2A2E] font-medium">
+                          <span key={act.id || idx} className="px-2.5 py-1 bg-white border border-[#DDE2CC] text-xs text-[#25291E] font-medium">
                             {act.activity_type_name || act.activity_type_title || `Activity #${idx + 1}`}
                           </span>
                         ))}
@@ -525,25 +525,25 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
                     )}
                   </div>
 
-                  <div className="bg-[#FAFAFA] border border-[#E4DCCB] p-4 space-y-3">
-                    <div className="flex items-center justify-between border-b border-[#E4DCCB] pb-3">
-                      <h4 className="text-xs font-bold text-[#0F2A2E] flex items-center gap-2 uppercase tracking-wider">
+                  <div className="bg-[#FAFAFA] border border-[#DDE2CC] p-4 space-y-3">
+                    <div className="flex items-center justify-between border-b border-[#DDE2CC] pb-3">
+                      <h4 className="text-xs font-bold text-[#25291E] flex items-center gap-2 uppercase tracking-wider">
                         <Utensils className="w-4 h-4 text-[#1E5A3B]" /> Optional Meals ({dayConfig.optionalMeals.length})
                       </h4>
                       <button
                         type="button"
                         onClick={() => setActiveMealModalDay(index)}
-                        className="px-3 py-1.5 bg-white hover:bg-[#1E5A3B]/10 text-[#1E5A3B] border border-[#E4DCCB] hover:border-[#1E5A3B] text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+                        className="px-3 py-1.5 bg-white hover:bg-[#1E5A3B]/10 text-[#1E5A3B] border border-[#DDE2CC] hover:border-[#1E5A3B] text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" /> {dayConfig.optionalMeals.length > 0 ? "Edit" : "Add"}
                       </button>
                     </div>
                     {dayConfig.optionalMeals.length === 0 ? (
-                      <p className="text-xs text-[#6B6459] italic py-2 text-center">No optional meals specified.</p>
+                      <p className="text-xs text-[#5E6352] italic py-2 text-center">No optional meals specified.</p>
                     ) : (
                       <div className="flex flex-wrap gap-2 py-1">
                         {dayConfig.optionalMeals.map((m, idx) => (
-                          <span key={m.id || idx} className="px-2.5 py-1 bg-white border border-[#E4DCCB] text-xs text-[#0F2A2E] font-medium">
+                          <span key={m.id || idx} className="px-2.5 py-1 bg-white border border-[#DDE2CC] text-xs text-[#25291E] font-medium">
                             {m.meal_name || `Meal #${idx + 1}`}
                           </span>
                         ))}
@@ -579,9 +579,9 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
         <MissingPricesNotice missing={pricing.missing} />
 
         {/* Pricing Summary */}
-        <div className="relative overflow-hidden bg-white border border-[#E4DCCB]  p-6 shadow-sm">
-          <div className="flex items-center justify-between border-b border-[#E4DCCB] pb-4 mb-4">
-            <h3 className="text-[#0F2A2E] font-bold text-sm uppercase tracking-wider flex items-center gap-2">
+        <div className="relative overflow-hidden bg-white border border-[#DDE2CC]  p-6 shadow-sm">
+          <div className="flex items-center justify-between border-b border-[#DDE2CC] pb-4 mb-4">
+            <h3 className="text-[#25291E] font-bold text-sm uppercase tracking-wider flex items-center gap-2">
               <Calculator className="w-4 h-4 text-[#1E5A3B]" /> Pricing Summary
             </h3>
             {commissionPercentage > 0 ? (
@@ -598,24 +598,24 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
           <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
             <div className="flex flex-row items-center justify-between sm:justify-start gap-8 w-full lg:w-auto">
               <div className="flex flex-col">
-                <span className="text-[10px] text-[#6B6459] uppercase tracking-wider font-bold">Grand Total</span>
+                <span className="text-[10px] text-[#5E6352] uppercase tracking-wider font-bold">Grand Total</span>
                 <span className="text-3xl font-black text-[#1E5A3B] tracking-tight mt-0.5">
                   ${grandTotal.toFixed(2)}
                 </span>
               </div>
-              <div className="w-px h-10 bg-[#E4DCCB]" />
+              <div className="w-px h-10 bg-[#DDE2CC]" />
               <div className="flex flex-col">
-                <span className="text-[10px] text-[#6B6459] uppercase tracking-wider font-bold">Per Person</span>
+                <span className="text-[10px] text-[#5E6352] uppercase tracking-wider font-bold">Per Person</span>
                 <div className="flex items-baseline gap-1.5 mt-0.5">
-                  <span className="text-xl font-extrabold text-[#0F2A2E] tracking-tight">${perPerson.toFixed(2)}</span>
-                  <span className="text-[10px] text-[#6B6459] font-medium">({pricing.totalTravellers} pax)</span>
+                  <span className="text-xl font-extrabold text-[#25291E] tracking-tight">${perPerson.toFixed(2)}</span>
+                  <span className="text-[10px] text-[#5E6352] font-medium">({pricing.totalTravellers} pax)</span>
                 </div>
               </div>
             </div>
 
             <button
               onClick={() => setIsPricingModalOpen(true)}
-              className="w-full sm:w-auto px-6 py-3.5 bg-white hover:bg-[#E8772E]/5 text-[#E8772E] border border-[#E8772E] text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2.5 transition-all cursor-pointer"
+              className="w-full sm:w-auto px-6 py-3.5 bg-white hover:bg-[#50583A]/5 text-[#50583A] border border-[#50583A] text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2.5 transition-all cursor-pointer"
             >
               <Calculator className="w-4 h-4" /> View Breakdown & Add Commission
             </button>
@@ -623,11 +623,11 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
         </div>
 
         {/* Footer Actions */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-[#E4DCCB]">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-[#DDE2CC]">
           <button
             onClick={handleRemoveDay}
             disabled={dayConfigs.length <= 1}
-            className="w-full sm:w-auto px-4 py-3 bg-white hover:bg-[#8E2A1F]/5 disabled:opacity-50 disabled:cursor-not-allowed text-[#8E2A1F] text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer border border-[#E4DCCB] hover:border-[#8E2A1F]/30"
+            className="w-full sm:w-auto px-4 py-3 bg-white hover:bg-[#8E2A1F]/5 disabled:opacity-50 disabled:cursor-not-allowed text-[#8E2A1F] text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer border border-[#DDE2CC] hover:border-[#8E2A1F]/30"
           >
             <Trash2 className="w-4 h-4" /> Remove Last Day
           </button>
@@ -635,14 +635,14 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
           <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
             <button
               onClick={handleAddDay}
-              className="w-full sm:w-auto px-4 py-3 bg-white hover:bg-[#1E5A3B]/5 text-[#1E5A3B] text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer border border-[#E4DCCB] hover:border-[#1E5A3B]/30"
+              className="w-full sm:w-auto px-4 py-3 bg-white hover:bg-[#1E5A3B]/5 text-[#1E5A3B] text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer border border-[#DDE2CC] hover:border-[#1E5A3B]/30"
             >
               <Plus className="w-4 h-4" /> Add Day {totalTourDays + 1}
             </button>
 
             <button
               onClick={handleEditBulkSave}
-              className="w-full sm:w-auto px-8 py-3.5 bg-[#E8772E] hover:bg-[#B34F12] text-white text-sm font-bold flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-lg shadow-[#E8772E]/20"
+              className="w-full sm:w-auto px-8 py-3.5 bg-[#50583A] hover:bg-[#3C4330] text-white text-sm font-bold flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-lg shadow-[#50583A]/20"
             >
               <CheckCircle2 className="w-4 h-4" /> Save & Generate Itinerary
             </button>
@@ -651,14 +651,14 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
 
         {/* Saving Overlay */}
         {showSavingModal && (
-          <div className="fixed inset-0 z-50 bg-[#0F2A2E]/60 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white border border-[#E4DCCB]  p-6 max-w-sm w-full shadow-2xl space-y-4 text-center">
-              <div className="w-12 h-12 mx-auto bg-[#E8772E]/10 l flex items-center justify-center text-[#E8772E]">
+          <div className="fixed inset-0 z-50 bg-[#25291E]/60 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="bg-white border border-[#DDE2CC]  p-6 max-w-sm w-full shadow-2xl space-y-4 text-center">
+              <div className="w-12 h-12 mx-auto bg-[#50583A]/10 l flex items-center justify-center text-[#50583A]">
                 {savingMsg.includes("Failed") ? <AlertTriangle className="w-6 h-6" /> : <Loader2 className="w-6 h-6 animate-spin" />}
               </div>
               <div>
-                <h3 className="text-base font-bold text-[#0F2A2E]">{savingMsg.includes("Failed") ? "Save Failed" : "Saving Itinerary"}</h3>
-                <p className="text-xs text-[#6B6459] mt-1">{savingMsg}</p>
+                <h3 className="text-base font-bold text-[#25291E]">{savingMsg.includes("Failed") ? "Save Failed" : "Saving Itinerary"}</h3>
+                <p className="text-xs text-[#5E6352] mt-1">{savingMsg}</p>
               </div>
             </div>
           </div>

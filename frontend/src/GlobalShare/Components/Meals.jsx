@@ -215,20 +215,20 @@ export default function OptionalMealComponentGlobal({
   // 6. RENDER
   // ==========================================
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F2A2E]/75 backdrop-blur-md p-4">
-      <div className="bg-white border border-[#E4DCCB] w-full max-w-2xl shadow-[0_20px_60px_-15px_rgba(15,42,46,0.3)] overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#25291E]/75 backdrop-blur-md p-4">
+      <div className="bg-white border border-[#DDE2CC] w-full max-w-2xl shadow-[0_20px_60px_-15px_rgba(15,42,46,0.3)] overflow-hidden flex flex-col max-h-[90vh]">
 
         {/* HEADER */}
-        <div className="p-5 border-b border-[#E4DCCB] flex items-center justify-between bg-[#F6F1E7]/50">
+        <div className="p-5 border-b border-[#DDE2CC] flex items-center justify-between bg-[#F4F6EC]/50">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-[#FCE9DA] border border-[#E8772E]/20 flex items-center justify-center text-[#B34F12]">
+            <div className="w-11 h-11 rounded-2xl bg-[#E5EBCF] border border-[#50583A]/20 flex items-center justify-center text-[#3C4330]">
               <Utensils className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-[#0F2A2E]">
+              <h2 className="text-base font-bold text-[#25291E]">
                 Day {dayIndex} — Meal plans & optionals
               </h2>
-              <p className="text-xs text-[#6B6459]">
+              <p className="text-xs text-[#5E6352]">
                 {editingTempId
                   ? "Editing a meal — update or cancel"
                   : "Search and attach custom or optional meals for this day."}
@@ -238,7 +238,7 @@ export default function OptionalMealComponentGlobal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-[#6B6459] hover:text-[#0F2A2E] hover:bg-[#F6F1E7] rounded-xl transition-all"
+            className="p-2 text-[#5E6352] hover:text-[#25291E] hover:bg-[#F4F6EC] rounded-xl transition-all"
           >
             <X className="w-5 h-5" />
           </button>
@@ -246,8 +246,8 @@ export default function OptionalMealComponentGlobal({
 
         {/* EDITING BANNER */}
         {editingTempId && (
-          <div className="px-5 py-2.5 bg-[#FDF4DD] border-b border-[#F2B544]/40 flex items-center justify-between text-xs">
-            <span className="font-semibold text-[#7A4E08] flex items-center gap-1.5">
+          <div className="px-5 py-2.5 bg-[#F1F4E4] border-b border-[#C9D49A]/40 flex items-center justify-between text-xs">
+            <span className="font-semibold text-[#4A5230] flex items-center gap-1.5">
               <Pencil className="w-3.5 h-3.5" /> Editing mode — changes will update the staged meal
             </span>
             <button
@@ -265,11 +265,11 @@ export default function OptionalMealComponentGlobal({
 
           {/* SEARCH & SELECT */}
           <div className="space-y-3">
-            <label className="text-xs font-semibold text-[#0F2A2E]/80 uppercase tracking-widest block">
+            <label className="text-xs font-semibold text-[#25291E]/80 uppercase tracking-widest block">
               Search meal plan
             </label>
             <div className="relative group">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6B6459]">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#5E6352]">
                 <Search className="w-4 h-4" />
               </div>
               <input
@@ -283,38 +283,38 @@ export default function OptionalMealComponentGlobal({
                 }}
                 type="text"
                 placeholder="e.g. Bush Dinner, Hot Lunch, Sunset Cocktail..."
-                className={`w-full pl-10 pr-10 py-3 bg-white border text-sm text-[#0F2A2E] placeholder:text-[#6B6459]/50 focus:outline-none focus:ring-2 transition-all ${
+                className={`w-full pl-10 pr-10 py-3 bg-white border text-sm text-[#25291E] placeholder:text-[#5E6352]/50 focus:outline-none focus:ring-2 transition-all ${
                   selectedMealPlan
                     ? "border-[#1E5A3B] focus:ring-[#1E5A3B]/20"
-                    : "border-[#E4DCCB] focus:border-[#E8772E] focus:ring-[#E8772E]/20"
+                    : "border-[#DDE2CC] focus:border-[#50583A] focus:ring-[#50583A]/20"
                 }`}
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={handleClearSearch}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#6B6459] hover:text-[#0F2A2E]"
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#5E6352] hover:text-[#25291E]"
                 >
                   <X className="w-4 h-4" />
                 </button>
               )}
 
               {mealLoad && (
-                <div className="absolute top-full left-0 right-0 mt-2 p-3 bg-white border border-[#E4DCCB] rounded-2xl z-20 text-xs text-[#6B6459] shadow-lg">
+                <div className="absolute top-full left-0 right-0 mt-2 p-3 bg-white border border-[#DDE2CC] rounded-2xl z-20 text-xs text-[#5E6352] shadow-lg">
                   Searching meals...
                 </div>
               )}
 
               {!mealLoad && !selectedMealPlan && !editingTempId && mealData.length > 0 && (
-                <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-[#E4DCCB] z-20 max-h-48 overflow-y-auto shadow-lg divide-y divide-[#E4DCCB]/60">
+                <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-[#DDE2CC] z-20 max-h-48 overflow-y-auto shadow-lg divide-y divide-[#DDE2CC]/60">
                   {mealData.map((data) => (
                     <div
                       key={data.id}
                       onClick={() => handleSelectMeal(data)}
-                      className="p-3 hover:bg-[#FCE9DA] text-sm text-[#0F2A2E] cursor-pointer flex items-center justify-between"
+                      className="p-3 hover:bg-[#E5EBCF] text-sm text-[#25291E] cursor-pointer flex items-center justify-between"
                     >
                       <span className="font-semibold">{data.name}</span>
-                      <Sparkles className="w-3.5 h-3.5 text-[#E8772E] opacity-60" />
+                      <Sparkles className="w-3.5 h-3.5 text-[#50583A] opacity-60" />
                     </div>
                   ))}
                 </div>
@@ -323,14 +323,14 @@ export default function OptionalMealComponentGlobal({
           </div>
 
           {/* TOGGLE & PRICE */}
-          <div className="p-4 bg-[#F6F1E7]/60 border border-[#E4DCCB] space-y-4">
+          <div className="p-4 bg-[#F4F6EC]/60 border border-[#DDE2CC] space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setIsOptional(!isOptional)}
                   className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                    isOptional ? "bg-[#E8772E]" : "bg-[#E4DCCB]"
+                    isOptional ? "bg-[#50583A]" : "bg-[#DDE2CC]"
                   }`}
                 >
                   <span
@@ -340,10 +340,10 @@ export default function OptionalMealComponentGlobal({
                   />
                 </button>
                 <div>
-                  <span className="text-xs font-bold text-[#0F2A2E] block">
+                  <span className="text-xs font-bold text-[#25291E] block">
                     {isOptional ? "Optional meal (extra pay)" : "Standard meal (included)"}
                   </span>
-                  <span className="text-[11px] text-[#6B6459]">
+                  <span className="text-[11px] text-[#5E6352]">
                     {isOptional ? "Client will be charged extra" : "Included in base itinerary package"}
                   </span>
                 </div>
@@ -351,11 +351,11 @@ export default function OptionalMealComponentGlobal({
 
               {isOptional && (
                 <div className="flex items-center gap-2">
-                  <label className="text-xs font-semibold text-[#6B6459] whitespace-nowrap">
+                  <label className="text-xs font-semibold text-[#5E6352] whitespace-nowrap">
                     Price (USD):
                   </label>
                   <div className="relative w-32">
-                    <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-[#6B6459]">
+                    <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-[#5E6352]">
                       <DollarSign className="w-3 h-3" />
                     </div>
                     <input
@@ -365,7 +365,7 @@ export default function OptionalMealComponentGlobal({
                       min="0"
                       step="0.01"
                       placeholder="0.00"
-                      className="w-full pl-6 pr-3 py-1.5 bg-white border border-[#E4DCCB] text-xs text-[#0F2A2E] focus:outline-none focus:border-[#E8772E] focus:ring-2 focus:ring-[#E8772E]/20"
+                      className="w-full pl-6 pr-3 py-1.5 bg-white border border-[#DDE2CC] text-xs text-[#25291E] focus:outline-none focus:border-[#50583A] focus:ring-2 focus:ring-[#50583A]/20"
                     />
                   </div>
                 </div>
@@ -373,12 +373,12 @@ export default function OptionalMealComponentGlobal({
             </div>
 
             {/* ADD / UPDATE BUTTON */}
-            <div className="pt-3 flex flex-col sm:flex-row justify-end gap-2 border-t border-[#E4DCCB]">
+            <div className="pt-3 flex flex-col sm:flex-row justify-end gap-2 border-t border-[#DDE2CC]">
               {editingTempId && (
                 <button
                   type="button"
                   onClick={handleCancelEdit}
-                  className="w-full sm:w-auto px-5 py-2.5 bg-white border border-[#E4DCCB] text-[#0F2A2E] text-xs font-semibold hover:bg-[#F6F1E7]"
+                  className="w-full sm:w-auto px-5 py-2.5 bg-white border border-[#DDE2CC] text-[#25291E] text-xs font-semibold hover:bg-[#F4F6EC]"
                 >
                   Cancel
                 </button>
@@ -386,7 +386,7 @@ export default function OptionalMealComponentGlobal({
               <button
                 type="button"
                 onClick={handleAddOrUpdateMeal}
-                className="w-full sm:w-auto px-5 py-2.5 bg-[#E8772E] text-[#0F2A2E] text-xs font-bold flex items-center justify-center gap-2 hover:bg-[#D4661F] transition-all shadow-lg shadow-[#E8772E]/25"
+                className="w-full sm:w-auto px-5 py-2.5 bg-[#50583A] text-white text-xs font-bold flex items-center justify-center gap-2 hover:bg-[#434A30] transition-all shadow-lg shadow-[#50583A]/25"
               >
                 {editingTempId ? (
                   <><Check className="w-4 h-4" /> Update meal</>
@@ -400,7 +400,7 @@ export default function OptionalMealComponentGlobal({
           {/* DRAFT LIST */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-[#6B6459] uppercase tracking-widest">
+              <label className="text-xs font-semibold text-[#5E6352] uppercase tracking-widest">
                 Added meals for day {dayIndex} ({draftMealList.length})
               </label>
             </div>
@@ -414,19 +414,19 @@ export default function OptionalMealComponentGlobal({
                       key={item.temp_id}
                       className={`p-3 border flex items-center justify-between text-xs transition-colors ${
                         isBeingEdited
-                          ? "bg-[#FDF4DD] border-[#F2B544]"
-                          : "bg-white border-[#E4DCCB] hover:border-[#E8772E]/40"
+                          ? "bg-[#F1F4E4] border-[#C9D49A]"
+                          : "bg-white border-[#DDE2CC] hover:border-[#50583A]/40"
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-[#FCE9DA] flex items-center justify-center shrink-0">
-                          <Utensils className="w-4 h-4 text-[#B34F12]" />
+                        <div className="w-9 h-9 rounded-xl bg-[#E5EBCF] flex items-center justify-center shrink-0">
+                          <Utensils className="w-4 h-4 text-[#3C4330]" />
                         </div>
                         <div className="min-w-0">
-                          <p className="font-bold text-[#0F2A2E] truncate flex items-center gap-2">
+                          <p className="font-bold text-[#25291E] truncate flex items-center gap-2">
                             {item.meal_name}
                             {isBeingEdited && (
-                              <span className="text-[9px] font-bold uppercase tracking-widest bg-[#FCE9DA] text-[#B34F12] px-1.5 py-0.5 border border-[#E8772E]/40">
+                              <span className="text-[9px] font-bold uppercase tracking-widest bg-[#E5EBCF] text-[#3C4330] px-1.5 py-0.5 border border-[#50583A]/40">
                                 Editing
                               </span>
                             )}
@@ -435,7 +435,7 @@ export default function OptionalMealComponentGlobal({
                             <span
                               className={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 ${
                                 item.is_optional
-                                  ? "bg-[#FDF4DD] text-[#7A4E08] border border-[#F2B544]/30"
+                                  ? "bg-[#F1F4E4] text-[#4A5230] border border-[#C9D49A]/30"
                                   : "bg-[#E3F1E8] text-[#1E5A3B] border border-[#1E5A3B]/20"
                               }`}
                             >
@@ -454,7 +454,7 @@ export default function OptionalMealComponentGlobal({
                         <button
                           type="button"
                           onClick={() => handleEditMeal(item)}
-                          className="text-[#6B6459] hover:text-[#B34F12] hover:bg-[#FCE9DA] p-2 rounded-lg transition-colors"
+                          className="text-[#5E6352] hover:text-[#3C4330] hover:bg-[#E5EBCF] p-2 rounded-lg transition-colors"
                           title="Edit meal"
                         >
                           <Pencil className="w-4 h-4" />
@@ -462,7 +462,7 @@ export default function OptionalMealComponentGlobal({
                         <button
                           type="button"
                           onClick={() => handleDeleteMeal(item.temp_id)}
-                          className="text-[#6B6459]/60 hover:text-[#8E2A1F] hover:bg-[#FBE5E2] p-2 rounded-lg transition-colors"
+                          className="text-[#5E6352]/60 hover:text-[#8E2A1F] hover:bg-[#FBE5E2] p-2 rounded-lg transition-colors"
                           title="Remove meal"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -473,11 +473,11 @@ export default function OptionalMealComponentGlobal({
                 })}
               </div>
             ) : (
-              <div className="p-8 rounded-2xl border border-dashed border-[#E4DCCB] bg-[#F6F1E7]/40 text-center space-y-2">
-                <div className="w-12 h-12 mx-auto rounded-2xl bg-white border border-[#E4DCCB] flex items-center justify-center">
-                  <Utensils className="w-5 h-5 text-[#6B6459]" />
+              <div className="p-8 rounded-2xl border border-dashed border-[#DDE2CC] bg-[#F4F6EC]/40 text-center space-y-2">
+                <div className="w-12 h-12 mx-auto rounded-2xl bg-white border border-[#DDE2CC] flex items-center justify-center">
+                  <Utensils className="w-5 h-5 text-[#5E6352]" />
                 </div>
-                <p className="text-xs text-[#6B6459]">
+                <p className="text-xs text-[#5E6352]">
                   No meals added to day {dayIndex} draft yet.
                 </p>
               </div>
@@ -486,18 +486,18 @@ export default function OptionalMealComponentGlobal({
         </div>
 
         {/* FOOTER */}
-        <div className="p-4 border-t border-[#E4DCCB] bg-[#F6F1E7]/50 flex items-center justify-end gap-3">
+        <div className="p-4 border-t border-[#DDE2CC] bg-[#F4F6EC]/50 flex items-center justify-end gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 bg-white border border-[#E4DCCB] hover:bg-[#F6F1E7] text-[#0F2A2E] text-xs font-semibold"
+            className="px-4 py-2 bg-white border border-[#DDE2CC] hover:bg-[#F4F6EC] text-[#25291E] text-xs font-semibold"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={handleSaveAndClose}
-            className="px-5 py-2.5 bg-[#E8772E] text-[#0F2A2E] text-xs font-bold flex items-center gap-2 hover:bg-[#D4661F] shadow-lg shadow-[#E8772E]/25"
+            className="px-5 py-2.5 bg-[#50583A] text-white text-xs font-bold flex items-center gap-2 hover:bg-[#434A30] shadow-lg shadow-[#50583A]/25"
           >
             <Check className="w-4 h-4" /> Save & close
           </button>
@@ -507,8 +507,8 @@ export default function OptionalMealComponentGlobal({
       <style jsx>{`
         .custom-scrollbar::-webkit-scrollbar { width: 6px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #e4dccb; border-radius: 999px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #d4c9b0; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #DDE2CC; border-radius: 999px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #CDD3B8; }
       `}</style>
     </div>
   );

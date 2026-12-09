@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { AuthenticationContext } from "../Apis/AuthProvider";
+import BrandMark from "../Component/BrandMark";
 
 export default function LogInPage() {
   const navigate = useNavigate();
@@ -134,11 +135,11 @@ export default function LogInPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#EFE8DA] text-[#0F2A2E] font-sans selection:bg-[#E8772E] selection:text-[#0F2A2E] relative overflow-hidden">
+    <div className="min-h-screen bg-[#ECEFDF] text-[#25291E] font-sans selection:bg-[#50583A] selection:text-white relative overflow-hidden">
 
       {/* Ambient brand washes */}
-      <div className="pointer-events-none absolute -top-40 -right-40 w-[520px] h-[520px] bg-[#E8772E]/12 blur-[150px]" />
-      <div className="pointer-events-none absolute -bottom-40 -left-40 w-[520px] h-[520px] bg-[#F2B544]/15 blur-[150px]" />
+      <div className="pointer-events-none absolute -top-40 -right-40 w-[520px] h-[520px] bg-[#50583A]/12 blur-[150px]" />
+      <div className="pointer-events-none absolute -bottom-40 -left-40 w-[520px] h-[520px] bg-[#C9D49A]/15 blur-[150px]" />
 
       <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16">
 
@@ -148,18 +149,18 @@ export default function LogInPage() {
           {/* Stacked page edges peeking out from under the spread */}
           <div
             aria-hidden
-            className="hidden lg:block absolute -left-2.5 -right-2.5 top-2.5 -bottom-2.5 bg-[#E6DDCA] border border-[#D8CDB6]"
+            className="hidden lg:block absolute -left-2.5 -right-2.5 top-2.5 -bottom-2.5 bg-[#DFE4CD] border border-[#D2D8BE]"
           />
           <div
             aria-hidden
-            className="hidden lg:block absolute -left-5 -right-5 top-5 -bottom-5 bg-[#DDD2BB] border border-[#CEC1A6]"
+            className="hidden lg:block absolute -left-5 -right-5 top-5 -bottom-5 bg-[#D6DCC2] border border-[#C7CEB0]"
           />
 
           {/* Book body — two facing pages, equal height */}
-          <div className="relative grid grid-cols-1 lg:grid-cols-5 items-stretch border border-[#D9CFBA] bg-[#FDFBF6] shadow-[0_40px_90px_-45px_rgba(15,42,46,0.6)]">
+          <div className="relative grid grid-cols-1 lg:grid-cols-5 items-stretch border border-[#D3D9BF] bg-[#FBFCF7] shadow-[0_40px_90px_-45px_rgba(15,42,46,0.6)]">
 
             {/* ─── LEFT PAGE — Brand & Value Prop ─── */}
-            <aside className="relative lg:col-span-2 min-h-[480px] bg-[#0F2A2E] overflow-hidden">
+            <aside className="relative lg:col-span-2 min-h-[480px] bg-[#25291E] overflow-hidden">
 
               {/* Full-bleed image */}
               <img
@@ -169,8 +170,8 @@ export default function LogInPage() {
               />
 
               {/* Legibility overlays */}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#08191C] via-[#0F2A2E]/50 to-[#0F2A2E]/10" />
-              <div className="absolute inset-0 bg-gradient-to-br from-[#0F2A2E]/45 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#181B13] via-[#25291E]/50 to-[#25291E]/10" />
+              <div className="absolute inset-0 bg-gradient-to-br from-[#25291E]/45 via-transparent to-transparent" />
 
               {/* Gutter shadow — inner edge of the left page */}
               <div
@@ -184,31 +185,32 @@ export default function LogInPage() {
                 {/* Logo */}
                 <Link
                   to="/"
-                  className="inline-flex items-center gap-1 w-fit focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E8772E]"
+                  className="inline-flex items-center gap-2.5 w-fit focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#50583A]"
                 >
-                  <span className="text-2xl sm:text-3xl font-black tracking-tight text-[#E8772E]">
-                    Safari<span className="text-[#FDFBF6]">Gen</span>
+                  <BrandMark className="w-9 h-9 shrink-0" />
+                  <span className="text-2xl sm:text-3xl font-black tracking-tight text-[#FBFCF7]">
+                    Safari<span className="text-[#C9D49A]">Gen</span>
                   </span>
                 </Link>
 
                 {/* Headline + value props */}
                 <div className="space-y-6">
-                  <h2 className="font-serif text-[26px] sm:text-[30px] lg:text-[34px] font-bold leading-[1.12] tracking-tight text-[#FDFBF6]">
+                  <h2 className="font-serif text-[26px] sm:text-[30px] lg:text-[34px] font-bold leading-[1.12] tracking-tight text-[#FBFCF7]">
                     Bring your workflows{" "}
-                    <span className="italic text-[#F2B544]">
+                    <span className="italic text-[#C9D49A]">
                       all in one place
                     </span>
                     .
                   </h2>
 
-                  <div className="space-y-3 text-sm text-[#F6F1E7]/80">
+                  <div className="space-y-3 text-sm text-[#F4F6EC]/80">
                     {[
                       "Turn raw booking data into clean schedules in seconds.",
                       "Seamless real-time team and group collaboration.",
                       "Direct client-ready handoffs with custom branding.",
                     ].map((feature, i) => (
                       <div key={i} className="flex items-start gap-3">
-                        <CheckCircle2 className="w-4.5 h-4.5 mt-0.5 text-[#F2B544] shrink-0" />
+                        <CheckCircle2 className="w-4.5 h-4.5 mt-0.5 text-[#C9D49A] shrink-0" />
                         <span className="leading-relaxed">{feature}</span>
                       </div>
                     ))}
@@ -216,51 +218,52 @@ export default function LogInPage() {
                 </div>
 
                 {/* Copyright footer */}
-                <div className="text-[11px] tracking-wide text-[#F6F1E7]/40">
+                <div className="text-[11px] tracking-wide text-[#F4F6EC]/40">
                   © {new Date().getFullYear()} SafariGen. All rights reserved.
                 </div>
               </div>
             </aside>
 
             {/* ─── RIGHT PAGE — Login Form ─── */}
-            <section className="relative lg:col-span-3 bg-[#FDFBF6] p-6 sm:p-9 lg:p-12">
+            <section className="relative lg:col-span-3 bg-[#FBFCF7] p-6 sm:p-9 lg:p-12">
 
               {/* Gutter shadow — inner edge of the right page */}
               <div
                 aria-hidden
-                className="hidden lg:block absolute inset-y-0 left-0 w-14 bg-gradient-to-r from-[#0F2A2E]/10 via-[#0F2A2E]/[0.03] to-transparent pointer-events-none z-10"
+                className="hidden lg:block absolute inset-y-0 left-0 w-14 bg-gradient-to-r from-[#25291E]/10 via-[#25291E]/[0.03] to-transparent pointer-events-none z-10"
               />
 
               {/* Mobile logo */}
               <div className="lg:hidden mb-6 text-center">
                 <Link
                   to="/"
-                  className="inline-flex items-center gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E8772E]"
+                  className="inline-flex items-center gap-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#50583A]"
                 >
-                  <span className="text-3xl font-black tracking-tight text-[#E8772E]">
-                    Safari<span className="text-[#0F2A2E]">Gen</span>
+                  <BrandMark className="w-9 h-9 shrink-0" />
+                  <span className="text-3xl font-black tracking-tight text-[#25291E]">
+                    Safari<span className="text-[#50583A]">Gen</span>
                   </span>
                 </Link>
               </div>
 
               {/* Card header */}
-              <header className="relative pb-6 mb-7 border-b border-[#E4DCCB]">
+              <header className="relative pb-6 mb-7 border-b border-[#DDE2CC]">
                 <div className="flex items-center gap-3 mb-3">
-                  <span className="h-px w-8 bg-[#E8772E]" />
-                  <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#B34F12]">
+                  <span className="h-px w-8 bg-[#50583A]" />
+                  <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#3C4330]">
                     Sign in
                   </span>
                 </div>
 
-                <h1 className="font-serif text-[26px] sm:text-[30px] font-bold tracking-tight text-[#0F2A2E]">
+                <h1 className="font-serif text-[26px] sm:text-[30px] font-bold tracking-tight text-[#25291E]">
                   Welcome back
                 </h1>
 
-                <p className="text-xs sm:text-sm text-[#6B6459] mt-1.5">
+                <p className="text-xs sm:text-sm text-[#5E6352] mt-1.5">
                   Don't have an account?{" "}
                   <Link
                     to="/register"
-                    className="text-[#B34F12] hover:text-[#E8772E] font-semibold transition-colors border-b border-dashed border-[#B34F12]/40 hover:border-[#E8772E] focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+                    className="text-[#3C4330] hover:text-[#50583A] font-semibold transition-colors border-b border-dashed border-[#3C4330]/40 hover:border-[#50583A] focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
                   >
                     Create one
                   </Link>
@@ -271,11 +274,11 @@ export default function LogInPage() {
 
                 {/* ── Email ── */}
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-[#0F2A2E]/80 uppercase tracking-wider">
-                    Email address <span className="text-[#B34F12]">*</span>
+                  <label className="block text-xs font-semibold text-[#25291E]/80 uppercase tracking-wider">
+                    Email address <span className="text-[#3C4330]">*</span>
                   </label>
                   <div className="relative group">
-                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6459] transition-colors group-focus-within:text-[#E8772E]" />
+                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5E6352] transition-colors group-focus-within:text-[#50583A]" />
                     <input
                       type="email"
                       value={email}
@@ -286,10 +289,10 @@ export default function LogInPage() {
                       }}
                       placeholder="alex@company.com"
                       autoComplete="email"
-                      className={`w-full bg-white border pl-11 pr-4 py-3 text-sm text-[#0F2A2E] placeholder:text-[#6B6459]/50 transition-all duration-200 focus:outline-none focus:ring-2 ${
+                      className={`w-full bg-white border pl-11 pr-4 py-3 text-sm text-[#25291E] placeholder:text-[#5E6352]/50 transition-all duration-200 focus:outline-none focus:ring-2 ${
                         errors.email
                           ? "border-[#8E2A1F] focus:border-[#8E2A1F] focus:ring-[#8E2A1F]/20"
-                          : "border-[#E4DCCB] focus:border-[#E8772E] focus:ring-[#E8772E]/20"
+                          : "border-[#DDE2CC] focus:border-[#50583A] focus:ring-[#50583A]/20"
                       }`}
                     />
                   </div>
@@ -303,20 +306,20 @@ export default function LogInPage() {
                 {/* ── Password ── */}
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <label className="block text-xs font-semibold text-[#0F2A2E]/80 uppercase tracking-wider">
-                      Password <span className="text-[#B34F12]">*</span>
+                    <label className="block text-xs font-semibold text-[#25291E]/80 uppercase tracking-wider">
+                      Password <span className="text-[#3C4330]">*</span>
                     </label>
                     <button
                       type="button"
                       onClick={() => navigate("/reset-password")}
-                      className="text-[11px] font-semibold tracking-wider text-[#B34F12] hover:text-[#E8772E] border-b border-dashed border-[#B34F12]/40 hover:border-[#E8772E] transition-colors focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+                      className="text-[11px] font-semibold tracking-wider text-[#3C4330] hover:text-[#50583A] border-b border-dashed border-[#3C4330]/40 hover:border-[#50583A] transition-colors focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
                     >
                       Forgot password?
                     </button>
                   </div>
 
                   <div className="relative group">
-                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6459] transition-colors group-focus-within:text-[#E8772E]" />
+                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5E6352] transition-colors group-focus-within:text-[#50583A]" />
                     <input
                       type={showPassword ? "text" : "password"}
                       value={password}
@@ -327,10 +330,10 @@ export default function LogInPage() {
                       }}
                       placeholder="••••••••"
                       autoComplete="current-password"
-                      className={`w-full bg-white border pl-11 pr-11 py-3 text-sm text-[#0F2A2E] placeholder:text-[#6B6459]/50 transition-all duration-200 focus:outline-none focus:ring-2 ${
+                      className={`w-full bg-white border pl-11 pr-11 py-3 text-sm text-[#25291E] placeholder:text-[#5E6352]/50 transition-all duration-200 focus:outline-none focus:ring-2 ${
                         errors.password
                           ? "border-[#8E2A1F] focus:border-[#8E2A1F] focus:ring-[#8E2A1F]/20"
-                          : "border-[#E4DCCB] focus:border-[#E8772E] focus:ring-[#E8772E]/20"
+                          : "border-[#DDE2CC] focus:border-[#50583A] focus:ring-[#50583A]/20"
                       }`}
                     />
                     <button
@@ -339,7 +342,7 @@ export default function LogInPage() {
                       aria-label={
                         showPassword ? "Hide password" : "Show password"
                       }
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6B6459] hover:text-[#0F2A2E] transition-colors focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#5E6352] hover:text-[#25291E] transition-colors focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
                     >
                       {showPassword ? (
                         <EyeOff className="w-4 h-4" />
@@ -360,13 +363,13 @@ export default function LogInPage() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full relative flex items-center justify-center gap-2.5 bg-[#E8772E] text-[#0F2A2E] font-semibold py-3.5 px-6 text-sm sm:text-base
+                    className="w-full relative flex items-center justify-center gap-2.5 bg-[#50583A] text-white font-semibold py-3.5 px-6 text-sm sm:text-base
                                transition-all duration-300
-                               hover:bg-[#D4661F] hover:shadow-xl hover:shadow-[#E8772E]/30 hover:-translate-y-0.5
-                               active:bg-[#B34F12] active:text-white active:translate-y-0 active:scale-[0.99]
-                               disabled:bg-[#E9E3D6] disabled:text-[#A39C8F] disabled:shadow-none disabled:translate-y-0 disabled:cursor-not-allowed disabled:hover:bg-[#E9E3D6]
-                               shadow-lg shadow-[#E8772E]/25
-                               focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+                               hover:bg-[#434A30] hover:shadow-xl hover:shadow-[#50583A]/30 hover:-translate-y-0.5
+                               active:bg-[#3C4330] active:text-white active:translate-y-0 active:scale-[0.99]
+                               disabled:bg-[#E7EBDA] disabled:text-[#9A9F8C] disabled:shadow-none disabled:translate-y-0 disabled:cursor-not-allowed disabled:hover:bg-[#E7EBDA]
+                               shadow-lg shadow-[#50583A]/25
+                               focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
                   >
                     {loading ? (
                       <>
@@ -383,8 +386,8 @@ export default function LogInPage() {
                 </div>
 
                 {/* ── Trust badge ── */}
-                <div className="flex items-center justify-center gap-2 pt-1 text-[11px] tracking-wide text-[#6B6459]">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#E8772E]" />
+                <div className="flex items-center justify-center gap-2 pt-1 text-[11px] tracking-wide text-[#5E6352]">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#50583A]" />
                   Your credentials are encrypted and never shared.
                 </div>
               </form>
@@ -393,7 +396,7 @@ export default function LogInPage() {
             {/* ─── The Spine ─── */}
             <div
               aria-hidden
-              className="hidden lg:block absolute inset-y-0 left-[40%] w-px bg-[#0F2A2E]/20 z-10 pointer-events-none"
+              className="hidden lg:block absolute inset-y-0 left-[40%] w-px bg-[#25291E]/20 z-10 pointer-events-none"
             />
           </div>
         </div>

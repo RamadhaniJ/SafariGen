@@ -195,6 +195,8 @@ STATIC_URL = 'static/'
 # Where `manage.py collectstatic` gathers static files (admin theme CSS/JS) for
 # the web server to serve in production.
 STATIC_ROOT = os.getenv("STATIC_ROOT", str(BASE_DIR / "staticfiles"))
+# Our own files (SafariGen icon for the admin and emails)
+STATICFILES_DIRS = [BASE_DIR / "static"]
 MEDIA_URL = "/media/"
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
@@ -251,6 +253,7 @@ PDF_PREBUILD_ENABLED = os.getenv("PDF_PREBUILD_ENABLED", "true").strip().lower()
 # Admin dashboard look and menu (django-unfold). See backend/admin_dashboard.py
 # ---------------------------------------------------------------------------
 from django.urls import reverse_lazy  # noqa: E402
+from django.templatetags.static import static  # noqa: E402
 
 
 def _admin_link(title, icon, app, model):
@@ -261,26 +264,44 @@ UNFOLD = {
     "SITE_TITLE": "SafariGen Admin",
     "SITE_HEADER": "SafariGen",
     "SITE_SUBHEADER": "Back office",
-    "SITE_SYMBOL": "travel_explore",
+    "SITE_ICON": lambda request: static("safarigen/icon.svg"),
+    "SITE_FAVICONS": [
+        {"rel": "icon", "sizes": "any", "type": "image/svg+xml", "href": lambda request: static("safarigen/icon.svg")},
+        {"rel": "icon", "sizes": "32x32", "type": "image/png", "href": lambda request: static("safarigen/favicon-32.png")},
+    ],
     "SITE_URL": FRONTEND_URL,
     "SHOW_HISTORY": True,
     "SHOW_VIEW_ON_SITE": False,
     "DASHBOARD_CALLBACK": "backend.admin_dashboard.dashboard_callback",
     "ENVIRONMENT": "backend.admin_dashboard.environment_callback",
-    # Safari gold as the accent colour.
+    # SafariGen brand: olive #50583A (700), sage #E5EBCF (100), charcoal #25291E (950).
     "COLORS": {
         "primary": {
-            "50": "oklch(98.2% .018 85)",
-            "100": "oklch(95.4% .045 85)",
-            "200": "oklch(90.5% .085 82)",
-            "300": "oklch(84.5% .12 78)",
-            "400": "oklch(77% .14 72)",
-            "500": "oklch(70% .14 68)",
-            "600": "oklch(61% .13 62)",
-            "700": "oklch(51% .11 58)",
-            "800": "oklch(43% .09 55)",
-            "900": "oklch(37% .075 52)",
-            "950": "oklch(26% .055 50)",
+            "50": "oklch(97.6% .012 118)",
+            "100": "oklch(93.6% .035 118)",
+            "200": "oklch(88.5% .05 118)",
+            "300": "oklch(80.5% .065 118)",
+            "400": "oklch(70% .07 118)",
+            "500": "oklch(59% .065 118)",
+            "600": "oklch(50% .058 118)",
+            "700": "oklch(43.5% .05 118)",
+            "800": "oklch(37% .042 118)",
+            "900": "oklch(31% .034 118)",
+            "950": "oklch(25.5% .026 118)",
+        },
+        # Greys with a slight olive tint (backgrounds, borders, text)
+        "base": {
+            "50": "oklch(98.5% .004 118)",
+            "100": "oklch(96.5% .006 118)",
+            "200": "oklch(92.5% .01 118)",
+            "300": "oklch(87% .013 118)",
+            "400": "oklch(71% .018 118)",
+            "500": "oklch(55% .02 118)",
+            "600": "oklch(44.5% .02 118)",
+            "700": "oklch(37% .018 118)",
+            "800": "oklch(28% .015 118)",
+            "900": "oklch(22% .012 118)",
+            "950": "oklch(16% .01 118)",
         },
     },
     "SIDEBAR": {

@@ -17,6 +17,7 @@ import {
   LayoutTemplate
 } from "lucide-react";
 import { AuthenticationContext } from "../Apis/AuthProvider";
+import BrandMark from "../Component/BrandMark";
 
 export default function ManagerSideBar() {
   const navigate = useNavigate();
@@ -49,7 +50,7 @@ export default function ManagerSideBar() {
       {/* Mobile Overlay Backdrop */}
       {isMobileOpen && (
         <div
-          className="fixed inset-0 bg-[#0F2A2E]/70 backdrop-blur-sm z-40 md:hidden transition-opacity"
+          className="fixed inset-0 bg-[#25291E]/70 backdrop-blur-sm z-40 md:hidden transition-opacity"
           onClick={() => setIsMobileOpen(false)}
         />
       )}
@@ -57,7 +58,7 @@ export default function ManagerSideBar() {
       {/* Mobile Toggle Button */}
       <button
         onClick={() => setIsMobileOpen(true)}
-        className="fixed top-4 left-4 z-30 md:hidden p-2.5 rounded-full bg-[#0F2A2E] text-[#F6F1E7] border border-[#E4DCCB]/20 shadow-lg hover:bg-[#1C3B40] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+        className="fixed top-4 left-4 z-30 md:hidden p-2.5 rounded-full bg-[#25291E] text-[#F4F6EC] border border-[#DDE2CC]/20 shadow-lg hover:bg-[#343A2A] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
         aria-label="Open sidebar"
       >
         <Menu className="w-5 h-5" />
@@ -68,32 +69,30 @@ export default function ManagerSideBar() {
         className={`
           fixed md:sticky top-0 left-0 h-screen z-50 md:z-30
           flex flex-col
-          bg-[#0F2A2E]
-          border-r border-[#E4DCCB]/15
+          bg-[#25291E]
+          border-r border-[#DDE2CC]/15
           transition-all duration-300 ease-in-out
           ${isMobileOpen ? "translate-x-0 w-72" : "-translate-x-full md:translate-x-0"}
           ${isCollapsed ? "md:w-20" : "md:w-72"}
         `}
       >
         {/* Header: Logo & Toggle */}
-        <div className="flex items-center justify-between p-4 border-b border-[#E4DCCB]/15 min-h-[73px]">
+        <div className="flex items-center justify-between p-4 border-b border-[#DDE2CC]/15 min-h-[73px]">
           <div
             className={`flex items-center gap-3 overflow-hidden transition-all duration-300 ${
               isCollapsed ? "md:w-0 md:opacity-0" : "md:w-auto md:opacity-100"
             }`}
           >
-            <div className="w-9 h-9 rounded-ss-lg rounded-e-full rounded-t-lg rounded-r-md  bg-[#E8772E] flex items-center justify-center text-[#0F2A2E] font-black text-xl shadow-md shadow-[#E8772E]/20 flex-shrink-0">
-              S
-            </div>
-            <span className="text-xl font-black tracking-tight text-[#F6F1E7] whitespace-nowrap">
-              Safari<span className="text-[#F2B544]">Gen</span>
+            <BrandMark className="w-9 h-9 flex-shrink-0" />
+            <span className="text-xl font-black tracking-tight text-[#F4F6EC] whitespace-nowrap">
+              Safari<span className="text-[#C9D49A]">Gen</span>
             </span>
           </div>
 
           {/* Desktop Collapse/Expand Toggle */}
           <button
             onClick={() => setIsCollapsed(!isCollapsed)}
-            className="hidden md:flex p-1.5  hover:bg-[#1C3B40] text-[#F6F1E7]/70 hover:text-[#F6F1E7] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+            className="hidden md:flex p-1.5  hover:bg-[#343A2A] text-[#F4F6EC]/70 hover:text-[#F4F6EC] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
             title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             {isCollapsed ? (
@@ -106,7 +105,7 @@ export default function ManagerSideBar() {
           {/* Mobile Close Button */}
           <button
             onClick={() => setIsMobileOpen(false)}
-            className="md:hidden p-1.5  hover:bg-[#1C3B40] text-[#F6F1E7]/70 hover:text-[#F6F1E7] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+            className="md:hidden p-1.5  hover:bg-[#343A2A] text-[#F4F6EC]/70 hover:text-[#F4F6EC] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
             aria-label="Close sidebar"
           >
             <X className="w-5 h-5" />
@@ -123,7 +122,7 @@ export default function ManagerSideBar() {
                 to={item.path}
                 end={item.path === "/dashboard/manager"}
                 onClick={() => setIsMobileOpen(false)}
-                className="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E] "
+                className="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A] "
               >
                 {({ isActive }) => (
                   <div
@@ -131,16 +130,16 @@ export default function ManagerSideBar() {
                       group relative flex items-center gap-3 px-3 py-2.5  text-sm font-medium transition-all duration-200
                       ${
                         isActive
-                          ? "bg-[#E8772E] text-[#0F2A2E] shadow-sm shadow-[#E8772E]/20"
-                          : "text-[#F6F1E7]/70 hover:text-[#F6F1E7] hover:bg-[#1C3B40]"
+                          ? "bg-[#50583A] text-white shadow-sm shadow-[#50583A]/20"
+                          : "text-[#F4F6EC]/70 hover:text-[#F4F6EC] hover:bg-[#343A2A]"
                       }
                     `}
                   >
                     <Icon
                       className={`w-5 h-5 flex-shrink-0 transition-transform duration-200 ${
                         isActive
-                          ? "text-[#0F2A2E] scale-110"
-                          : "text-[#F6F1E7]/70 group-hover:text-[#F6F1E7]"
+                          ? "text-[#25291E] scale-110"
+                          : "text-[#F4F6EC]/70 group-hover:text-[#F4F6EC]"
                       }`}
                     />
 
@@ -153,12 +152,12 @@ export default function ManagerSideBar() {
                     </span>
 
                     {isActive && !isCollapsed && (
-                      <div className="ml-auto w-1.5 h-1.5 rounded-full bg-[#0F2A2E]" />
+                      <div className="ml-auto w-1.5 h-1.5 rounded-full bg-[#25291E]" />
                     )}
 
                     {/* Tooltip when collapsed */}
                     {isCollapsed && (
-                      <div className="absolute left-full ml-2 px-2.5 py-1.5 bg-[#1C3B40] text-[#F6F1E7] text-xs font-medium  opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-200 whitespace-nowrap z-50 border border-[#E4DCCB]/20 shadow-xl">
+                      <div className="absolute left-full ml-2 px-2.5 py-1.5 bg-[#343A2A] text-[#F4F6EC] text-xs font-medium  opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-200 whitespace-nowrap z-50 border border-[#DDE2CC]/20 shadow-xl">
                         {item.name}
                       </div>
                     )}
@@ -170,14 +169,14 @@ export default function ManagerSideBar() {
         </nav>
 
         {/* Footer: User Profile & Logout */}
-        <div className="p-4 border-t border-[#E4DCCB]/15 space-y-3">
+        <div className="p-4 border-t border-[#DDE2CC]/15 space-y-3">
           {/* User Profile Card */}
           <div
-            className={`flex items-center gap-3 p-2  bg-[#1C3B40] border border-[#E4DCCB]/10 transition-all duration-300 ${
+            className={`flex items-center gap-3 p-2  bg-[#343A2A] border border-[#DDE2CC]/10 transition-all duration-300 ${
               isCollapsed ? "md:justify-center md:pl-5 md:py-1" : "md:justify-start"
             }`}
           >
-            <div className="w-9 h-9  bg-[#FCE9DA] border border-[#E4DCCB]/20 flex items-center justify-center text-[#B34F12] font-bold text-sm flex-shrink-0 shadow-sm">
+            <div className="w-9 h-9  bg-[#E5EBCF] border border-[#DDE2CC]/20 flex items-center justify-center text-[#3C4330] font-bold text-sm flex-shrink-0 shadow-sm">
               {fullName.charAt(0).toUpperCase()}
             </div>
             <div
@@ -185,8 +184,8 @@ export default function ManagerSideBar() {
                 isCollapsed ? "md:w-0 md:opacity-0" : "md:w-auto md:opacity-100"
               }`}
             >
-              <p className="text-sm font-semibold text-[#F6F1E7] truncate">{fullName}</p>
-              <p className="text-xs text-[#F6F1E7]/60 truncate">{userRole?.toLowerCase()} Member</p>
+              <p className="text-sm font-semibold text-[#F4F6EC] truncate">{fullName}</p>
+              <p className="text-xs text-[#F4F6EC]/60 truncate">{userRole?.toLowerCase()} Member</p>
 
             </div>
           </div>
@@ -194,7 +193,7 @@ export default function ManagerSideBar() {
           {/* Logout Button */}
           <button
             onClick={handleLogout}
-            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#F6F1E7]/70 hover:text-[#FBE5E2] hover:bg-[#8E2A1F]/20 border border-transparent hover:border-[#8E2A1F]/30 transition-all duration-200 group relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E] ${
+            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#F4F6EC]/70 hover:text-[#FBE5E2] hover:bg-[#8E2A1F]/20 border border-transparent hover:border-[#8E2A1F]/30 transition-all duration-200 group relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A] ${
               isCollapsed ? "md:justify-center" : "md:justify-between"
             }`}
           >
@@ -215,7 +214,7 @@ export default function ManagerSideBar() {
 
             {/* Tooltip for logout when collapsed */}
             {isCollapsed && (
-              <div className="absolute left-full ml-2 px-2.5 py-1.5 bg-[#1C3B40] text-[#FBE5E2] text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-200 whitespace-nowrap z-50 border border-[#E4DCCB]/20 shadow-xl">
+              <div className="absolute left-full ml-2 px-2.5 py-1.5 bg-[#343A2A] text-[#FBE5E2] text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-200 whitespace-nowrap z-50 border border-[#DDE2CC]/20 shadow-xl">
                 Log Out
               </div>
             )}

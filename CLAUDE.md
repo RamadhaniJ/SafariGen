@@ -122,6 +122,12 @@ Other things noticed while reading (not yet fixed):
   the owner's; copy to the quote's creator; reply goes to the guest) and sends the guest a copy. Clicking an accepted quote
   again sends nothing. If the company email fails nothing is saved (502). Emails go out from `DEFAULT_FROM_EMAIL`
   (Gmail SMTP, `EMAIL_HOST_USER`/`EMAIL_HOST_PASSWORD`), shown with the company's name.
+- SafariGen's own look (staff/manager app, admin, sign-in code and company booking emails): olive `#50583A`,
+  sage `#E5EBCF`, charcoal `#25291E`, white; lighter accent `#C9D49A` on dark backgrounds. Text on olive is white.
+  The icon is `frontend/public/safarigen-icon.svg` (PNG sizes beside it; `Component/BrandMark.jsx` in the app,
+  `backend/static/safarigen/` for the admin, `icon-192.png` on the web app for emails). The admin colours are
+  `UNFOLD["COLORS"]` (primary = olive, base = olive-tinted greys). Guest pages, guest PDFs and emails sent in a
+  company's name keep the company's own colours, not these.
 - Logging out doesn't clear the sign-in cookies (`delete_cookie` without
   `samesite="None"`/`secure`), so a stale session keeps showing "Session Ended".
 - Rendering a PDF is slow and uneven (17–108 s locally, 8–9 MB files), mostly

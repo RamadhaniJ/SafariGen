@@ -217,7 +217,7 @@ const DestinationComponentGlobal = ({
       {/* Input Wrapper */}
       <div className="relative group">
         {/* Search Icon */}
-        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6B6459] transition-colors group-focus-within:text-[#E8772E]">
+        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#5E6352] transition-colors group-focus-within:text-[#50583A]">
           <Search className="w-4 h-4" />
         </div>
 
@@ -237,12 +237,12 @@ const DestinationComponentGlobal = ({
           onKeyDown={handleKeyDown}
           className={`
             w-full bg-white border pl-10 pr-10 py-3
-            text-sm text-[#0F2A2E] placeholder:text-[#6B6459]/50
+            text-sm text-[#25291E] placeholder:text-[#5E6352]/50
             focus:outline-none focus:ring-2 transition-all duration-200
             ${
               selected
                 ? "border-[#1E5A3B] focus:ring-[#1E5A3B]/20"
-                : "border-[#E4DCCB] focus:border-[#E8772E] focus:ring-[#E8772E]/20"
+                : "border-[#DDE2CC] focus:border-[#50583A] focus:ring-[#50583A]/20"
             }
           `}
         />
@@ -250,13 +250,13 @@ const DestinationComponentGlobal = ({
         {/* Action Icons */}
         <div className="absolute inset-y-0 right-0 pr-3 flex items-center gap-2">
           {isLoading && (
-            <Loader2 className="w-4 h-4 text-[#E8772E] animate-spin" />
+            <Loader2 className="w-4 h-4 text-[#50583A] animate-spin" />
           )}
           {searchTerm && (
             <button
               type="button"
               onClick={handleClear}
-              className="text-[#6B6459] hover:text-[#0F2A2E] p-1 rounded-lg hover:bg-[#F6F1E7] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+              className="text-[#5E6352] hover:text-[#25291E] p-1 rounded-lg hover:bg-[#F4F6EC] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
             >
               <X className="w-4 h-4" />
             </button>
@@ -269,10 +269,10 @@ const DestinationComponentGlobal = ({
         <div
           className="
             absolute top-full left-0 right-0 mt-2
-            bg-white border border-[#E4DCCB]
+            bg-white border border-[#DDE2CC]
             z-50 shadow-[0_12px_32px_-8px_rgba(15,42,46,0.18)]
             max-h-72 overflow-y-auto
-            divide-y divide-[#E4DCCB]/60
+            divide-y divide-[#DDE2CC]/60
             scrollbar-thin
             animate-in fade-in slide-in-from-top-2 duration-200
           "
@@ -280,8 +280,8 @@ const DestinationComponentGlobal = ({
           {isLoading ? (
             /* Loading Skeleton */
             <div className="p-6 text-center">
-              <Loader2 className="w-5 h-5 text-[#E8772E] animate-spin mx-auto" />
-              <p className="text-xs text-[#6B6459] mt-2">
+              <Loader2 className="w-5 h-5 text-[#50583A] animate-spin mx-auto" />
+              <p className="text-xs text-[#5E6352] mt-2">
                 Searching destinations...
               </p>
             </div>
@@ -297,8 +297,8 @@ const DestinationComponentGlobal = ({
                   transition-all duration-150
                   ${
                     highlightIndex === index
-                      ? "bg-[#FCE9DA] border-l-2 border-[#E8772E]"
-                      : "hover:bg-[#F6F1E7]/60"
+                      ? "bg-[#E5EBCF] border-l-2 border-[#50583A]"
+                      : "hover:bg-[#F4F6EC]/60"
                   }
                 `}
               >
@@ -307,25 +307,25 @@ const DestinationComponentGlobal = ({
                   <img
                     src={item.featured_img}
                     alt={item.name}
-                    className="w-14 h-14 object-cover rounded-lg border border-[#E4DCCB] shrink-0"
+                    className="w-14 h-14 object-cover rounded-lg border border-[#DDE2CC] shrink-0"
                   />
                 ) : (
-                  <div className="w-14 h-14 rounded-lg bg-[#F6F1E7] border border-[#E4DCCB] flex items-center justify-center text-xs text-[#6B6459] font-medium shrink-0">
+                  <div className="w-14 h-14 rounded-lg bg-[#F4F6EC] border border-[#DDE2CC] flex items-center justify-center text-xs text-[#5E6352] font-medium shrink-0">
                     No Img
                   </div>
                 )}
 
                 {/* Details */}
                 <div className="flex-1 min-w-0">
-                  <h4 className="text-sm font-semibold text-[#0F2A2E] truncate flex items-center gap-2">
+                  <h4 className="text-sm font-semibold text-[#25291E] truncate flex items-center gap-2">
                     <span className="truncate">{item.name}</span>
-                    {/* <span className="shrink-0 text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md text-[#7A4E08] bg-[#FDF4DD] border border-[#F2B544]/30">
+                    {/* <span className="shrink-0 text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md text-[#4A5230] bg-[#F1F4E4] border border-[#C9D49A]/30">
                       {item.destination_type}
                     </span> */}
                   </h4>
                   {item.location && (
-                    <div className="flex items-center gap-1 text-xs text-[#6B6459] mt-1">
-                      <MapPin className="w-3.5 h-3.5 text-[#E8772E] shrink-0" />
+                    <div className="flex items-center gap-1 text-xs text-[#5E6352] mt-1">
+                      <MapPin className="w-3.5 h-3.5 text-[#50583A] shrink-0" />
                       <span className="truncate">{item.location}</span>
                     </div>
                   )}
@@ -340,14 +340,14 @@ const DestinationComponentGlobal = ({
           ) : (
             /* No Results */
             <div className="p-6 text-center">
-              <div className="w-12 h-12 mx-auto rounded-2xl bg-[#FCE9DA] border border-[#E8772E]/20 flex items-center justify-center mb-3">
-                <Search className="w-5 h-5 text-[#B34F12]" />
+              <div className="w-12 h-12 mx-auto rounded-2xl bg-[#E5EBCF] border border-[#50583A]/20 flex items-center justify-center mb-3">
+                <Search className="w-5 h-5 text-[#3C4330]" />
               </div>
-              <p className="text-sm text-[#0F2A2E] font-medium">
+              <p className="text-sm text-[#25291E] font-medium">
                 No destination found for{" "}
-                <span className="text-[#B34F12] font-semibold">"{searchTerm}"</span>
+                <span className="text-[#3C4330] font-semibold">"{searchTerm}"</span>
               </p>
-              <p className="text-xs text-[#6B6459] mt-1.5">
+              <p className="text-xs text-[#5E6352] mt-1.5">
                 Try a different keyword or check your spelling.
               </p>
             </div>

@@ -236,11 +236,11 @@ export default function CreateClientRequestInformationGlobal() {
 
   // ── Render ──
 return (
-  <div className="min-h-screen bg-[#EFE8DA] text-[#0F2A2E] font-sans selection:bg-[#E8772E] selection:text-[#0F2A2E] relative overflow-x-hidden">
+  <div className="min-h-screen bg-[#ECEFDF] text-[#25291E] font-sans selection:bg-[#50583A] selection:text-white relative overflow-x-hidden">
 
     {/* Ambient brand washes */}
-    <div className="pointer-events-none absolute -top-40 -right-40 w-[520px] h-[520px] bg-[#E8772E]/12 blur-[150px]" />
-    <div className="pointer-events-none absolute -bottom-40 -left-40 w-[520px] h-[520px] bg-[#F2B544]/15 blur-[150px]" />
+    <div className="pointer-events-none absolute -top-40 -right-40 w-[520px] h-[520px] bg-[#50583A]/12 blur-[150px]" />
+    <div className="pointer-events-none absolute -bottom-40 -left-40 w-[520px] h-[520px] bg-[#C9D49A]/15 blur-[150px]" />
 
     <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16">
 
@@ -250,18 +250,18 @@ return (
         {/* Stacked page edges peeking out from under the spread */}
         <div
           aria-hidden
-          className="hidden lg:block absolute -left-2.5 -right-2.5 top-2.5 -bottom-2.5 bg-[#E6DDCA] border border-[#D8CDB6]"
+          className="hidden lg:block absolute -left-2.5 -right-2.5 top-2.5 -bottom-2.5 bg-[#DFE4CD] border border-[#D2D8BE]"
         />
         <div
           aria-hidden
-          className="hidden lg:block absolute -left-5 -right-5 top-5 -bottom-5 bg-[#DDD2BB] border border-[#CEC1A6]"
+          className="hidden lg:block absolute -left-5 -right-5 top-5 -bottom-5 bg-[#D6DCC2] border border-[#C7CEB0]"
         />
 
         {/* Book body — two facing pages, equal height, square corners */}
-        <div className="relative grid grid-cols-1 lg:grid-cols-5 items-stretch border border-[#D9CFBA] bg-[#FDFBF6] shadow-[0_40px_90px_-45px_rgba(15,42,46,0.6)]">
+        <div className="relative grid grid-cols-1 lg:grid-cols-5 items-stretch border border-[#D3D9BF] bg-[#FBFCF7] shadow-[0_40px_90px_-45px_rgba(15,42,46,0.6)]">
 
           {/* ─── LEFT PAGE ─── */}
-          <aside className="relative lg:col-span-2 min-h-[460px] bg-[#0F2A2E] overflow-hidden">
+          <aside className="relative lg:col-span-2 min-h-[460px] bg-[#25291E] overflow-hidden">
 
             {/* Full-bleed image — stretches to exactly match the form height */}
             <img
@@ -271,8 +271,8 @@ return (
             />
 
             {/* Legibility overlays */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#08191C] via-[#0F2A2E]/50 to-[#0F2A2E]/10" />
-            <div className="absolute inset-0 bg-gradient-to-br from-[#0F2A2E]/45 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#181B13] via-[#25291E]/50 to-[#25291E]/10" />
+            <div className="absolute inset-0 bg-gradient-to-br from-[#25291E]/45 via-transparent to-transparent" />
 
             {/* Gutter shadow — inner edge of the left page */}
             <div
@@ -284,37 +284,37 @@ return (
             <div className="relative z-10 flex h-full flex-col justify-between gap-10 p-6 sm:p-8 lg:p-10">
 
               {/* Step badge */}
-              <div className="inline-flex w-fit items-center gap-2.5 border border-[#F6F1E7]/20 bg-[#0F2A2E]/60 px-3.5 py-2 backdrop-blur-md">
-                <span className="h-1.5 w-1.5 l bg-[#E8772E] animate-pulse" />
-                <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#F2B544]">
+              <div className="inline-flex w-fit items-center gap-2.5 border border-[#F4F6EC]/20 bg-[#25291E]/60 px-3.5 py-2 backdrop-blur-md">
+                <span className="h-1.5 w-1.5 l bg-[#50583A] animate-pulse" />
+                <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#C9D49A]">
                   Step 2 / 3
                 </span>
-                <span className="h-3 w-px bg-[#F6F1E7]/25" />
-                <span className="text-[11px] font-semibold text-[#F6F1E7]/85">
+                <span className="h-3 w-px bg-[#F4F6EC]/25" />
+                <span className="text-[11px] font-semibold text-[#F4F6EC]/85">
                   New Safari Request
                 </span>
               </div>
 
               {/* Premium client card */}
               {clientInfo && (
-                <div className="flex items-center gap-4 border border-[#E4DCCB]/15 bg-[#0F2A2E]/55 px-4 py-3.5 backdrop-blur-xl shadow-xl shadow-[#0F2A2E]/40">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-[#E8772E] text-sm font-bold text-[#0F2A2E] shadow-md shadow-[#E8772E]/30">
+                <div className="flex items-center gap-4 border border-[#DDE2CC]/15 bg-[#25291E]/55 px-4 py-3.5 backdrop-blur-xl shadow-xl shadow-[#25291E]/40">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-[#50583A] text-sm font-bold text-white shadow-md shadow-[#50583A]/30">
                     {clientInfo.first_name?.[0]}{clientInfo.last_name?.[0]}
                   </div>
 
                   <div className="flex min-w-0 flex-col">
-                    <p className="truncate text-sm font-semibold text-[#FDFBF6]">
+                    <p className="truncate text-sm font-semibold text-[#FBFCF7]">
                       {clientInfo.salutation ? `${clientInfo.salutation}. ` : ""}
                       {clientInfo.first_name} {clientInfo.last_name}
                     </p>
-                    <p className="truncate text-xs font-medium text-[#F6F1E7]/55">
+                    <p className="truncate text-xs font-medium text-[#F4F6EC]/55">
                       {clientInfo.email}
                     </p>
                   </div>
 
-                  <div className="mx-1 hidden h-8 w-px bg-[#E4DCCB]/15 sm:block" />
+                  <div className="mx-1 hidden h-8 w-px bg-[#DDE2CC]/15 sm:block" />
 
-                  <span className="hidden shrink-0 border border-[#E8772E]/25 bg-[#E8772E]/15 px-2.5 py-1 text-xs font-medium text-[#F2B544] sm:inline-block">
+                  <span className="hidden shrink-0 border border-[#50583A]/25 bg-[#50583A]/15 px-2.5 py-1 text-xs font-medium text-[#C9D49A] sm:inline-block">
                     {clientInfo.country || "Global"}
                   </span>
                 </div>
@@ -322,21 +322,21 @@ return (
 
               {/* Headline + progress */}
               <div className="space-y-5">
-                <h2 className="font-serif text-[27px] sm:text-[32px] lg:text-[36px] font-bold leading-[1.12] tracking-tight text-[#FDFBF6]">
+                <h2 className="font-serif text-[27px] sm:text-[32px] lg:text-[36px] font-bold leading-[1.12] tracking-tight text-[#FBFCF7]">
                   Let's continue with your{" "}
-                  <span className="italic text-[#F2B544]">client's request</span>.
+                  <span className="italic text-[#C9D49A]">client's request</span>.
                 </h2>
 
-                <p className="max-w-md text-sm leading-relaxed text-[#F6F1E7]/70">
+                <p className="max-w-md text-sm leading-relaxed text-[#F4F6EC]/70">
                   Shape the journey — dates, destinations, travellers and the details that matter.
                 </p>
 
                 {/* Progress indicators */}
                 <div className="flex items-center gap-2 pt-1">
-                  <span className="h-[3px] w-10 bg-[#F6F1E7]/20" />
-                  <span className="h-[3px] w-10 bg-[#E8772E]" />
-                  <span className="h-[3px] w-10 bg-[#F6F1E7]/20" />
-                  <span className="ml-2 text-[11px] font-medium tracking-wide text-[#F6F1E7]/55">
+                  <span className="h-[3px] w-10 bg-[#F4F6EC]/20" />
+                  <span className="h-[3px] w-10 bg-[#50583A]" />
+                  <span className="h-[3px] w-10 bg-[#F4F6EC]/20" />
+                  <span className="ml-2 text-[11px] font-medium tracking-wide text-[#F4F6EC]/55">
                     Client request information
                   </span>
                 </div>
@@ -345,29 +345,29 @@ return (
           </aside>
 
           {/* ─── RIGHT PAGE ─── */}
-          <section className="relative lg:col-span-3 bg-[#FDFBF6] p-6 sm:p-9 lg:p-12">
+          <section className="relative lg:col-span-3 bg-[#FBFCF7] p-6 sm:p-9 lg:p-12">
 
             {/* Gutter shadow — inner edge of the right page */}
             <div
               aria-hidden
-              className="hidden lg:block absolute inset-y-0 left-0 w-14 bg-gradient-to-r from-[#0F2A2E]/10 via-[#0F2A2E]/[0.03] to-transparent pointer-events-none z-10"
+              className="hidden lg:block absolute inset-y-0 left-0 w-14 bg-gradient-to-r from-[#25291E]/10 via-[#25291E]/[0.03] to-transparent pointer-events-none z-10"
             />
 
             {/* Page header */}
-            <header className="relative pb-6 mb-8 border-b border-[#E4DCCB]">
+            <header className="relative pb-6 mb-8 border-b border-[#DDE2CC]">
               <div className="flex items-center gap-3 mb-3">
-                <span className="h-px w-8 bg-[#E8772E]" />
-                <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#B34F12]">
+                <span className="h-px w-8 bg-[#50583A]" />
+                <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#3C4330]">
                   Step two
                 </span>
               </div>
 
-              <h1 className="font-serif text-[26px] sm:text-[30px] font-bold tracking-tight text-[#0F2A2E]">
+              <h1 className="font-serif text-[26px] sm:text-[30px] font-bold tracking-tight text-[#25291E]">
                 New safari request
               </h1>
 
-              <p className="text-xs sm:text-sm text-[#6B6459] mt-1.5">
-                Fields marked with <span className="text-[#B34F12] font-semibold">*</span> are required.
+              <p className="text-xs sm:text-sm text-[#5E6352] mt-1.5">
+                Fields marked with <span className="text-[#3C4330] font-semibold">*</span> are required.
               </p>
             </header>
 
@@ -376,31 +376,31 @@ return (
               {/* ══ 01 · Tour overview ══ */}
               <div className="space-y-6">
                 <div className="flex items-center gap-3">
-                  <span className="font-mono text-[10px] font-bold text-[#E8772E]">01</span>
-                  <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#6B6459]">
+                  <span className="font-mono text-[10px] font-bold text-[#50583A]">01</span>
+                  <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#5E6352]">
                     Tour overview
                   </span>
-                  <span className="h-px flex-1 bg-[#E4DCCB]" />
+                  <span className="h-px flex-1 bg-[#DDE2CC]" />
                 </div>
 
                 {/* Tour Title */}
                 <div className="space-y-2">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#0F2A2E]/80">
-                    Tour title <span className="text-[#B34F12]">*</span>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#25291E]/80">
+                    Tour title <span className="text-[#3C4330]">*</span>
                   </label>
                   <input
                     type="text"
                     value={tourTitle}
                     onChange={(e) => setTourTitle(e.target.value)}
                     placeholder="e.g. 7-Day Serengeti & Ngorongoro Crater Safari"
-                    className="w-full bg-white border border-[#E4DCCB] px-4 py-3 text-sm text-[#0F2A2E] placeholder:text-[#6B6459]/50 focus:outline-none focus:border-[#E8772E] focus:ring-2 focus:ring-[#E8772E]/20 transition-all duration-200"
+                    className="w-full bg-white border border-[#DDE2CC] px-4 py-3 text-sm text-[#25291E] placeholder:text-[#5E6352]/50 focus:outline-none focus:border-[#50583A] focus:ring-2 focus:ring-[#50583A]/20 transition-all duration-200"
                   />
                 </div>
 
                 {/* Tour Type Pills */}
                 <div className="space-y-3">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#0F2A2E]/80">
-                    Tour type <span className="text-[#B34F12]">*</span>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#25291E]/80">
+                    Tour type <span className="text-[#3C4330]">*</span>
                   </label>
                   <div className="flex flex-wrap gap-2">
                     {TOUR_TYPES.map((type) => {
@@ -412,8 +412,8 @@ return (
                           onClick={() => setTourType(type)}
                           className={`px-4 py-2 text-xs font-semibold transition-all duration-200 cursor-pointer ${
                             active
-                              ? "bg-[#FCE9DA] border border-[#E8772E]/60 text-[#0F2A2E] shadow-sm shadow-[#E8772E]/10 ring-1 ring-[#E8772E]/30"
-                              : "bg-white border border-[#E4DCCB] text-[#6B6459] hover:border-[#0F2A2E]/25 hover:text-[#0F2A2E] hover:bg-[#F6F1E7]/60"
+                              ? "bg-[#E5EBCF] border border-[#50583A]/60 text-[#25291E] shadow-sm shadow-[#50583A]/10 ring-1 ring-[#50583A]/30"
+                              : "bg-white border border-[#DDE2CC] text-[#5E6352] hover:border-[#25291E]/25 hover:text-[#25291E] hover:bg-[#F4F6EC]/60"
                           }`}
                         >
                           {type}
@@ -427,24 +427,24 @@ return (
               {/* ══ 02 · Logistics ══ */}
               <div className="space-y-6">
                 <div className="flex items-center gap-3">
-                  <span className="font-mono text-[10px] font-bold text-[#E8772E]">02</span>
-                  <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#6B6459]">
+                  <span className="font-mono text-[10px] font-bold text-[#50583A]">02</span>
+                  <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#5E6352]">
                     Logistics
                   </span>
-                  <span className="h-px flex-1 bg-[#E4DCCB]" />
+                  <span className="h-px flex-1 bg-[#DDE2CC]" />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   {/* Tour Length */}
                   <div className="space-y-2">
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#0F2A2E]/80">
-                      Tour length <span className="text-[#B34F12]">*</span>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#25291E]/80">
+                      Tour length <span className="text-[#3C4330]">*</span>
                     </label>
                     <div className="relative group">
                       <select
                         value={tourLength}
                         onChange={(e) => setTourLength(e.target.value)}
-                        className="w-full appearance-none bg-white border border-[#E4DCCB] pl-4 pr-10 py-3 text-sm text-[#0F2A2E] focus:outline-none focus:border-[#E8772E] focus:ring-2 focus:ring-[#E8772E]/20 cursor-pointer transition-all duration-200"
+                        className="w-full appearance-none bg-white border border-[#DDE2CC] pl-4 pr-10 py-3 text-sm text-[#25291E] focus:outline-none focus:border-[#50583A] focus:ring-2 focus:ring-[#50583A]/20 cursor-pointer transition-all duration-200"
                       >
                         {TOUR_LENGTH_OPTIONS.map((opt) => (
                           <option key={opt.value} value={opt.value}>
@@ -452,7 +452,7 @@ return (
                           </option>
                         ))}
                       </select>
-                      <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6459] pointer-events-none transition-colors group-focus-within:text-[#E8772E]" />
+                      <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5E6352] pointer-events-none transition-colors group-focus-within:text-[#50583A]" />
                     </div>
 
                     {tourLength === "custom" && (
@@ -462,25 +462,25 @@ return (
                         placeholder="Enter total days (e.g. 15)"
                         value={customTourLength}
                         onChange={(e) => setCustomTourLength(e.target.value)}
-                        className="w-full mt-3 bg-white border border-[#E4DCCB] px-4 py-2.5 text-sm text-[#0F2A2E] placeholder:text-[#6B6459]/50 focus:outline-none focus:border-[#E8772E] focus:ring-2 focus:ring-[#E8772E]/20 transition-all duration-200"
+                        className="w-full mt-3 bg-white border border-[#DDE2CC] px-4 py-2.5 text-sm text-[#25291E] placeholder:text-[#5E6352]/50 focus:outline-none focus:border-[#50583A] focus:ring-2 focus:ring-[#50583A]/20 transition-all duration-200"
                       />
                     )}
                   </div>
 
                   {/* Start Date */}
                   <div className="space-y-2">
-                    <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#0F2A2E]/80">
-                      <Calendar className="w-3.5 h-3.5 text-[#E8772E]" /> Start date{" "}
-                      <span className="text-[#B34F12]">*</span>
+                    <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#25291E]/80">
+                      <Calendar className="w-3.5 h-3.5 text-[#50583A]" /> Start date{" "}
+                      <span className="text-[#3C4330]">*</span>
                     </label>
                     <div className="relative group">
-                      <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6459] pointer-events-none transition-colors group-focus-within:text-[#E8772E]" />
+                      <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5E6352] pointer-events-none transition-colors group-focus-within:text-[#50583A]" />
                       <input
                         type="date"
                         value={tourStartDate}
                         onChange={(e) => setTourStartDate(e.target.value)}
                         min={new Date().toISOString().split("T")[0]}
-                        className="w-full bg-white border border-[#E4DCCB] pl-10 pr-4 py-3 text-sm text-[#0F2A2E] focus:outline-none focus:border-[#E8772E] focus:ring-2 focus:ring-[#E8772E]/20 cursor-pointer transition-all duration-200"
+                        className="w-full bg-white border border-[#DDE2CC] pl-10 pr-4 py-3 text-sm text-[#25291E] focus:outline-none focus:border-[#50583A] focus:ring-2 focus:ring-[#50583A]/20 cursor-pointer transition-all duration-200"
                       />
                     </div>
                   </div>
@@ -490,18 +490,18 @@ return (
               {/* ══ 03 · Route ══ */}
               <div className="space-y-6">
                 <div className="flex items-center gap-3">
-                  <span className="font-mono text-[10px] font-bold text-[#E8772E]">03</span>
-                  <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#6B6459]">
+                  <span className="font-mono text-[10px] font-bold text-[#50583A]">03</span>
+                  <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#5E6352]">
                     Route
                   </span>
-                  <span className="h-px flex-1 bg-[#E4DCCB]" />
+                  <span className="h-px flex-1 bg-[#DDE2CC]" />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div className="space-y-2">
-                    <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#0F2A2E]/80">
+                    <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#25291E]/80">
                       <MapPin className="w-3.5 h-3.5 text-[#1E5A3B]" /> Start destination{" "}
-                      <span className="text-[#B34F12]">*</span>
+                      <span className="text-[#3C4330]">*</span>
                     </label>
                     <DestinationComponentGlobal
                       onSelect={(id) => setStartDestination(id)}
@@ -510,9 +510,9 @@ return (
                   </div>
 
                   <div className="space-y-2">
-                    <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#0F2A2E]/80">
+                    <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#25291E]/80">
                       <MapPin className="w-3.5 h-3.5 text-[#8E2A1F]" /> End destination{" "}
-                      <span className="text-[#B34F12]">*</span>
+                      <span className="text-[#3C4330]">*</span>
                     </label>
                     <DestinationComponentGlobal
                       onSelect={(id) => setEndDestination(id)}
@@ -523,9 +523,9 @@ return (
 
                 {/* Countries Visited */}
                 <div className="space-y-3">
-                  <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#0F2A2E]/80">
+                  <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#25291E]/80">
                     <Globe className="w-3.5 h-3.5 text-[#1D4E68]" /> Visited countries{" "}
-                    <span className="text-[#B34F12]">*</span>
+                    <span className="text-[#3C4330]">*</span>
                   </label>
                   <div className="flex flex-wrap gap-2">
                     {AVAILABLE_COUNTRIES.map((country) => {
@@ -538,7 +538,7 @@ return (
                           className={`px-3.5 py-2 text-xs font-semibold transition-all duration-200 cursor-pointer ${
                             isSelected
                               ? "bg-[#E2EEF4] border border-[#1D4E68]/40 text-[#1D4E68] shadow-sm ring-1 ring-[#1D4E68]/20"
-                              : "bg-white border border-[#E4DCCB] text-[#6B6459] hover:border-[#0F2A2E]/25 hover:text-[#0F2A2E] hover:bg-[#F6F1E7]/60"
+                              : "bg-white border border-[#DDE2CC] text-[#5E6352] hover:border-[#25291E]/25 hover:text-[#25291E] hover:bg-[#F4F6EC]/60"
                           }`}
                         >
                           <span className="flex items-center gap-1.5">
@@ -555,20 +555,20 @@ return (
               {/* ══ 04 · Travellers & rooms ══ */}
               <div className="space-y-6">
                 <div className="flex items-center gap-3">
-                  <span className="font-mono text-[10px] font-bold text-[#E8772E]">04</span>
-                  <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#6B6459]">
+                  <span className="font-mono text-[10px] font-bold text-[#50583A]">04</span>
+                  <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#5E6352]">
                     Travellers &amp; rooms
                   </span>
-                  <span className="h-px flex-1 bg-[#E4DCCB]" />
+                  <span className="h-px flex-1 bg-[#DDE2CC]" />
                 </div>
 
                 {/* ── Travellers ── */}
-                <div className="bg-white border border-[#E4DCCB]  p-5 space-y-4 shadow-[0_1px_2px_rgba(15,42,46,0.04)]">
-                  <div className="flex items-center justify-between pb-3 border-b border-[#E4DCCB]">
-                    <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#0F2A2E]/80">
-                      <Users className="w-4 h-4 text-[#E8772E]" /> Travellers
+                <div className="bg-white border border-[#DDE2CC]  p-5 space-y-4 shadow-[0_1px_2px_rgba(15,42,46,0.04)]">
+                  <div className="flex items-center justify-between pb-3 border-b border-[#DDE2CC]">
+                    <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#25291E]/80">
+                      <Users className="w-4 h-4 text-[#50583A]" /> Travellers
                     </label>
-                    <span className="text-xs font-mono text-[#B34F12] bg-[#FCE9DA] px-2.5 py-1 l border border-[#E8772E]/20">
+                    <span className="text-xs font-mono text-[#3C4330] bg-[#E5EBCF] px-2.5 py-1 l border border-[#50583A]/20">
                       {travellers.reduce((acc, curr) => acc + Number(curr.number || 0), 0)} Total
                     </span>
                   </div>
@@ -577,20 +577,20 @@ return (
                     {travellers.map((item, index) => (
                       <div
                         key={index}
-                        className="group flex flex-col sm:flex-row items-start sm:items-center gap-3 p-3  bg-[#F6F1E7]/50 border border-[#E4DCCB] hover:border-[#E4DCCB]/80 transition-all duration-200"
+                        className="group flex flex-col sm:flex-row items-start sm:items-center gap-3 p-3  bg-[#F4F6EC]/50 border border-[#DDE2CC] hover:border-[#DDE2CC]/80 transition-all duration-200"
                       >
                         {/* Quantity */}
                         <div className="relative w-full sm:w-20">
                           <select
                             value={item.number}
                             onChange={(e) => handleTravellerChange(index, "number", parseInt(e.target.value))}
-                            className="w-full appearance-none bg-white border border-[#E4DCCB] pl-3 pr-7 py-2 text-xs font-semibold text-[#0F2A2E] focus:outline-none focus:border-[#E8772E] focus:ring-2 focus:ring-[#E8772E]/20 cursor-pointer transition-all duration-200"
+                            className="w-full appearance-none bg-white border border-[#DDE2CC] pl-3 pr-7 py-2 text-xs font-semibold text-[#25291E] focus:outline-none focus:border-[#50583A] focus:ring-2 focus:ring-[#50583A]/20 cursor-pointer transition-all duration-200"
                           >
                             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15].map((num) => (
                               <option key={num} value={num}>{num}</option>
                             ))}
                           </select>
-                          <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-[#6B6459] pointer-events-none" />
+                          <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-[#5E6352] pointer-events-none" />
                         </div>
 
                         {/* Category */}
@@ -598,13 +598,13 @@ return (
                           <select
                             value={item.age_category}
                             onChange={(e) => handleTravellerChange(index, "age_category", e.target.value)}
-                            className="w-full appearance-none bg-white border border-[#E4DCCB] pl-3 pr-7 py-2 text-xs font-semibold text-[#0F2A2E] focus:outline-none focus:border-[#E8772E] focus:ring-2 focus:ring-[#E8772E]/20 cursor-pointer transition-all duration-200"
+                            className="w-full appearance-none bg-white border border-[#DDE2CC] pl-3 pr-7 py-2 text-xs font-semibold text-[#25291E] focus:outline-none focus:border-[#50583A] focus:ring-2 focus:ring-[#50583A]/20 cursor-pointer transition-all duration-200"
                           >
                             <option value="ADULT">Adults (16+ yrs)</option>
                             <option value="CHILD">Children (5-15 yrs)</option>
                             <option value="INFANT">Infants (0-4 yrs)</option>
                           </select>
-                          <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-[#6B6459] pointer-events-none" />
+                          <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-[#5E6352] pointer-events-none" />
                         </div>
 
                         {/* Resident toggle */}
@@ -612,8 +612,8 @@ return (
                           <button
                             type="button"
                             onClick={() => handleTravellerChange(index, "is_resident", !item.is_resident)}
-                            className={`relative rounded-2xl inline-flex h-6 w-11 items-center l transition-colors duration-200 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E] ${
-                              item.is_resident ? "bg-[#E8772E]" : "bg-[#E4DCCB]"
+                            className={`relative rounded-2xl inline-flex h-6 w-11 items-center l transition-colors duration-200 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A] ${
+                              item.is_resident ? "bg-[#50583A]" : "bg-[#DDE2CC]"
                             }`}
                           >
                             <span
@@ -622,7 +622,7 @@ return (
                               }`}
                             />
                           </button>
-                          <span className="text-[11px] font-medium text-[#6B6459] w-20 text-right">
+                          <span className="text-[11px] font-medium text-[#5E6352] w-20 text-right">
                             {item.is_resident ? "Resident" : "Non-Resident"}
                           </span>
                         </div>
@@ -632,7 +632,7 @@ return (
                           <button
                             type="button"
                             onClick={() => handleRemoveTraveller(index)}
-                            className="p-2 text-[#6B6459]/60 hover:text-[#8E2A1F] hover:bg-[#FBE5E2]  transition-colors self-end sm:self-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+                            className="p-2 text-[#5E6352]/60 hover:text-[#8E2A1F] hover:bg-[#FBE5E2]  transition-colors self-end sm:self-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
                           >
                             <Trash2 size={14} />
                           </button>
@@ -644,7 +644,7 @@ return (
                   <button
                     type="button"
                     onClick={handleAddTraveller}
-                    className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 bg-[#F6F1E7] hover:bg-[#FCE9DA] border border-dashed border-[#E4DCCB] hover:border-[#E8772E]/40 text-[#6B6459] hover:text-[#B34F12] text-xs font-semibold transition-all duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+                    className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 bg-[#F4F6EC] hover:bg-[#E5EBCF] border border-dashed border-[#DDE2CC] hover:border-[#50583A]/40 text-[#5E6352] hover:text-[#3C4330] text-xs font-semibold transition-all duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
                   >
                     <Plus size={14} />
                     <span>Add traveller category</span>
@@ -652,12 +652,12 @@ return (
                 </div>
 
                 {/* ── Rooms ── */}
-                <div className="bg-white border border-[#E4DCCB]  p-5 space-y-4 shadow-[0_1px_2px_rgba(15,42,46,0.04)]">
-                  <div className="flex items-center justify-between pb-3 border-b border-[#E4DCCB]">
-                    <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#0F2A2E]/80">
-                      <Bed className="w-4 h-4 text-[#F2B544]" /> Rooms
+                <div className="bg-white border border-[#DDE2CC]  p-5 space-y-4 shadow-[0_1px_2px_rgba(15,42,46,0.04)]">
+                  <div className="flex items-center justify-between pb-3 border-b border-[#DDE2CC]">
+                    <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#25291E]/80">
+                      <Bed className="w-4 h-4 text-[#C9D49A]" /> Rooms
                     </label>
-                    <span className="text-xs font-mono text-[#7A4E08] bg-[#FDF4DD] px-2.5 py-1 l border border-[#F2B544]/30">
+                    <span className="text-xs font-mono text-[#4A5230] bg-[#F1F4E4] px-2.5 py-1 l border border-[#C9D49A]/30">
                       {rooms.reduce((acc, curr) => acc + Number(curr.number || 0), 0)} Total
                     </span>
                   </div>
@@ -666,26 +666,26 @@ return (
                     {rooms.map((item, index) => (
                       <div
                         key={index}
-                        className="group flex items-center gap-3 p-3 bg-[#F6F1E7]/50 border border-[#E4DCCB] hover:border-[#E4DCCB]/80 transition-all duration-200"
+                        className="group flex items-center gap-3 p-3 bg-[#F4F6EC]/50 border border-[#DDE2CC] hover:border-[#DDE2CC]/80 transition-all duration-200"
                       >
                         <div className="relative w-20">
                           <select
                             value={item.number}
                             onChange={(e) => handleRoomChange(index, "number", parseInt(e.target.value))}
-                            className="w-full appearance-none bg-white border border-[#E4DCCB] pl-3 pr-7 py-2 text-xs font-semibold text-[#0F2A2E] focus:outline-none focus:border-[#E8772E] focus:ring-2 focus:ring-[#E8772E]/20 cursor-pointer transition-all duration-200"
+                            className="w-full appearance-none bg-white border border-[#DDE2CC] pl-3 pr-7 py-2 text-xs font-semibold text-[#25291E] focus:outline-none focus:border-[#50583A] focus:ring-2 focus:ring-[#50583A]/20 cursor-pointer transition-all duration-200"
                           >
                             {[1, 2, 3, 4, 5, 6, 8, 10].map((num) => (
                               <option key={num} value={num}>{num}</option>
                             ))}
                           </select>
-                          <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-[#6B6459] pointer-events-none" />
+                          <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-[#5E6352] pointer-events-none" />
                         </div>
 
                         <div className="relative flex-1">
                           <select
                             value={item.label}
                             onChange={(e) => handleRoomChange(index, "label", e.target.value)}
-                            className="w-full appearance-none bg-white border border-[#E4DCCB] pl-3 pr-7 py-2 text-xs font-semibold text-[#0F2A2E] focus:outline-none focus:border-[#E8772E] focus:ring-2 focus:ring-[#E8772E]/20 cursor-pointer transition-all duration-200"
+                            className="w-full appearance-none bg-white border border-[#DDE2CC] pl-3 pr-7 py-2 text-xs font-semibold text-[#25291E] focus:outline-none focus:border-[#50583A] focus:ring-2 focus:ring-[#50583A]/20 cursor-pointer transition-all duration-200"
                           >
                             <option value="SINGLE">Single Room</option>
                             <option value="DOUBLE">Double Room</option>
@@ -693,14 +693,14 @@ return (
                             <option value="TRIPLE">Triple Room</option>
                             <option value="FAMILY">Family Room</option>
                           </select>
-                          <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-[#6B6459] pointer-events-none" />
+                          <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-[#5E6352] pointer-events-none" />
                         </div>
 
                         {rooms.length > 1 && (
                           <button
                             type="button"
                             onClick={() => handleRemoveRoom(index)}
-                            className="p-2 text-[#6B6459]/60 hover:text-[#8E2A1F] hover:bg-[#FBE5E2] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+                            className="p-2 text-[#5E6352]/60 hover:text-[#8E2A1F] hover:bg-[#FBE5E2] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
                           >
                             <Trash2 size={14} />
                           </button>
@@ -712,7 +712,7 @@ return (
                   <button
                     type="button"
                     onClick={handleAddRoom}
-                    className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 bg-[#F6F1E7] hover:bg-[#FDF4DD] border border-dashed border-[#E4DCCB] hover:border-[#F2B544]/60 text-[#6B6459] hover:text-[#7A4E08] text-xs font-semibold transition-all duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+                    className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 bg-[#F4F6EC] hover:bg-[#F1F4E4] border border-dashed border-[#DDE2CC] hover:border-[#C9D49A]/60 text-[#5E6352] hover:text-[#4A5230] text-xs font-semibold transition-all duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
                   >
                     <Plus size={14} />
                     <span>Add room choice</span>
@@ -723,15 +723,15 @@ return (
               {/* ══ 05 · Notes & submit ══ */}
               <div className="space-y-6">
                 <div className="flex items-center gap-3">
-                  <span className="font-mono text-[10px] font-bold text-[#E8772E]">05</span>
-                  <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#6B6459]">
+                  <span className="font-mono text-[10px] font-bold text-[#50583A]">05</span>
+                  <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#5E6352]">
                     Notes
                   </span>
-                  <span className="h-px flex-1 bg-[#E4DCCB]" />
+                  <span className="h-px flex-1 bg-[#DDE2CC]" />
                 </div>
 
                 <div className="space-y-2">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#0F2A2E]/80">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#25291E]/80">
                     Special client notes
                   </label>
                   <textarea
@@ -739,7 +739,7 @@ return (
                     value={requestInfo}
                     onChange={(e) => setRequestInfo(e.target.value)}
                     placeholder="Dietary requirements, physical limitations, honeymoon preferences..."
-                    className="w-full bg-white border border-[#E4DCCB]  p-4 text-sm text-[#0F2A2E] placeholder:text-[#6B6459]/50 focus:outline-none focus:border-[#E8772E] focus:ring-2 focus:ring-[#E8772E]/20 transition-all duration-200 resize-none"
+                    className="w-full bg-white border border-[#DDE2CC]  p-4 text-sm text-[#25291E] placeholder:text-[#5E6352]/50 focus:outline-none focus:border-[#50583A] focus:ring-2 focus:ring-[#50583A]/20 transition-all duration-200 resize-none"
                   />
                 </div>
 
@@ -747,13 +747,13 @@ return (
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="group w-full py-4 px-6 bg-[#E8772E] text-[#0F2A2E] font-semibold text-sm
-                             shadow-lg shadow-[#E8772E]/25 transition-all duration-300
-                             hover:bg-[#D4661F] hover:shadow-xl hover:shadow-[#E8772E]/30 hover:-translate-y-0.5
-                             active:bg-[#B34F12] active:text-white active:translate-y-0 active:scale-[0.99]
-                             disabled:bg-[#E9E3D6] disabled:text-[#A39C8F] disabled:shadow-none disabled:translate-y-0 disabled:cursor-not-allowed disabled:hover:bg-[#E9E3D6]
+                  className="group w-full py-4 px-6 bg-[#50583A] text-white font-semibold text-sm
+                             shadow-lg shadow-[#50583A]/25 transition-all duration-300
+                             hover:bg-[#434A30] hover:shadow-xl hover:shadow-[#50583A]/30 hover:-translate-y-0.5
+                             active:bg-[#3C4330] active:text-white active:translate-y-0 active:scale-[0.99]
+                             disabled:bg-[#E7EBDA] disabled:text-[#9A9F8C] disabled:shadow-none disabled:translate-y-0 disabled:cursor-not-allowed disabled:hover:bg-[#E7EBDA]
                              flex items-center justify-center gap-2 cursor-pointer
-                             focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8772E]"
+                             focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#50583A]"
                 >
                   {isSubmitting ? (
                     <>
@@ -774,7 +774,7 @@ return (
           {/* ─── The Spine: hairline seam where the two pages meet ─── */}
           <div
             aria-hidden
-            className="hidden lg:block absolute inset-y-0 left-[40%] w-px bg-[#0F2A2E]/20 z-10 pointer-events-none"
+            className="hidden lg:block absolute inset-y-0 left-[40%] w-px bg-[#25291E]/20 z-10 pointer-events-none"
           />
         </div>
       </div>
@@ -782,8 +782,8 @@ return (
 
     {/* ─── Success Modal ─── */}
     {showSuccess && (
-      <div className="fixed inset-0 bg-[#0F2A2E]/75 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-in fade-in duration-300">
-        <div className="bg-white border border-[#E4DCCB]  p-8 max-w-sm w-full text-center shadow-[0_20px_60px_-15px_rgba(15,42,46,0.3)] space-y-5 animate-in zoom-in-95 duration-300">
+      <div className="fixed inset-0 bg-[#25291E]/75 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-in fade-in duration-300">
+        <div className="bg-white border border-[#DDE2CC]  p-8 max-w-sm w-full text-center shadow-[0_20px_60px_-15px_rgba(15,42,46,0.3)] space-y-5 animate-in zoom-in-95 duration-300">
 
           {/* Icon badge with soft glow */}
           <div className="flex justify-center">
@@ -796,19 +796,19 @@ return (
           </div>
 
           <div className="space-y-1.5">
-            <h2 className="text-xl font-bold text-[#0F2A2E]">
+            <h2 className="text-xl font-bold text-[#25291E]">
               Request created
             </h2>
-            <p className="text-sm text-[#6B6459] leading-relaxed">
+            <p className="text-sm text-[#5E6352] leading-relaxed">
               Client request information saved successfully.
             </p>
           </div>
 
-          <div className="w-full bg-[#F6F1E7] l h-1 overflow-hidden border border-[#E4DCCB]">
-            <div className="h-full bg-gradient-to-r from-[#E8772E] to-[#F2B544] animate-pulse w-full l" />
+          <div className="w-full bg-[#F4F6EC] l h-1 overflow-hidden border border-[#DDE2CC]">
+            <div className="h-full bg-gradient-to-r from-[#50583A] to-[#C9D49A] animate-pulse w-full l" />
           </div>
 
-          <p className="text-xs text-[#6B6459] font-medium">
+          <p className="text-xs text-[#5E6352] font-medium">
             Redirecting to itinerary builder…
           </p>
         </div>

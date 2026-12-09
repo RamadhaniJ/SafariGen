@@ -40,10 +40,10 @@ function ToolbarButton({ onClick, isActive, disabled, title, children }) {
       className={[
         'flex h-8 w-8 items-center justify-center rounded-lg transition-all duration-150',
         isActive
-          ? 'bg-[#FCE9DA] text-[#B34F12] shadow-[inset_0_0_0_1px_rgba(232,119,46,0.35)]'
-          : 'text-[#6B6459] hover:bg-[#F6F1E7] hover:text-[#0F2A2E]',
+          ? 'bg-[#E5EBCF] text-[#3C4330] shadow-[inset_0_0_0_1px_rgba(232,119,46,0.35)]'
+          : 'text-[#5E6352] hover:bg-[#F4F6EC] hover:text-[#25291E]',
         disabled
-          ? 'cursor-not-allowed opacity-30 hover:bg-transparent hover:text-[#6B6459]'
+          ? 'cursor-not-allowed opacity-30 hover:bg-transparent hover:text-[#5E6352]'
           : 'active:scale-[0.94]',
       ].join(' ')}
     >
@@ -53,7 +53,7 @@ function ToolbarButton({ onClick, isActive, disabled, title, children }) {
 }
 
 function Divider() {
-  return <span className="mx-1 h-4 w-px bg-[#E4DCCB]" />;
+  return <span className="mx-1 h-4 w-px bg-[#DDE2CC]" />;
 }
 
 /* ── Toolbar ─────────────────────────────────────────────────────── */
@@ -139,7 +139,7 @@ function ToolbarPlugin() {
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-0.5 border-b border-[#E4DCCB] bg-[#F6F1E7]/50 px-2.5 py-1.5">
+    <div className="flex flex-wrap items-center gap-0.5 border-b border-[#DDE2CC] bg-[#F4F6EC]/50 px-2.5 py-1.5">
       <ToolbarButton
         title="Undo"
         disabled={!canUndo}
@@ -163,7 +163,7 @@ function ToolbarPlugin() {
           value={blockType}
           onChange={(e) => formatBlock(e.target.value)}
           onMouseDown={(e) => e.stopPropagation()}
-          className="h-8 cursor-pointer appearance-none rounded-lg border border-[#E4DCCB] bg-white pl-2.5 pr-7 text-[11.5px] font-semibold text-[#0F2A2E] outline-none transition-all hover:border-[#E8772E]/40 hover:bg-[#F6F1E7] focus:border-[#E8772E] focus:ring-2 focus:ring-[#E8772E]/20"
+          className="h-8 cursor-pointer appearance-none rounded-lg border border-[#DDE2CC] bg-white pl-2.5 pr-7 text-[11.5px] font-semibold text-[#25291E] outline-none transition-all hover:border-[#50583A]/40 hover:bg-[#F4F6EC] focus:border-[#50583A] focus:ring-2 focus:ring-[#50583A]/20"
         >
           <option value="paragraph">Normal text</option>
           <option value="h2">Heading 2</option>
@@ -172,7 +172,7 @@ function ToolbarPlugin() {
           <option value="bullet">Bullet list</option>
           <option value="number">Numbered list</option>
         </select>
-        <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6B6459]" />
+        <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#5E6352]" />
       </div>
 
       <Divider />
@@ -213,23 +213,23 @@ function ToolbarPlugin() {
 const editorConfig = {
   namespace: 'EmailEditor',
   theme: {
-    paragraph: 'mb-3 leading-7 text-[13.5px] text-[#0F2A2E]',
+    paragraph: 'mb-3 leading-7 text-[13.5px] text-[#25291E]',
     heading: {
-      h2: 'mt-5 mb-2 text-xl font-semibold tracking-tight text-[#0F2A2E]',
-      h3: 'mt-4 mb-2 text-lg font-semibold tracking-tight text-[#0F2A2E]',
+      h2: 'mt-5 mb-2 text-xl font-semibold tracking-tight text-[#25291E]',
+      h3: 'mt-4 mb-2 text-lg font-semibold tracking-tight text-[#25291E]',
     },
     quote:
-      'my-3 border-l-2 border-[#E8772E]/50 pl-4 italic text-[#6B6459]',
+      'my-3 border-l-2 border-[#50583A]/50 pl-4 italic text-[#5E6352]',
     list: {
-      ul: 'mb-3 ml-5 list-disc marker:text-[#E8772E]',
-      ol: 'mb-3 ml-5 list-decimal marker:text-[#E8772E]',
-      listitem: 'my-1 leading-7 text-[13.5px] text-[#0F2A2E]',
+      ul: 'mb-3 ml-5 list-disc marker:text-[#50583A]',
+      ol: 'mb-3 ml-5 list-decimal marker:text-[#50583A]',
+      listitem: 'my-1 leading-7 text-[13.5px] text-[#25291E]',
     },
     text: {
-      bold: 'font-bold text-[#0F2A2E]',
+      bold: 'font-bold text-[#25291E]',
       italic: 'italic',
-      underline: 'underline decoration-[#E8772E]/60 underline-offset-2',
-      strikethrough: 'line-through text-[#6B6459]/70',
+      underline: 'underline decoration-[#50583A]/60 underline-offset-2',
+      strikethrough: 'line-through text-[#5E6352]/70',
     },
   },
   nodes: [HeadingNode, QuoteNode, ListNode, ListItemNode],
@@ -283,10 +283,10 @@ function RichTextEditor({ value, onChange, placeholder }) {
       <div className="lux-scrollbar relative min-h-[260px] flex-1 overflow-y-auto p-5">
         <RichTextPlugin
           contentEditable={
-            <ContentEditable className="min-h-[220px] text-[13.5px] leading-7 text-[#0F2A2E] caret-[#E8772E] outline-none" />
+            <ContentEditable className="min-h-[220px] text-[13.5px] leading-7 text-[#25291E] caret-[#50583A] outline-none" />
           }
           placeholder={
-            <div className="pointer-events-none absolute left-5 top-5 select-none text-[13.5px] italic text-[#6B6459]/60">
+            <div className="pointer-events-none absolute left-5 top-5 select-none text-[13.5px] italic text-[#5E6352]/60">
               {placeholder}
             </div>
           }
