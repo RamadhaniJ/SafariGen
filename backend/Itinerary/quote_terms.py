@@ -91,10 +91,13 @@ def _included_from_quote(days, vehicles, tour_days):
 
     parks = OrderedDict((d.destination.name, d.destination.destination_type) for d in days
                         if d.destination_id and d.destination.destination_type in ("Park", "Mountain"))
+    # VAT on park & rescue fees is in the price when a park has a VAT % (Destination.vat_percent)
+    vat = " (incl. VAT)" if any(d.destination_id and d.destination.destination_type in ("Park", "Mountain")
+                                and (d.destination.vat_percent or 0) > 0 for d in days) else ""
     if parks:
-        out.append("Park entrance fees: " + _join(list(parks)))
+        out.append("Park entrance fees" + vat + ": " + _join(list(parks)))
     if any(kind == "Mountain" for kind in parks.values()):
-        out.append("Mountain rescue fees")
+        out.append("Mountain rescue fees" + vat)
     if any(d.accommodation_id and d.accommodation.park_status == "InsidePark" for d in days):
         out.append("Concession fees for lodges inside the parks")
 

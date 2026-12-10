@@ -1,3 +1,5 @@
+from decimal import Decimal
+from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
 from django.core.exceptions import ValidationError
 
@@ -22,6 +24,16 @@ class Destination(models.Model):
             ("Mountain","Mountain"),
         ],
         help_text="eg. City (Arusha), Park (Serengeti), Beach (Zanzibar), Mountain (Mt Kilimanjaro)"
+    )
+
+    # VAT added on top of this destination's park & rescue fees (the fees are typed before VAT).
+    # Set 0 when the fees typed already include VAT.
+    vat_percent = models.DecimalField(
+        "VAT % on park & rescue fees",
+        max_digits=5, decimal_places=2, default=Decimal("18.00"),
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+        help_text="Added on top of the park and rescue fees on quotes, as its own line. "
+                  "18 = Tanzania VAT. Set 0 if the fees below already include VAT.",
     )
 
     created_at = models.DateTimeField(auto_now_add=True)

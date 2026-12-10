@@ -232,7 +232,7 @@ API routes (`backend/backend/urls.py`): `/admin/`, `/api/account/`,
   `ClientRequestInformation` (one tour request: `tour_start_date`, tour code,
   `safari_grand_total`, `price_per_personal`), `Traveller` (`age_category`
   ADULT/CHILD/INFANT, `number`, `is_resident`), `RoomSelection`.
-- **Destinations:** `Destination` (`destination_type` City/Park/Beach/Mountain),
+- **Destinations:** `Destination` (`destination_type` City/Park/Beach/Mountain, `vat_percent` on park/rescue fees),
   `DestinationSeason` (day/month range, or a season named `ALL_YEAR` with no dates),
   `DestinationFee` (per season, `fee_category` ParkFee/RescueFee,
   `residency_label` NON_RESIDENT/RESIDENT/EAC_MEMBER, adult and child fee).
@@ -281,7 +281,11 @@ Called when an itinerary is created (`Itinerary/Serializer.py`) or edited
      the destination season for the day's date (seasons with no dates are
      skipped). For ParkFee and RescueFee, for each residency bucket, use the fee for that
      season, else the fee on the season named `ALL_YEAR` (any case), else
-     nothing. Line = fee × adults (or children) × nights.
+     nothing. Line = fee × adults (or children) × nights. Then **VAT**: the destination's
+     `vat_percent` (default 18, set in Admin → Destinations → a destination → General; 0 = fees
+     already include VAT) × that stay's park + rescue fees, as its own `PARK_FEE` line
+     ("… — VAT on park & rescue fees (18%)"), counted in park fees. The fees tab shows each fee with VAT.
+     Test destinations in `Itinerary/tests.py` default to 0% so older pins stay before-VAT.
    - **D. Activities.** Optional activity with a price: price × travellers
      (PerPersonal), × vehicles (PerVehicle), or × 1 (PerGroup or empty).
      Non-optional activities are free. Transit fee (if `transit_fee_included`):
