@@ -167,7 +167,8 @@ Other things noticed while reading (not yet fixed):
   (checked from the sign-in cookies, also when the access token expired), `?embed=1`, the PDF renderer and the same
   browser within 30 minutes aren't counted either. The quotes list shows "Opened 3× · last 7 hours ago" per version
   (`guest_opens` in the list API, hover for the last 5 opens).
-- Quote emails to guests ("Email the quote" and "Follow up" in a quote's "…" menu, `GlobalShare/Itinerary/List/Emails/SendEmail.jsx`):
+- Quote emails to guests ("Email the quote" opens the New quote design, "Follow up" the follow-up; both in a
+  quote's "…" menu, `GlobalShare/Itinerary/List/Emails/SendEmail.jsx`):
   staff pick a design (new quote, updated quote, follow-up) and edit the subject and a plain-text message; the server
   wraps it in the company's design (`Communication/quote_email.py`: logo or name on the brand colour, cover photo, trip
   card, "View your safari" button to the counted guest link, sender signature and the company's own contact details;
