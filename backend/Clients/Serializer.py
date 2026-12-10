@@ -118,7 +118,7 @@ class ClientInformationSerializer(serializers.ModelSerializer):
                             action = "UPDATED",
                             changes = changes,
                             module = "CLIENT",
-                            description=f"{user.full_name or user.email} updated this client. (Originally created by {instance.created_by.full_name or instance.created_by.email})"
+                            description=f"{user.full_name or user.email} updated this client. (Originally created by {instance.creator_label})"
                         )
 
         return updated_instance
@@ -314,7 +314,7 @@ class CreateClientRequestInformationSerializer(serializers.ModelSerializer):
                     description=(
                                 f"{current_user.full_name or current_user.email} created a request for "
                                 f"client {client.first_name} {client.last_name} "
-                                f"(Client originally created by {client.created_by.full_name or client.created_by.email})"
+                                f"(Client originally created by {client.creator_label})"
                             )
                 )
 
@@ -378,7 +378,7 @@ class CreateClientRequestInformationSerializer(serializers.ModelSerializer):
                         description=(
                             f"{user.full_name or user.email} updated request for "
                             f"client {client.first_name} {client.last_name} "
-                            f"(Client created by {client.created_by.full_name or client.created_by.email})"
+                            f"(Client created by {client.creator_label})"
                         )
                     )
         return updated_instance

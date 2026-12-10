@@ -52,6 +52,13 @@ class ClientInformation(models.Model):
     def __str__(self):
         return f"{self.salutation}. {self.first_name} {self.last_name}"
 
+    @property
+    def creator_label(self):
+        """Who added this client, for activity log texts. Website clients have no staff creator."""
+        if self.created_by:
+            return self.created_by.full_name or self.created_by.email
+        return "the website request card" if self.source == "Website" else "an unknown user"
+
     # 1. --------------------CLIENT INFORMATION -------------------------
 
 

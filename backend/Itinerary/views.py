@@ -95,7 +95,7 @@ class DeleteSpecificItineraryVersionView(APIView):
                     description=(
                        f"{user.full_name or user.email} deleted itinerary version {version_num} "
                       f"for client {client.first_name} {client.last_name}. "
-                      f"(Client originally created by {client.created_by.full_name or client.created_by.email if client.created_by else 'Unknown'})"
+                      f"(Client originally created by {client.creator_label})"
             )
                 )
 

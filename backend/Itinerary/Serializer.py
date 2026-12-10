@@ -34,6 +34,8 @@ class ActivityItemSerializer(serializers.Serializer):
     end_location_id = serializers.UUIDField(required=False, allow_null = True)
 
     moment = serializers.ChoiceField(choices=Activity._meta.get_field("moment").choices)
+    # Which day of the stay (0 = first). Kept within the stay's nights when saved.
+    day_offset = serializers.IntegerField(min_value=0, required=False, default=0)
     transit_fee_included = serializers.BooleanField(default = False)
     transit_fee = serializers.DecimalField(max_digits=10, decimal_places=2, required=False, allow_null=True)
     transit_fee_per = serializers.ChoiceField(choices=Activity._meta.get_field("transit_fee_per").choices, required=False, allow_null=True)
@@ -254,6 +256,7 @@ class BulkItineraryCreateSerializer(serializers.Serializer):
                         via_location_id = act_data.get("via_location_id"),
                         end_location_id = act_data.get("end_location_id"),
                         moment = act_data["moment"],
+                        day_offset = min(act_data.get("day_offset", 0), max(day_data["nights"], 1) - 1),
 
                         transit_fee_included = act_data.get("transit_fee_included"),
                         transit_fee = act_data.get("transit_fee"),
@@ -307,7 +310,7 @@ class BulkItineraryCreateSerializer(serializers.Serializer):
                     description=(
                                 f"{current_user.full_name or current_user.email} created itinerary version "
                                 f"{next_version_number} for client {client.client_requested.first_name} {client.client_requested.last_name} "
-                                f"(Client originally created by {client.client_requested.created_by.full_name or client.client_requested.created_by.email})"
+                                f"(Client originally created by {client.client_requested.creator_label})"
                             )
                 )
                 
@@ -374,7 +377,7 @@ class ActivitiesPreviewSerializer(serializers.ModelSerializer):
             "id","activity_type_name",
             "main_location_name", "start_location_name",
             "via_location_name","end_location_name",
-            "moment", "moment_display",
+            "moment", "moment_display", "day_offset",
             "is_optional","optional_activity_price",
             "price_per"
 
@@ -427,6 +430,7 @@ class DayByDayPreviewSerializer(serializers.ModelSerializer):
 
     date_display = serializers.SerializerMethodField()
     context_type = serializers.SerializerMethodField()
+    day_dates = serializers.SerializerMethodField()
 
 
     class Meta:
@@ -434,7 +438,7 @@ class DayByDayPreviewSerializer(serializers.ModelSerializer):
         fields = (
             #1. basic data 
             "id", "day_number","nights_number",
-            "date_display", "context_type",
+            "date_display", "day_dates", "context_type",
 
             #2.destinations
             "destination_info","destination_description","destination_images",
@@ -458,6 +462,15 @@ class DayByDayPreviewSerializer(serializers.ModelSerializer):
         return "CENTER"
 
     
+
+    def get_day_dates(self, obj):
+        """ISO date of each day of the stay (one per night), for activities shown per day."""
+        start_date = obj.version.snapshot_tour_start_date if obj.version.snapshot_tour_start_date else obj.version.client_request.tour_start_date
+        if not start_date:
+            return []
+        from datetime import timedelta
+        first = start_date + timedelta(days=obj.day_number - 1)
+        return [(first + timedelta(days=i)).isoformat() for i in range(max(obj.nights_number or 1, 1))]
 
     def get_date_display(self, obj):
         start_date = obj.version.snapshot_tour_start_date if obj.version.snapshot_tour_start_date else obj.version.client_request.tour_start_date

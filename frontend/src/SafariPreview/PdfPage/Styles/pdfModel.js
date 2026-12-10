@@ -2,7 +2,7 @@
 // (`itinerary/preview/client/safari/data/<client>/<version>/`). The three PDF looks
 // (PdfStyled.jsx) only decide how it looks; the content is the same in all of them.
 import { dayParts, placeOf } from "../../DigitalPage/Layouts/shared";
-import { dayRangeLabel, formatLongDate, money, nightsLabel, routeStops } from "../../DigitalPage/Cinematic/cinematic";
+import { activityOffset, dayRangeLabel, formatLongDate, money, nightsLabel, routeStops } from "../../DigitalPage/Cinematic/cinematic";
 
 // Fixed texts for now (the same as the previous PDF). Later they can come from the company.
 export const INCLUDED = [
@@ -62,9 +62,9 @@ const paragraphs = (text) => (text || "").split(/\n+/).map((p) => p.trim()).filt
 const MOMENT_ORDER = ["5_FULL_DAY", "1_MORNING", "2_AFTERNOON", "3_EVENING", "4_NIGHT"];
 const MOMENT_LABEL = { "5_FULL_DAY": "Full day", "1_MORNING": "Morning", "2_AFTERNOON": "Afternoon", "3_EVENING": "Evening", "4_NIGHT": "Night" };
 
-function momentsOf(parts) {
+function momentsOfList(list) {
   const groups = new Map();
-  for (const a of parts.included) {
+  for (const a of list) {
     const key = MOMENT_ORDER.includes(a.moment) ? a.moment : "";
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push({ id: a.id, name: a.activity_type_name, place: placeOf(a) });
@@ -72,6 +72,20 @@ function momentsOf(parts) {
   return [...groups.entries()]
     .sort((x, y) => (MOMENT_ORDER.indexOf(x[0]) + 10) % 10 - (MOMENT_ORDER.indexOf(y[0]) + 10) % 10)
     .map(([key, items]) => ({ key: key || "day", label: MOMENT_LABEL[key] || "During the day", items }));
+}
+
+// One night: groups by time of day. Several nights: per day of the stay, then time of day
+// ("Day 3 · Morning", "Day 4 · Full day"), so each day's activities stay on their own day.
+function momentsOf(day, parts) {
+  if (parts.nights <= 1) return momentsOfList(parts.included);
+  const out = [];
+  for (let o = 0; o < parts.nights; o += 1) {
+    const list = parts.included.filter((a) => activityOffset(a, parts.nights) === o);
+    for (const g of momentsOfList(list)) {
+      out.push({ ...g, key: `${o}-${g.key}`, label: `Day ${day.day_number + o} · ${g.label}` });
+    }
+  }
+  return out;
 }
 
 function coords(lat, lng) {
@@ -134,7 +148,7 @@ export function buildPdfModel(safariData) {
       label: dayRangeLabel(d),
       short: lastNo > d.day_number ? `${d.day_number}–${lastNo}` : String(d.day_number),
       nights: nightsLabel(parts.nights),
-      moments: momentsOf(parts),
+      moments: momentsOf(d, parts),
       coords: coords(parts.dest.latitude, parts.dest.longitude),
       lodgeText: paragraphs(d.accommodation_description),
       quote: firstSentence(parts.story[0]),
@@ -150,7 +164,7 @@ export function buildPdfModel(safariData) {
     for (const a of parts.optional) {
       extras.push({
         key: `a-${a.id}`,
-        dayLabel: label,
+        dayLabel: parts.whenOf(a) || label,
         name: a.activity_type_name,
         place: placeOf(a),
         price: Number(a.optional_activity_price) > 0 ? `${money(a.optional_activity_price)} ${PER_LABEL[a.price_per] || ""}`.trim() : "On request",

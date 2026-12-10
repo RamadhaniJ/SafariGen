@@ -11,6 +11,7 @@ import api from "../../../Apis/api";
 import useItineraryPricingGlobal from "../Hooks/useItineraryPrice";
 import SmartPricingBreakdownGlobal from "../BreakDown/PriceBreakDown";
 import MissingPricesNotice, { scrollToMissingPrices } from "../BreakDown/MissingPricesNotice";
+import StayActivities, { activitiesOnDay, activityOffset, replaceDayActivities } from "../StayActivities";
 
 import {
   Plus, Utensils, Sparkles, Calendar, MapPin, Building2,
@@ -245,8 +246,10 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
     });
   };
 
-  const handleSaveActivities = (index, updatedActivities) => {
-    setDayConfigs((prev) => prev.map((d, i) => (i === index ? { ...d, activities: updatedActivities } : d)));
+  // Saves the activities of one day of the stay (offset 0 = first day), keeping the other days' ones.
+  const handleSaveActivities = (index, updatedActivities, offset = 0) => {
+    setDayConfigs((prev) => prev.map((d, i) => (i === index
+      ? { ...d, activities: replaceDayActivities(d.activities, d.nights, offset, updatedActivities) } : d)));
   };
 
   const handleSaveMeals = (index, updatedMeals) => {
@@ -298,6 +301,7 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
           via_location_id: act.via_location_id ?? (typeof act.via_location === "object" ? act.via_location?.id : act.via_location) ?? null,
           end_location_id: act.end_location_id ?? (typeof act.end_location === "object" ? act.end_location?.id : act.end_location) ?? null,
           moment: act.moment,
+          day_offset: activityOffset(act, d.nights),
           transit_fee_included: act.transit_fee_included || false,
           transit_fee: act.transit_fee ?? null,
           transit_fee_per: act.transit_fee_per ?? null,
@@ -499,31 +503,14 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
 
                 {/* Activities & Optional Meals Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-                  <div className="bg-[#FAFAFA] border border-[#DDE2CC] p-4 space-y-3">
-                    <div className="flex items-center justify-between border-b border-[#DDE2CC] pb-3">
-                      <h4 className="text-xs font-bold text-[#25291E] flex items-center gap-2 uppercase tracking-wider">
-                        <Sparkles className="w-4 h-4 text-[#50583A]" /> Day Activities ({dayConfig.activities.length})
-                      </h4>
-                      <button
-                        type="button"
-                        onClick={() => setActiveActivityModalDay(index)}
-                        className="px-3 py-1.5 bg-white hover:bg-[#50583A]/10 text-[#50583A] border border-[#DDE2CC] hover:border-[#50583A] text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
-                      >
-                        <Plus className="w-3.5 h-3.5" /> {dayConfig.activities.length > 0 ? "Edit" : "Add"}
-                      </button>
-                    </div>
-                    {dayConfig.activities.length === 0 ? (
-                      <p className="text-xs text-[#5E6352] italic py-2 text-center">No activities added for this day.</p>
-                    ) : (
-                      <div className="flex flex-wrap gap-2 py-1">
-                        {dayConfig.activities.map((act, idx) => (
-                          <span key={act.id || idx} className="px-2.5 py-1 bg-white border border-[#DDE2CC] text-xs text-[#25291E] font-medium">
-                            {act.activity_type_name || act.activity_type_title || `Activity #${idx + 1}`}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                  {/* Activities: one list per day of the stay (StayActivities.jsx) */}
+                  <StayActivities
+                    activities={dayConfig.activities}
+                    nights={nightCount}
+                    firstDay={dayIndex}
+                    dateFor={(n) => calculateDateForDay(clientInfo.tour_start_date, n)}
+                    onEdit={(offset) => setActiveActivityModalDay({ index, offset })}
+                  />
 
                   <div className="bg-[#FAFAFA] border border-[#DDE2CC] p-4 space-y-3">
                     <div className="flex items-center justify-between border-b border-[#DDE2CC] pb-3">
@@ -553,13 +540,13 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
                 </div>
 
                 {/* Modals */}
-                {activeActivityModalDay === index && (
+                {activeActivityModalDay?.index === index && (
                   <ActivitiesComponentGlobal
                     isOpen={true}
                     onClose={() => setActiveActivityModalDay(null)}
-                    dayIndex={dayIndex}
-                    initialActivities={dayConfig.activities}
-                    onSaveActivities={(updated) => handleSaveActivities(index, updated)}
+                    dayIndex={dayIndex + activeActivityModalDay.offset}
+                    initialActivities={activitiesOnDay(dayConfig.activities, nightCount, activeActivityModalDay.offset)}
+                    onSaveActivities={(updated) => handleSaveActivities(index, updated, activeActivityModalDay.offset)}
                   />
                 )}
                 {activeMealModalDay === index && (

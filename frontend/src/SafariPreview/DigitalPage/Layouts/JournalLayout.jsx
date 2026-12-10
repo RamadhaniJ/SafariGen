@@ -140,7 +140,7 @@ function JournalDay({ day }) {
           </h3>
           {rows.length > 0 && (
             <ul className="mt-5 space-y-3.5">
-              {rows.map((r) => <ActivityLine key={r.key} a={r.a} text={r.text} place={r.place} />)}
+              {rows.map((r) => <ActivityLine key={r.key} a={r.a} text={r.text} place={r.place} heading={r.heading} />)}
             </ul>
           )}
           {p.optional.length > 0 && (
@@ -149,7 +149,7 @@ function JournalDay({ day }) {
                 Optional extras
               </p>
               <ul className="mt-3 space-y-3.5">
-                {p.optional.map((a) => <ActivityLine key={a.id} a={a} optional />)}
+                {p.optional.map((a) => <ActivityLine key={a.id} a={a} optional when={p.whenOf(a)} />)}
               </ul>
             </>
           )}
