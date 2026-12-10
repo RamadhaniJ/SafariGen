@@ -22,15 +22,21 @@ export default function StaffSideBar() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
-  const navItems = [
-    { name: "Dashboard", path: "/staff/dashboard", icon: LayoutDashboard },
-    { name: "Profile", path: "/staff/dashboard/profile/", icon: User },
-
-    { name: "Clients", path: "/staff/dashboard/clients/list/", icon: UserCheck2 },
-    { name: "Website requests", path: "/staff/dashboard/website-requests", icon: Inbox },
-    { name: "Quotes", path: "/staff/dashboard/quotes/list/", icon: Compass },
-    { name: "Create Quote", path: "/staff/dashboard/quote/create/gate/", icon: MessageCircle },
-    { name: "Settings", path: "/staff/dashboard/settings", icon: Settings },
+  // The menu in groups, each with a heading (a thin line when the menu is collapsed), like the manager menu
+  const navGroups = [
+    { title: null, items: [
+      { name: "Dashboard", path: "/staff/dashboard", icon: LayoutDashboard },
+    ] },
+    { title: "Sales", items: [
+      { name: "Quotes", path: "/staff/dashboard/quotes/list/", icon: Compass },
+      { name: "Create Quote", path: "/staff/dashboard/quote/create/gate/", icon: MessageCircle },
+      { name: "Clients", path: "/staff/dashboard/clients/list/", icon: UserCheck2 },
+      { name: "Website requests", path: "/staff/dashboard/website-requests", icon: Inbox },
+    ] },
+    { title: "My account", items: [
+      { name: "Profile", path: "/staff/dashboard/profile/", icon: User },
+      { name: "Settings", path: "/staff/dashboard/settings", icon: Settings },
+    ] },
   ];
 
  const {email,fullName, userRole, Logout} = useContext(AuthenticationContext);
@@ -108,8 +114,19 @@ export default function StaffSideBar() {
         </div>
 
         {/* Navigation Links */}
-        <nav className="flex-1 overflow-y-auto py-6 px-3 space-y-1.5">
-          {navItems.map((item) => {
+        <nav className="flex-1 overflow-y-auto py-4 px-3">
+          {navGroups.map((group, gi) => (
+          <div key={group.title || "main"} className={gi ? "mt-5" : ""}>
+            {group.title && isCollapsed && (
+              <div className="hidden md:block mx-2 mb-2 border-t border-[#DDE2CC]/15" />
+            )}
+            {group.title && (
+              <p className={`px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#C9D49A]/80 ${isCollapsed ? "md:hidden" : ""}`}>
+                {group.title}
+              </p>
+            )}
+            <div className="space-y-1">
+          {group.items.map((item) => {
             const Icon = item.icon;
             return (
               <NavLink
@@ -122,7 +139,7 @@ export default function StaffSideBar() {
                 {({ isActive }) => (
                   <div
                     className={`
-                      group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200
+                      group relative flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-all duration-200
                       ${
                         isActive
                           ? "bg-[#50583A] text-white shadow-sm shadow-[#50583A]/20"
@@ -161,6 +178,9 @@ export default function StaffSideBar() {
               </NavLink>
             );
           })}
+            </div>
+          </div>
+          ))}
         </nav>
 
         {/* Footer: User Profile & Logout */}
