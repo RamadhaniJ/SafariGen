@@ -1,4 +1,4 @@
-import { useEffect, useState, useContext, useMemo } from "react";
+import { useEffect, useState, useContext } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import api from "../../Apis/api";
 import GlobalLoader from "../../Component/Loader";
@@ -9,6 +9,7 @@ import {
   Calendar, MapPin, Users, BedDouble, FileText, Clock,
   ArrowRight, Sparkles, Briefcase
 } from "lucide-react";
+import useAreaBase from "../../Helpers/useAreaBase";
 
 
 
@@ -41,11 +42,7 @@ export default function PreviewClientInformationGlobal() {
 
   const [userRole, setUserRole] = useState(null);
  
-  const navigateHelper = useMemo(()=>{
-        if (userRole === "MANAGER") return '/dashboard/manager';
-        if (userRole === "STAFF") return '/staff/dashboard';
-        return null;
-    }, [userRole])
+  const navigateHelper = useAreaBase(userRole); // never null (Helpers/useAreaBase.js)
 
 
 

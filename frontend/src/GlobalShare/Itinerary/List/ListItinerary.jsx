@@ -1,4 +1,4 @@
- import { useEffect, useState, useContext, useMemo } from 'react';
+ import { useEffect, useState, useContext } from 'react';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -10,6 +10,7 @@ import api from '../../../Apis/api';
 import GlobalLoader from '../../../Component/Loader';
 import SendEmailToClientGlobalPopUp from './Emails/SendEmail';
 import { AuthenticationContext } from '../../../Apis/AuthProvider';
+import useAreaBase from "../../../Helpers/useAreaBase";
 
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                            */
@@ -153,11 +154,7 @@ export default function ListItinerariesWithVersionGlobal() {
 
   const [userRole, setUserRole] = useState(null);
   const {refreshAuth} = useContext(AuthenticationContext);
-  const navigateHelper = useMemo(()=>{
-          if (userRole === "MANAGER") return '/dashboard/manager';
-          if (userRole === "STAFF") return '/staff/dashboard';
-          return null;
-      }, [userRole])
+  const navigateHelper = useAreaBase(userRole); // never null (Helpers/useAreaBase.js)
   
   
   
