@@ -807,6 +807,7 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
     sum_accommodation = Decimal("0.00")
     sum_park_fees = Decimal("0.00")  # includes the VAT on them
     sum_park_vat = Decimal("0.00")
+    rescue_charged = set()  # destinations whose rescue fee is already on the quote (TANAPA: per person per trip)
     sum_concession = Decimal("0.00")
     sum_activities = Decimal("0.00")
     sum_meals = Decimal("0.00")
@@ -974,6 +975,16 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
                             )
                         continue
 
+                    # Rescue fee is per person per TRIP, not per night: once per mountain and residency group
+                    per_trip = fee_category == "RescueFee"
+                    if per_trip and (destination.id, residency_label) in rescue_charged:
+                        continue
+                    times = 1 if per_trip else nights
+                    if per_trip:
+                        rescue_charged.add((destination.id, residency_label))
+                    when = "per trip" if per_trip else f"{nights} night{'s' if nights > 1 else ''}"
+                    unit = "pax-trip" if per_trip else "pax-night"
+
                     for who, count, fee in (("adults", bucket["adults"], fee_obj.adult_fee),
                                             ("children", bucket["children"], fee_obj.child_fee)):
                         if count > 0 and fee is None:
@@ -986,34 +997,34 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
 
                     if bucket["adults"] > 0 and fee_obj.adult_fee:
                         adult_fee = Decimal(str(fee_obj.adult_fee))
-                        fee_total = adult_fee * Decimal(str(bucket["adults"])) * Decimal(str(nights))
+                        fee_total = adult_fee * Decimal(str(bucket["adults"])) * Decimal(str(times))
                         sum_park_fees += fee_total
                         day_fees += fee_total
                         breakdown_items.append({
                             "day_number": day_num, "date_display": date_display,
                             "category": "PARK_FEE",
                             "item_title": f"{destination.name} — Adult {cat_label}",
-                            "item_description": f"{season_name} | {residency_label} | {nights} night{'s' if nights > 1 else ''}",
+                            "item_description": f"{season_name} | {residency_label} | {when}",
                             "unit_price": adult_fee,
-                            "quantity": Decimal(str(bucket["adults"] * nights)),
-                            "unit_label": "pax-night",
+                            "quantity": Decimal(str(bucket["adults"] * times)),
+                            "unit_label": unit,
                             "line_total": fee_total,
                             "sort_order": SORT_ORDER_MAP["PARK_FEE"],
                         })
 
                     if bucket["children"] > 0 and fee_obj.child_fee:
                         child_fee = Decimal(str(fee_obj.child_fee))
-                        fee_total = child_fee * Decimal(str(bucket["children"])) * Decimal(str(nights))
+                        fee_total = child_fee * Decimal(str(bucket["children"])) * Decimal(str(times))
                         sum_park_fees += fee_total
                         day_fees += fee_total
                         breakdown_items.append({
                             "day_number": day_num, "date_display": date_display,
                             "category": "PARK_FEE",
                             "item_title": f"{destination.name} — Child {cat_label}",
-                            "item_description": f"{season_name} | {residency_label} | {nights} night{'s' if nights > 1 else ''}",
+                            "item_description": f"{season_name} | {residency_label} | {when}",
                             "unit_price": child_fee,
-                            "quantity": Decimal(str(bucket["children"] * nights)),
-                            "unit_label": "pax-night",
+                            "quantity": Decimal(str(bucket["children"] * times)),
+                            "unit_label": unit,
                             "line_total": fee_total,
                             "sort_order": SORT_ORDER_MAP["PARK_FEE"],
                         })

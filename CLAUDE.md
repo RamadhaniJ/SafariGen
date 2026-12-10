@@ -281,7 +281,8 @@ Called when an itinerary is created (`Itinerary/Serializer.py`) or edited
      the destination season for the day's date (seasons with no dates are
      skipped). For ParkFee and RescueFee, for each residency bucket, use the fee for that
      season, else the fee on the season named `ALL_YEAR` (any case), else
-     nothing. Line = fee × adults (or children) × nights. Then **VAT**: the destination's
+     nothing. Line = fee × adults (or children) × nights; the **rescue fee is per trip** (TANAPA: per person per
+     trip): charged once per mountain and residency group, whatever the nights or days. Then **VAT**: the destination's
      `vat_percent` (default 18, set in Admin → Destinations → a destination → General; 0 = fees
      already include VAT) × that stay's park + rescue fees, as its own `PARK_FEE` line
      ("… — VAT on park & rescue fees (18%)"), counted in park fees. The fees tab shows each fee with VAT.
