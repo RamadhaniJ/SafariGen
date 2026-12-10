@@ -212,22 +212,32 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 
 
+# Sending account, from the environment. Emails reach inboxes best from a mailbox on our own
+# domain (e.g. quotes@safarigen.io on Hostinger: SPF, DKIM and DMARC are set up for safarigen.io).
+# A personal Gmail account sending in a company's name tends to land in spam.
+#   Hostinger: EMAIL_HOST=smtp.hostinger.com EMAIL_PORT=465 EMAIL_USE_SSL=True
+#   Gmail (old default): EMAIL_HOST=smtp.gmail.com EMAIL_PORT=587 EMAIL_USE_TLS=True
+_email_ssl = env_bool("EMAIL_USE_SSL", False)
 MAILERS = {
     "default": {
         "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
         "OPTIONS": {
-            "host": "smtp.gmail.com",
-            "port": 587,
-            "use_tls": True,
+            "host": os.getenv("EMAIL_HOST") or "smtp.gmail.com",
+            "port": int(os.getenv("EMAIL_PORT") or (465 if _email_ssl else 587)),
+            "use_ssl": _email_ssl,
+            "use_tls": False if _email_ssl else env_bool("EMAIL_USE_TLS", True),
             "username": os.getenv("EMAIL_HOST_USER"),
-            "password": os.getenv("EMAIL_HOST_PASSWORD") , 
+            "password": os.getenv("EMAIL_HOST_PASSWORD"),
+            "timeout": 30,
         },
     }
 }
- 
 
-
-DEFAULT_FROM_EMAIL = "SafariGen  <jamessmollel6@gmail.com>"
+# The address emails come from. Must be the sending mailbox itself (or one it may send as),
+# e.g. "SafariGen <quotes@safarigen.io>". Quote emails show the company's name with this address.
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL") or (
+    f"SafariGen <{os.getenv('EMAIL_HOST_USER')}>" if os.getenv("EMAIL_HOST_USER") else "SafariGen <jamessmollel6@gmail.com>"
+)
 
 # ⚠️ NIMEONDOA HIYO SPACE MWANZO (" http..." -> "http...")
 # FRONTEND_URL = "http://localhost:5173" 
