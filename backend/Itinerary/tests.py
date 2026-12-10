@@ -238,23 +238,23 @@ class FullItineraryTests(PricingTestCase):
         s = self.snap
         self.assertEqual(s.total_accommodation, D("1420.00"))   # 120 + (400 + 250) x 2
         self.assertEqual(s.total_concession_fees, D("320.00"))  # (70x2 + 20x1) x 2 nights
-        self.assertEqual(s.total_park_fees, D("381.20"))        # park (82x2 + 23.60) x2 + rescue (1x3) x2
+        self.assertEqual(s.total_park_fees, D("378.20"))        # park (82x2 + 23.60) x2 + rescue (1x3) once per trip
         self.assertEqual(s.total_activities, D("855.00"))       # 50x3 + 600x1 + 30x3 + 15x1
         self.assertEqual(s.total_optional_meals, D("135.00"))   # 45 x 3
         self.assertEqual(s.total_transport_vehicle, D("1200.00"))  # 1 vehicle x 4 days x 300
 
     def test_grand_totals(self):
         s = self.snap
-        self.assertEqual(s.subtotal_net, D("4311.20"))
+        self.assertEqual(s.subtotal_net, D("4308.20"))
         self.assertEqual(s.commission_percentage, D("10.00"))
-        self.assertEqual(s.commission_amount, D("431.12"))
-        self.assertEqual(s.grand_total, D("4742.32"))
-        self.assertEqual(s.price_per_person, D("1580.77"))  # infant not counted
+        self.assertEqual(s.commission_amount, D("430.82"))
+        self.assertEqual(s.grand_total, D("4739.02"))
+        self.assertEqual(s.price_per_person, D("1579.67"))  # infant not counted
 
     def test_client_request_summary_updated(self):
         self.req.refresh_from_db()
-        self.assertEqual(self.req.safari_grand_total, D("4742.32"))
-        self.assertEqual(self.req.price_per_personal, D("1580.77"))
+        self.assertEqual(self.req.safari_grand_total, D("4739.02"))
+        self.assertEqual(self.req.price_per_personal, D("1579.67"))
 
     def test_breakdown_lines(self):
         lines = [
@@ -270,8 +270,8 @@ class FullItineraryTests(PricingTestCase):
             (2, "CONCESSION", "Serengeti Lodge — Child Concession", D("20"), D("2"), D("40")),
             (2, "PARK_FEE", "Serengeti — Adult Park Entry Fee", D("82"), D("4"), D("328")),
             (2, "PARK_FEE", "Serengeti — Child Park Entry Fee", D("23.60"), D("2"), D("47.20")),
-            (2, "PARK_FEE", "Serengeti — Adult Rescue Fee", D("1"), D("4"), D("4")),
-            (2, "PARK_FEE", "Serengeti — Child Rescue Fee", D("1"), D("2"), D("2")),
+            (2, "PARK_FEE", "Serengeti — Adult Rescue Fee", D("1"), D("2"), D("2")),  # per trip
+            (2, "PARK_FEE", "Serengeti — Child Rescue Fee", D("1"), D("1"), D("1")),
             (2, "ACTIVITY", "Game Drive (Optional)", D("50"), D("3"), D("150")),
             (2, "ACTIVITY", "Balloon (Optional)", D("600"), D("1"), D("600")),
             (2, "ACTIVITY", "Transfer — Transit Fee", D("30"), D("3"), D("90")),
@@ -299,7 +299,7 @@ class FullItineraryTests(PricingTestCase):
         self.price(self.version, commission=0)
         self.assertEqual(ItineraryPricingSnapshot.objects.filter(version=self.version).count(), 1)
         snap = ItineraryPricingSnapshot.objects.get(version=self.version)
-        self.assertEqual(snap.grand_total, D("4311.20"))
+        self.assertEqual(snap.grand_total, D("4308.20"))
         self.assertEqual(snap.breakdown_items.count(), 15)
 
     def test_map_generation_is_attempted(self):
@@ -599,13 +599,13 @@ class ParkFeeVatTests(PricingTestCase):
         make_fee(park, season, "ParkFee", "NON_RESIDENT", D("50"), D("15"))
         make_fee(park, season, "RescueFee", "NON_RESIDENT", D("20"), D("10"))
         snap = self._quote(park, nights=2, travellers=(("ADULT", 2, False), ("CHILD", 1, False)))
-        # fees: (50x2 + 15) x 2 nights = 230, rescue (20x2 + 10) x 2 = 100 → 330; VAT 18% = 59.40
-        self.assertEqual(snap.total_park_fees, D("389.40"))
+        # fees: (50x2 + 15) x 2 nights = 230, rescue once per trip (20x2 + 10) = 50 → 280; VAT 18% = 50.40
+        self.assertEqual(snap.total_park_fees, D("330.40"))
         vat = [i for i in self.items(snap, "PARK_FEE") if "VAT" in i.item_title]
         self.assertEqual(len(vat), 1)
-        self.assertEqual(vat[0].line_total, D("59.40"))
+        self.assertEqual(vat[0].line_total, D("50.40"))
         self.assertIn("(18%)", vat[0].item_title)
-        self.assertEqual(snap.subtotal_net, D("389.40") + snap.total_transport_vehicle)
+        self.assertEqual(snap.subtotal_net, D("330.40") + snap.total_transport_vehicle)
 
     def test_zero_vat_adds_no_line(self):
         park = make_destination("Tarangire", "Park", vat=D("0"))
@@ -624,6 +624,37 @@ class ParkFeeVatTests(PricingTestCase):
         make_day(version, 2, 1, b)
         snap = self.price(version)
         self.assertEqual(snap.total_park_fees, D("218.00"))  # 100 + 18 VAT + 100
+
+
+class RescueFeePerTripTests(PricingTestCase):
+    """TANAPA: the rescue fee for Kilimanjaro and Meru is per person per trip, not per night."""
+
+    def setUp(self):
+        super().setUp()
+        ConfigurationData.objects.create(vehicle_rent_pricing=D("0.01"))
+        self.kili = make_destination("Kilimanjaro", "Mountain")
+        season = make_dest_season(self.kili, "ALL_YEAR")
+        make_fee(self.kili, season, "ParkFee", "NON_RESIDENT", D("70"), D("20"))
+        make_fee(self.kili, season, "RescueFee", "NON_RESIDENT", D("20"), D("20"))
+
+    def test_six_night_climb_pays_rescue_once(self):
+        version = make_version(make_client_request(country="Germany", start=date(2026, 3, 1), travellers=[("ADULT", 2, False)]))
+        make_day(version, 1, 6, self.kili)
+        snap = self.price(version)
+        rescue = [i for i in self.items(snap, "PARK_FEE") if "Rescue" in i.item_title]
+        self.assertEqual(len(rescue), 1)
+        self.assertEqual(rescue[0].line_total, D("40.00"))          # 20 x 2 people, once
+        self.assertEqual(rescue[0].unit_label, "pax-trip")
+        self.assertEqual(snap.total_park_fees, D("880.00"))         # park 70 x 2 x 6 = 840, rescue 40
+
+    def test_mountain_split_over_several_days_still_pays_once(self):
+        version = make_version(make_client_request(country="Germany", start=date(2026, 3, 1), travellers=[("ADULT", 1, False)]))
+        make_day(version, 1, 2, self.kili)
+        make_day(version, 3, 3, self.kili)
+        snap = self.price(version)
+        rescue = [i for i in self.items(snap, "PARK_FEE") if "Rescue" in i.item_title]
+        self.assertEqual([i.line_total for i in rescue], [D("20.00")])
+        self.assertEqual(snap.total_park_fees, D("370.00"))         # park 70 x 5 nights + rescue 20
 
 
 class ResidencyHelperTests(TestCase):
