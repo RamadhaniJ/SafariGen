@@ -5,8 +5,9 @@ import {
   MapPin, Calendar, Users, Star, Phone, Mail, Building2,
   Utensils, Sparkles, Map, Bed, Clock, CheckCircle2,
   ChevronRight, Award, Compass, Sun, Moon, Sunrise,
-  Calculator, X
+  Calculator, X, Link2, EyeOff
 } from "lucide-react";
+import { copyGuestLink, visitorId } from "../../guestLinks";
 import { BTN } from "../Cinematic/cinematic";
 import { brandTheme } from "../../brand";
 import { lookFor } from "../../looks";
@@ -46,6 +47,8 @@ export default function PreviewDigitalPageItineraryMain() {
   // shows this quote in another style or colours without saving anything.
   const [search] = useSearchParams();
   const embedded = search.get("embed") === "1";
+  // Team link (?team=1, opened from the app): the guest-open count isn't touched.
+  const teamView = search.get("team") === "1";
   const { userRole, isAuthenticated } = useContext(AuthenticationContext);
 
   const fetchSafariData = async () => {
@@ -72,6 +75,13 @@ export default function PreviewDigitalPageItineraryMain() {
   useEffect(() => {
     if (client_id) fetchSafariData();
   }, [client_id, version_id]);
+
+  // Count this as a guest open (backend skips signed-in team members and repeats within 30 min).
+  useEffect(() => {
+    if (!safariData || embedded || teamView) return;
+    api.post(`itinerary/guest-open/${client_id}/${version_id}/`, { visitor: visitorId() }, { _skipInterceptor: true })
+      .catch(() => {});
+  }, [safariData, embedded, teamView, client_id, version_id]);
 
   // Helper Functions
   const formatDate = (dateStr) => {
@@ -179,6 +189,21 @@ export default function PreviewDigitalPageItineraryMain() {
       )}
 
       
+
+      {/* --- TEAM ONLY: this visit isn't counted; copy the link for the guest (bottom left) --- */}
+      {!embedded && (teamView || isStaff) && (
+        <div className="fixed bottom-5 left-5 z-40 flex items-center gap-2 rounded-md border border-white/15 bg-[#25291E]/90 px-3 py-2 text-xs text-white shadow-lg backdrop-blur">
+          <EyeOff className="h-3.5 w-3.5 text-[#C9D49A]" />
+          <span>Team view · not counted as a guest open</span>
+          <button
+            type="button"
+            onClick={() => copyGuestLink(client_id, version_id, toast)}
+            className="ml-1 inline-flex items-center gap-1 rounded-sm bg-white/10 px-2 py-1 font-semibold hover:bg-white/20"
+          >
+            <Link2 className="h-3.5 w-3.5" /> Copy guest link
+          </button>
+        </div>
+      )}
 
       {/* --- STAFF ONLY: price breakdown button (bottom right) --- */}
       {isStaff && (

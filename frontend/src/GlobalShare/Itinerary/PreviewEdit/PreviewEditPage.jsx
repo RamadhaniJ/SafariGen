@@ -86,7 +86,7 @@ export default function PreviewEditPage() {
   const idx = sections.findIndex((s) => s.key === section);
   const next = sections[idx + 1];
   const day = section.startsWith("day-") ? data.days.find((d) => `day-${d.day_number}` === section) : null;
-  const guestUrl = `/preview/safari/itinerary/${clientId}/${versionId}`;
+  const guestUrl = `/preview/safari/itinerary/${clientId}/${versionId}`; // + ?embed=1 / ?team=1: not counted as a guest open
 
   const pick = (key) => {
     if (key === section) return;
@@ -109,7 +109,7 @@ export default function PreviewEditPage() {
           <h1 className="truncate text-lg font-extrabold leading-tight">{draft.tour_title || "Your quote"}</h1>
         </div>
         <a
-          href={guestUrl}
+          href={`${guestUrl}?team=1`}
           target="_blank"
           rel="noreferrer"
           className="inline-flex items-center gap-1.5 rounded-sm border border-[#DDE2CC] px-3 py-2 text-sm font-semibold hover:bg-[#F4F6EC]"
@@ -120,7 +120,7 @@ export default function PreviewEditPage() {
           type="button"
           onClick={() => {
             if (dirty && !window.confirm("You have changes that aren't saved. Leave without saving them?")) return;
-            navigate(guestUrl);
+            navigate(`${guestUrl}?team=1`);
           }}
           className="inline-flex items-center gap-1.5 rounded-sm bg-[#50583A] px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-[#F08A45]"
         >

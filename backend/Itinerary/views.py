@@ -145,7 +145,7 @@ class ListItineraryWithVersionView(generics.ListAPIView):
                         'version_pricing_snapshot',
                         'client_request__client_requested'
                     ).prefetch_related(
-                        'communication_logs'
+                        'communication_logs', 'guest_opens'
                     ).order_by('-version_number')
                 )
             ).order_by('-created_at')
