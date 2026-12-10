@@ -49,7 +49,7 @@ class QuoteTermsTests(QuoteTermsBase):
         make_activity(d2, title="Balloon", is_optional=True, optional_activity_price=500, price_per="PerPersonal")
         inc = self.terms()["included"]
         self.assertEqual(inc[0], "3 nights accommodation: Kubu Kubu (3)")
-        self.assertIn("Park entrance fees: Serengeti", inc)
+        self.assertIn("Park entrance fees (incl. VAT): Serengeti", inc)  # parks default to 18% VAT
         self.assertIn("Concession fees for lodges inside the parks", inc)
         self.assertIn("2 private safari vehicles for 5 days", inc)  # 7 paying travellers, infant free
         self.assertIn("Meals: 3 breakfasts, 3 lunches and 4 dinners, as shown on each day", inc)

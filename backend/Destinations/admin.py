@@ -1,3 +1,4 @@
+from decimal import Decimal
 import calendar
 
 from django.contrib import admin
@@ -32,9 +33,27 @@ class DestinationSeasonInline(TabularInline):
 class DestinationFeeInline(TabularInline):
     model = DestinationFee
     extra = 0
-    fields = ["seasons", "fee_category", "residency_label", "adult_fee", "child_fee"]
-    verbose_name_plural = "Park & rescue fees (per person per night)"
+    fields = ["seasons", "fee_category", "residency_label", "adult_fee", "child_fee", "adult_with_vat", "child_with_vat"]
+    readonly_fields = ["adult_with_vat", "child_with_vat"]
+    verbose_name_plural = "Park & rescue fees (per person per night, before VAT)"
     tab = True
+
+    # Fee + the destination's VAT %, worked out automatically (what quotes charge per person per night)
+    @staticmethod
+    def _with_vat(obj, fee):
+        if fee is None or not obj or not obj.destination_id:
+            return "—"
+        vat = obj.destination.vat_percent or 0
+        total = (fee * (100 + vat) / 100).quantize(Decimal("0.01"))
+        return f"{total:,.2f}"
+
+    @display(description="Adult with VAT")
+    def adult_with_vat(self, obj):
+        return self._with_vat(obj, obj.adult_fee if obj else None)
+
+    @display(description="Child with VAT")
+    def child_with_vat(self, obj):
+        return self._with_vat(obj, obj.child_fee if obj else None)
 
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
         # Only offer this destination's own seasons.
@@ -67,6 +86,11 @@ class AdminDestination(ModelAdmin):
     inlines = [DestinationSeasonInline, DestinationFeeInline, DestinationDescriptionInline, DestinationImageInline]
     fieldsets = [
         (None, {"fields": ["name", "destination_type", "location", "featured_img"]}),
+        ("VAT on park & rescue fees", {
+            "fields": ["vat_percent"],
+            "description": "Quotes add this VAT on top of the park and rescue fees as a separate line. "
+                           "The fees tab shows each fee with VAT. Only parks and mountains have these fees.",
+        }),
         ("Map position", {
             "fields": [("location_latitude", "location_longitude")],
             "description": "Used to draw the route map on quotes. Example for Serengeti: -2.333333, 34.833333",

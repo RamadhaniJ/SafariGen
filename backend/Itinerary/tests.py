@@ -76,8 +76,10 @@ def make_version(client_request):
     return ItineraryVersion.objects.create(client_request=client_request, version_number=1)
 
 
-def make_destination(name, kind):
-    return Destination.objects.create(name=name, destination_type=kind, featured_img="x.jpg")
+def make_destination(name, kind, vat=D("0")):
+    # The fee tests below pin fees before VAT, so test destinations default to 0% VAT.
+    # Real destinations default to 18% (see ParkFeeVatTests).
+    return Destination.objects.create(name=name, destination_type=kind, featured_img="x.jpg", vat_percent=vat)
 
 
 def make_accommodation(name, inside_park=False, conc=(0, 0, 0, 0), destination=None):
@@ -573,6 +575,55 @@ class ResidencyAndFeeTests(PricingTestCase):
         snap = self._price("Germany", [("ADULT", 1, False), ("INFANT", 2, False)], self.park, self.lodge)
         self.assertEqual(snap.total_park_fees, D("60.00"))
         self.assertEqual(snap.total_concession_fees, D("50.00"))
+
+
+class ParkFeeVatTests(PricingTestCase):
+    """VAT on park & rescue fees: Destination.vat_percent (18% by default), added per stay as its own line."""
+
+    def setUp(self):
+        super().setUp()
+        ConfigurationData.objects.create(vehicle_rent_pricing=D("0.01"))
+
+    def _quote(self, dest, nights=1, travellers=(("ADULT", 2, False),)):
+        version = make_version(make_client_request(country="Germany", start=date(2026, 3, 1), travellers=list(travellers)))
+        make_day(version, 1, nights, dest)
+        return self.price(version)
+
+    def test_new_destinations_default_to_18_percent(self):
+        dest = Destination.objects.create(name="Serengeti", destination_type="Park", featured_img="x.jpg")
+        self.assertEqual(dest.vat_percent, D("18.00"))
+
+    def test_vat_line_added_to_park_and_rescue_fees(self):
+        park = make_destination("Kilimanjaro", "Mountain", vat=D("18"))
+        season = make_dest_season(park, "ALL_YEAR")
+        make_fee(park, season, "ParkFee", "NON_RESIDENT", D("50"), D("15"))
+        make_fee(park, season, "RescueFee", "NON_RESIDENT", D("20"), D("10"))
+        snap = self._quote(park, nights=2, travellers=(("ADULT", 2, False), ("CHILD", 1, False)))
+        # fees: (50x2 + 15) x 2 nights = 230, rescue (20x2 + 10) x 2 = 100 → 330; VAT 18% = 59.40
+        self.assertEqual(snap.total_park_fees, D("389.40"))
+        vat = [i for i in self.items(snap, "PARK_FEE") if "VAT" in i.item_title]
+        self.assertEqual(len(vat), 1)
+        self.assertEqual(vat[0].line_total, D("59.40"))
+        self.assertIn("(18%)", vat[0].item_title)
+        self.assertEqual(snap.subtotal_net, D("389.40") + snap.total_transport_vehicle)
+
+    def test_zero_vat_adds_no_line(self):
+        park = make_destination("Tarangire", "Park", vat=D("0"))
+        make_fee(park, make_dest_season(park, "ALL_YEAR"), "ParkFee", "NON_RESIDENT", D("50"), D("15"))
+        snap = self._quote(park)
+        self.assertEqual(snap.total_park_fees, D("100.00"))
+        self.assertFalse([i for i in self.items(snap, "PARK_FEE") if "VAT" in i.item_title])
+
+    def test_each_park_uses_its_own_vat(self):
+        a = make_destination("Tarangire", "Park", vat=D("18"))
+        b = make_destination("Ngorongoro", "Park", vat=D("0"))
+        for d in (a, b):
+            make_fee(d, make_dest_season(d, "ALL_YEAR"), "ParkFee", "NON_RESIDENT", D("100"), D("10"))
+        version = make_version(make_client_request(country="Germany", start=date(2026, 3, 1), travellers=[("ADULT", 1, False)]))
+        make_day(version, 1, 1, a)
+        make_day(version, 2, 1, b)
+        snap = self.price(version)
+        self.assertEqual(snap.total_park_fees, D("218.00"))  # 100 + 18 VAT + 100
 
 
 class ResidencyHelperTests(TestCase):

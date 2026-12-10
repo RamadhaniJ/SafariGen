@@ -762,6 +762,7 @@ class PricingResult:
     vehicle_rate_source: str
     sum_accommodation: Decimal
     sum_park_fees: Decimal
+    sum_park_vat: Decimal
     sum_concession: Decimal
     vehicle_total: Decimal
     sum_activities: Decimal
@@ -804,7 +805,8 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
 
     # Totals (per-traveller-aware)
     sum_accommodation = Decimal("0.00")
-    sum_park_fees = Decimal("0.00")
+    sum_park_fees = Decimal("0.00")  # includes the VAT on them
+    sum_park_vat = Decimal("0.00")
     sum_concession = Decimal("0.00")
     sum_activities = Decimal("0.00")
     sum_meals = Decimal("0.00")
@@ -938,6 +940,7 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
         if destination and destination.destination_type in ("Park", "Mountain"):
             dest_season = _determine_destination_season(destination, day_date)
             season_name = dest_season.season_name if dest_season else "All Year"
+            day_fees = Decimal("0.00")  # park + rescue fees of this day, before VAT
 
             for fee_category, cat_label in [("ParkFee", "Park Entry Fee"), ("RescueFee", "Rescue Fee")]:
                 for residency_label, bucket in traveller_buckets.items():
@@ -985,6 +988,7 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
                         adult_fee = Decimal(str(fee_obj.adult_fee))
                         fee_total = adult_fee * Decimal(str(bucket["adults"])) * Decimal(str(nights))
                         sum_park_fees += fee_total
+                        day_fees += fee_total
                         breakdown_items.append({
                             "day_number": day_num, "date_display": date_display,
                             "category": "PARK_FEE",
@@ -1001,6 +1005,7 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
                         child_fee = Decimal(str(fee_obj.child_fee))
                         fee_total = child_fee * Decimal(str(bucket["children"])) * Decimal(str(nights))
                         sum_park_fees += fee_total
+                        day_fees += fee_total
                         breakdown_items.append({
                             "day_number": day_num, "date_display": date_display,
                             "category": "PARK_FEE",
@@ -1012,6 +1017,24 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
                             "line_total": fee_total,
                             "sort_order": SORT_ORDER_MAP["PARK_FEE"],
                         })
+
+            # VAT on this stay's park & rescue fees, as its own line (Destination.vat_percent, 18% default)
+            vat_pct = Decimal(str(destination.vat_percent or 0))
+            if day_fees > 0 and vat_pct > 0:
+                vat_total = (day_fees * vat_pct / Decimal("100")).quantize(Decimal("0.01"))
+                sum_park_fees += vat_total
+                sum_park_vat += vat_total
+                breakdown_items.append({
+                    "day_number": day_num, "date_display": date_display,
+                    "category": "PARK_FEE",
+                    "item_title": f"{destination.name} — VAT on park & rescue fees ({vat_pct.normalize():f}%)",
+                    "item_description": f"{vat_pct.normalize():f}% of {day_fees:,.2f}",
+                    "unit_price": vat_total,
+                    "quantity": Decimal("1"),
+                    "unit_label": "VAT",
+                    "line_total": vat_total,
+                    "sort_order": SORT_ORDER_MAP["PARK_FEE"],
+                })
 
         # --- D. ACTIVITIES ---
         for act in day.activities:
@@ -1129,6 +1152,7 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
         vehicle_rate_source=rate_source,
         sum_accommodation=sum_accommodation,
         sum_park_fees=sum_park_fees,
+        sum_park_vat=sum_park_vat,
         sum_concession=sum_concession,
         vehicle_total=vehicle_total,
         sum_activities=sum_activities,
