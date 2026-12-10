@@ -96,10 +96,8 @@ def _date(d):
 
 
 def default_design(version):
-    if version.communication_logs.filter(status="SENT").exists():
-        return "follow_up"
-    if version.version_number > 1:
-        return "updated_quote"
+    """Design picked when staff click "Email the quote": always "New quote" (staff can switch to
+    "Updated quote" themselves). The follow-up is only picked by the "Follow up" button."""
     return "new_quote"
 
 

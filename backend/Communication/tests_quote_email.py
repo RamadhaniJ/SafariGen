@@ -73,8 +73,8 @@ class QuoteEmailTests(PricingTestCase):
         self.assertEqual(CommunicationLog.objects.get().status, "SENT")
         self.version.refresh_from_db()
         self.assertEqual(self.version.status, "SENT")
-        # once sent, the next email defaults to a follow-up
-        self.assertEqual(self.api.get(self.base).json()["default"], "follow_up")
+        # sending again still opens the quote design; the follow-up is only picked by "Follow up"
+        self.assertEqual(self.api.get(self.base).json()["default"], "new_quote")
 
     def test_empty_contact_details_are_left_out(self):
         html = self.api.post(f"{self.base}preview/", {"design": "follow_up", "message": "Hi"}, format="json").json()["html"]
@@ -108,3 +108,9 @@ class QuoteEmailTests(PricingTestCase):
         self.assertNotIn("Travellers:", follow_text)
         draft = {d["key"]: d for d in self.api.get(self.base).json()["designs"]}
         self.assertEqual(draft["follow_up"]["subject"], "Following up on your safari proposal")
+
+    def test_email_the_quote_opens_new_quote_even_on_version_2(self):
+        from Communication.quote_email import default_design
+        self.version.version_number = 2
+        self.version.save()
+        self.assertEqual(default_design(self.version), "new_quote")
