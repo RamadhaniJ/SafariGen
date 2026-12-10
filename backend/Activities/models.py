@@ -125,6 +125,13 @@ class Activity(models.Model):
                         ]
     )
 
+    # Which day of a multi-night stay the activity is on: 0 = the stay's first day,
+    # 1 = the second … (always 0 for a one-night stay). Doesn't change the price.
+    day_offset = models.PositiveSmallIntegerField(
+        "day of the stay", default=0,
+        help_text="0 = first day of the stay, 1 = second day …",
+    )
+
     transit_fee_included = models.BooleanField(default=False)
     transit_fee = models.DecimalField(
         max_digits=10,

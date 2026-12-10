@@ -97,6 +97,7 @@ class ActivitiesDataForEditSerializer(serializers.ModelSerializer):
             "end_location",
             "moment",
             "moment_display",
+            "day_offset",
             "transit_fee_included",
             "transit_fee",
             "transit_fee_per",
@@ -518,6 +519,7 @@ class EditItinerarySerializer(serializers.Serializer):
                         via_location_id=act_data.get('via_location_id'),
                         end_location_id=act_data.get('end_location_id'),
                         moment=act_data['moment'],
+                        day_offset=min(act_data.get('day_offset', 0), max(day_data.get('nights', 1), 1) - 1),
 
                         transit_fee_included=act_data.get('transit_fee_included', False),
                         transit_fee=act_data.get("transit_fee"),

@@ -4,6 +4,7 @@ import {
   MapPin, Plus, BedDouble, Utensils, CalendarDays, ArrowRight,
 } from "lucide-react";
 import { C, serif, reveal, dayId, dayRangeLabel, nightsLabel, splitMeals, firstPhoto, money } from "./cinematic";
+import { activityRows, dayParts } from "../Layouts/shared";
 
 const PER_LABEL = { "Per Personal": "per person", "Per Group": "per group", "Per Vehicle": "per vehicle" };
 
@@ -84,7 +85,7 @@ export default function DaySection({ day, index, total }) {
           )}
 
           {(included.length > 0 || optional.length > 0 || day.accommodation_info) && (
-            <ActivitiesBox day={day} included={included} optional={optional} />
+            <ActivitiesBox day={day} optional={optional} />
           )}
 
           {day.accommodation_info && <StayCard day={day} />}
@@ -135,14 +136,10 @@ function Eyebrow({ icon: Icon, children }) {
 }
 
 /** "Activities · Day 1": a plain list of what happens, then a separate box for paid extras. */
-function ActivitiesBox({ day, included, optional }) {
-  const lodge = day.accommodation_info?.name;
-  const nights = day.nights_number || 1;
-  const rows = [
-    ...included.map((a) => ({ key: a.id, a })),
-    ...(lodge ? [{ key: "check-in", text: "Check-in", place: lodge }] : []),
-    ...(lodge ? [{ key: "overnight", text: nights > 1 ? `Overnight stay (${nights} nights)` : "Overnight stay", place: lodge }] : []),
-  ];
+function ActivitiesBox({ day, optional }) {
+  // Same rows as the other layouts: a stay of several nights is split per day (Layouts/shared.jsx).
+  const parts = dayParts(day);
+  const rows = activityRows(day, parts);
   return (
     <motion.div {...reveal(0.05, 40)} className="overflow-hidden rounded-md shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)]">
       <div className="p-6 sm:p-8" style={{ background: "rgb(var(--brand-rgb) / 0.9)" }}>
@@ -163,7 +160,7 @@ function ActivitiesBox({ day, included, optional }) {
           </p>
           <ul className="mt-4 space-y-3.5">
             {optional.map((a, i) => (
-              <ActivityRow key={a.id} row={{ a }} i={i} optional />
+              <ActivityRow key={a.id} row={{ a, when: parts.whenOf(a) }} i={i} optional />
             ))}
           </ul>
         </div>
@@ -174,6 +171,11 @@ function ActivitiesBox({ day, included, optional }) {
 
 function ActivityRow({ row, i, optional }) {
   const { a } = row;
+  if (row.heading) {
+    return (
+      <li className="pt-2 text-[12px] font-bold uppercase tracking-[0.18em] text-white/85 first:pt-0">{row.heading}</li>
+    );
+  }
   const place = a
     ? a.main_location_name || [a.start_location_name, a.via_location_name, a.end_location_name].filter(Boolean).join(" → ")
     : row.place;
@@ -189,7 +191,9 @@ function ActivityRow({ row, i, optional }) {
       <span className="min-w-0 flex-1">
         {a ? a.activity_type_name : row.text}
         {place ? <>, <strong>{place}</strong></> : null}
-        {a?.moment_display && <span className="ml-2 text-[12px]" style={{ opacity: 0.65 }}>{a.moment_display}</span>}
+        {(row.when || a?.moment_display) && (
+          <span className="ml-2 text-[12px]" style={{ opacity: 0.65 }}>{[row.when, a?.moment_display].filter(Boolean).join(" · ")}</span>
+        )}
         {optional && Number(a?.optional_activity_price) > 0 && (
           <span className="block text-sm" style={{ color: C.goldSoft }}>
             {money(a.optional_activity_price)} {PER_LABEL[a.price_per] || ""}

@@ -52,6 +52,20 @@ export const reveal = (delay = 0, y = 28) => ({
 
 export const dayId = (day) => `day-${day.day_number}`;
 
+/** Which day of a multi-night stay an activity is on (0 = first), kept inside the stay. */
+export const activityOffset = (a, nights) =>
+  Math.min(Math.max(Number(a?.day_offset) || 0, 0), Math.max(1, nights || 1) - 1);
+
+/** "Day 4 · Sun 14 Feb" for one day of a stay (date only when the API sent it). */
+export const stayDayLabel = (day, offset) => {
+  const iso = (day.day_dates || [])[offset];
+  const d = iso ? new Date(`${iso}T00:00:00`) : null;
+  const date = d && !Number.isNaN(d.getTime())
+    ? d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })
+    : "";
+  return [`Day ${day.day_number + offset}`, date].filter(Boolean).join(" · ");
+};
+
 export const dayRangeLabel = (day) => {
   const last = day.day_number + Math.max(1, day.nights_number || 1) - 1;
   return last > day.day_number ? `Day ${day.day_number} – ${last}` : `Day ${day.day_number}`;

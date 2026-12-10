@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Plus, BedDouble, Images } from "lucide-react";
-import { C, serif, reveal, dayRangeLabel, nightsLabel, splitMeals, money } from "../Cinematic/cinematic";
+import { C, serif, reveal, dayRangeLabel, nightsLabel, splitMeals, money, activityOffset, stayDayLabel } from "../Cinematic/cinematic";
 
 const PER_LABEL = { "Per Personal": "per person", "Per Group": "per group", "Per Vehicle": "per vehicle" };
 
@@ -25,6 +25,8 @@ export function dayParts(day) {
     lodgePhotos: acc ? [acc.featured_image, ...(day.accommodation_images || [])].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i) : [],
     rooms: (day.selected_rooms || []).map((r) => `${r.quantity} × ${r.room_type_name}`).join(", "),
     nights: day.nights_number || 1,
+    // For a stay of several nights: "Day 4" for an activity on its second day ("" for one night).
+    whenOf: (a) => ((day.nights_number || 1) > 1 ? `Day ${day.day_number + activityOffset(a, day.nights_number)}` : ""),
   };
 }
 
@@ -87,8 +89,16 @@ export function PhotoStack({ photos, caption, max = 3, aspect = "aspect-[16/10]"
 }
 
 /** One activity line: what, where, when, and for optional ones the price. */
-export function ActivityLine({ a, text, place, optional }) {
+export function ActivityLine({ a, text, place, optional, heading, when }) {
+  if (heading) {
+    return (
+      <li className="pt-2 text-[12px] font-bold uppercase tracking-[0.16em] first:pt-0" style={{ color: C.strong }}>
+        {heading}
+      </li>
+    );
+  }
   const where = a ? placeOf(a) : place;
+  const eyebrow = [when, a?.moment_display].filter(Boolean).join(" · ");
   return (
     <li className="flex gap-3 text-[15px] leading-snug" style={{ color: C.cream }}>
       {optional ? (
@@ -97,9 +107,9 @@ export function ActivityLine({ a, text, place, optional }) {
         <ArrowRight className="mt-0.5 h-4 w-4 shrink-0" style={{ color: C.gold }} />
       )}
       <span className="min-w-0 flex-1">
-        {a?.moment_display && (
+        {eyebrow && (
           <span className="block text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: C.muted }}>
-            {a.moment_display}
+            {eyebrow}
           </span>
         )}
         {a ? a.activity_type_name : text}
@@ -114,14 +124,26 @@ export function ActivityLine({ a, text, place, optional }) {
   );
 }
 
-/** Included activities plus check-in / overnight rows for the lodge. */
+/**
+ * Included activities plus check-in / overnight rows for the lodge.
+ * A stay of several nights is split per day: a heading row ("Day 4 · Sun 14 Feb") then that day's activities.
+ */
 export function activityRows(day, parts) {
   const lodge = parts.acc?.name;
-  return [
-    ...parts.included.map((a) => ({ key: a.id, a })),
-    ...(lodge ? [{ key: "check-in", text: "Check-in", place: lodge }] : []),
-    ...(lodge ? [{ key: "overnight", text: parts.nights > 1 ? `Overnight stay (${parts.nights} nights)` : "Overnight stay", place: lodge }] : []),
-  ];
+  const checkIn = lodge ? [{ key: "check-in", text: "Check-in", place: lodge }] : [];
+  const overnight = lodge ? [{ key: "overnight", text: parts.nights > 1 ? `Overnight stay (${parts.nights} nights)` : "Overnight stay", place: lodge }] : [];
+  if (parts.nights <= 1) {
+    return [...parts.included.map((a) => ({ key: a.id, a })), ...checkIn, ...overnight];
+  }
+  const rows = [];
+  for (let o = 0; o < parts.nights; o += 1) {
+    const list = parts.included.filter((a) => activityOffset(a, parts.nights) === o);
+    rows.push({ key: `day-${o}`, heading: stayDayLabel(day, o) });
+    rows.push(...list.map((a) => ({ key: a.id, a })));
+    if (!list.length) rows.push({ key: `leisure-${o}`, text: "Day at leisure", place: lodge || parts.dest.name });
+    if (o === 0) rows.push(...checkIn);
+  }
+  return [...rows, ...overnight];
 }
 
 /** Meals included that day, and paid optional meals. */

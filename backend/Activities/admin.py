@@ -25,7 +25,7 @@ class AdminActivityLocation(ModelAdmin):
 @admin.register(Activity)
 class AdminActivities(ModelAdmin):
     """Activities placed on itinerary days (added from the SafariGen app)."""
-    list_display = ["activity_type", "day_itinerary", "moment", "is_optional", "optional_activity_price"]
+    list_display = ["activity_type", "day_itinerary", "moment", "day_offset", "is_optional", "optional_activity_price"]
     list_filter = ["moment", "is_optional"]
     # Was ["activity_type"], which made the search box crash.
     search_fields = ["activity_type__title"]

@@ -169,7 +169,7 @@ function TimelineDay({ day }) {
               <div>
                 <h3 className="text-sm font-bold uppercase tracking-[0.16em]" style={{ color: C.strong }}>Activities</h3>
                 <ul className="mt-4 space-y-3.5">
-                  {rows.map((r) => <ActivityLine key={r.key} a={r.a} text={r.text} place={r.place} />)}
+                  {rows.map((r) => <ActivityLine key={r.key} a={r.a} text={r.text} place={r.place} heading={r.heading} />)}
                 </ul>
               </div>
             )}
@@ -177,7 +177,7 @@ function TimelineDay({ day }) {
               <div className="rounded-sm p-5" style={{ background: "rgb(var(--brand-rgb) / 0.07)" }}>
                 <h3 className="text-sm font-bold uppercase tracking-[0.16em]" style={{ color: C.strong }}>Optional extras</h3>
                 <ul className="mt-4 space-y-3.5">
-                  {p.optional.map((a) => <ActivityLine key={a.id} a={a} optional />)}
+                  {p.optional.map((a) => <ActivityLine key={a.id} a={a} optional when={p.whenOf(a)} />)}
                 </ul>
               </div>
             )}
