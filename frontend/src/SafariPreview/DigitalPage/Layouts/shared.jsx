@@ -12,14 +12,16 @@ const PER_LABEL = { "Per Personal": "per person", "Per Group": "per group", "Per
 export function dayParts(day) {
   const dest = day.destination_info || {};
   const acc = day.accommodation_info || null;
-  const activities = day.activities || [];
+  // Earlier days of a stay first (stable sort keeps the saved order within a day).
+  const byDay = (list) => [...list].sort((x, y) => activityOffset(x, day.nights_number) - activityOffset(y, day.nights_number));
+  const activities = byDay(day.activities || []);
   return {
     dest,
     acc,
     included: activities.filter((a) => !a.is_optional),
     optional: activities.filter((a) => a.is_optional),
     meals: splitMeals(day.included_meals),
-    optionalMeals: day.optional_meals || [],
+    optionalMeals: byDay(day.optional_meals || []),
     story: (day.destination_description || "").split(/\n+/).map((p) => p.trim()).filter(Boolean),
     photos: [dest.featured_image, ...(day.destination_images || [])].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i),
     lodgePhotos: acc ? [acc.featured_image, ...(day.accommodation_images || [])].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i) : [],
@@ -158,7 +160,7 @@ export function MealsLine({ parts }) {
       )}
       {parts.optionalMeals.map((m) => (
         <p key={m.id} className="mt-1">
-          <strong style={{ color: C.strong }}>Optional:</strong> {m.meal_name}
+          <strong style={{ color: C.strong }}>Optional{parts.whenOf(m) ? ` · ${parts.whenOf(m)}` : ""}:</strong> {m.meal_name}
           {Number(m.price) > 0 && <span style={{ color: C.goldSoft }}> · {money(m.price)} per person</span>}
         </p>
       ))}

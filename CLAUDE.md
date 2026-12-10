@@ -105,7 +105,7 @@ Other things noticed while reading (not yet fixed):
   Sections marked `data-fit` (each day, price page …) are measured before printing (`fitSheets()` in `common.jsx`):
   if one is a little too tall, its `data-fit-drop` extra photo is hidden, then it is shrunk to fit (CSS zoom, min 0.8). `?style=&primary=&secondary=` previews other looks.
   Included/not included and terms are still fixed texts in `pdfModel.js`. The old `PdfPage/PdfSections/*` are unused.
-  Bump `PDF_CACHE_VERSION` after changing the PDF design (now 4).
+  Bump `PDF_CACHE_VERSION` after changing the PDF design (now 5).
   Style design shows each style as the company's latest quote in a small frame: `GET
   /api/itinerary/style-sample/<company_id>/` finds the quote, and the guest page accepts
   `?style=&primary=&secondary=&embed=1` to show other styles/colours without saving (`embed=1`
@@ -143,11 +143,13 @@ Other things noticed while reading (not yet fixed):
   (`ClientInformation.email` is unique across all companies). Staff and managers follow them up in Website requests
   (`GlobalShare/WebsiteRequests/WebsiteRequestsPage.jsx`, `GET /api/clients/website-requests/`, PATCH status
   NEW/IN_PROGRESS/DONE/SPAM); dashboards show a notice for new ones. No prices are shown to guests.
-- Activities per day of a stay: `Activity.day_offset` (0 = first day of a multi-night stay, kept inside the stay when
-  saved). The quote builder and edit screens show one activities list per day (`GlobalShare/Itinerary/StayActivities.jsx`).
+- Activities and optional meals per day of a stay: `Activity.day_offset` and `OptionalMeal.day_offset` (0 = first day
+  of a multi-night stay, kept inside the stay when saved). The quote builder and edit screens show one list per day for
+  each (`GlobalShare/Itinerary/StayActivities.jsx`, reused for meals); guest pages and PDFs label optional meals and
+  extras with their day ("Day 4") and list them in day order.
   The guest data sends each day's dates (`day_dates`); the guest web page (`activityRows` in `Layouts/shared.jsx`, used by
   all three layouts) and the PDF (`momentsOf` in `pdfModel.js`) list activities under "Day 4 · Sun 14 Feb". Prices don't
-  depend on the day. Activities saved before this change sit on the stay's first day.
+  depend on the day. Activities and meals saved before this change sit on the stay's first day.
 - Logging out doesn't clear the sign-in cookies (`delete_cookie` without
   `samesite="None"`/`secure`), so a stale session keeps showing "Session Ended".
 - Rendering a PDF is slow and uneven (17–108 s locally, 8–9 MB files), mostly

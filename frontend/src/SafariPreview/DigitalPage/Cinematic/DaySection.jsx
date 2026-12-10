@@ -3,7 +3,7 @@ import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion
 import {
   MapPin, Plus, BedDouble, Utensils, CalendarDays, ArrowRight,
 } from "lucide-react";
-import { C, serif, reveal, dayId, dayRangeLabel, nightsLabel, splitMeals, firstPhoto, money } from "./cinematic";
+import { C, serif, reveal, dayId, dayRangeLabel, nightsLabel, splitMeals, firstPhoto, money, activityOffset } from "./cinematic";
 import { activityRows, dayParts } from "../Layouts/shared";
 
 const PER_LABEL = { "Per Personal": "per person", "Per Group": "per group", "Per Vehicle": "per vehicle" };
@@ -100,9 +100,9 @@ export default function DaySection({ day, index, total }) {
                   ))}
                 </div>
               )}
-              {(day.optional_meals || []).map((m) => (
+              {dayParts(day).optionalMeals.map((m) => (
                 <p key={m.id} className="mt-4 flex items-center justify-between gap-4 text-sm" style={{ color: C.cream }}>
-                  <span className="flex items-center gap-2"><Plus className="h-4 w-4" style={{ color: C.gold }} /> {m.meal_name} <span style={{ color: C.muted }}>(optional)</span></span>
+                  <span className="flex items-center gap-2"><Plus className="h-4 w-4" style={{ color: C.gold }} /> {m.meal_name} <span style={{ color: C.muted }}>(optional{mealDay(day, m) ? `, ${mealDay(day, m)}` : ""})</span></span>
                   {Number(m.price) > 0 && <span style={{ color: C.goldSoft }}>{money(m.price)} per person</span>}
                 </p>
               ))}
@@ -136,6 +136,12 @@ function Eyebrow({ icon: Icon, children }) {
 }
 
 /** "Activities · Day 1": a plain list of what happens, then a separate box for paid extras. */
+/** "Day 4" for an optional meal on the second day of a stay ("" for one night). */
+function mealDay(day, m) {
+  const nights = day.nights_number || 1;
+  return nights > 1 ? `Day ${day.day_number + activityOffset(m, nights)}` : "";
+}
+
 function ActivitiesBox({ day, optional }) {
   // Same rows as the other layouts: a stay of several nights is split per day (Layouts/shared.jsx).
   const parts = dayParts(day);

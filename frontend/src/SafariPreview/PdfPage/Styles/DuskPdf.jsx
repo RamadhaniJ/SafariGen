@@ -302,11 +302,11 @@ function Day({ item }) {
                   <Kicker color="rgba(255,255,255,0.5)">Optional · extra cost</Kicker>
                   {parts.optional.map((a) => (
                     <p key={a.id} className="mt-1.5 flex gap-1.5 text-[10px] text-white/85"><Plus className="mt-[1px] h-3 w-3 shrink-0" style={{ color: BRAND2 }} />
-                      <span>{a.activity_type_name}{Number(a.optional_activity_price) > 0 && <span style={{ color: BRAND2 }}> · {money(a.optional_activity_price)}</span>}</span></p>
+                      <span>{parts.whenOf(a) && <span style={{ opacity: 0.7 }}>{parts.whenOf(a)} · </span>}{a.activity_type_name}{Number(a.optional_activity_price) > 0 && <span style={{ color: BRAND2 }}> · {money(a.optional_activity_price)}</span>}</span></p>
                   ))}
                   {parts.optionalMeals.map((x) => (
                     <p key={x.id} className="mt-1.5 flex gap-1.5 text-[10px] text-white/85"><Plus className="mt-[1px] h-3 w-3 shrink-0" style={{ color: BRAND2 }} />
-                      <span>{x.meal_name}{Number(x.price) > 0 && <span style={{ color: BRAND2 }}> · {money(x.price)} pp</span>}</span></p>
+                      <span>{parts.whenOf(x) && <span style={{ opacity: 0.7 }}>{parts.whenOf(x)} · </span>}{x.meal_name}{Number(x.price) > 0 && <span style={{ color: BRAND2 }}> · {money(x.price)} pp</span>}</span></p>
                   ))}
                 </div>
               )}
