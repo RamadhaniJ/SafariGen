@@ -157,7 +157,8 @@ Other things noticed while reading (not yet fixed):
   `payment_methods`, `cancellation_terms` (empty = defaults in that file, naming no company), edited in the manager
   menu → Quote terms (`ManagerPages/QuoteTerms/QuoteTermsSettings.jsx`, tabs) or the admin. Deposit and balance amounts
   come from the saved grand total; if the balance date has passed, guests are asked to pay in full. Sent as
-  `quote_terms` in the guest preview data; shown in the guest page's "Price details" panel
+  `quote_terms` in the guest preview data; staff can hide or add included/not included lines for one quote in
+  Preview & Edit → "Included & not included" (`content_edits["terms"]`, e.g. flights); shown in the guest page's "Price details" panel
   (`DigitalPage/SubSections/SideBar-Pricing.jsx`, tabs) and the PDF price pages. No prices change.
 - Logging out doesn't clear the sign-in cookies (`delete_cookie` without
   `samesite="None"`/`secure`), so a stale session keeps showing "Session Ended".

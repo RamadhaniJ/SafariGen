@@ -19,6 +19,7 @@ from Clients.models import ClientRequestInformation
 from Itinerary.models import MainDayByDayItinerary , ItineraryPricingSnapshot, ItineraryVersion
 from Itinerary.pdf_cache import schedule_warm
 from Itinerary import content_edits
+from Itinerary.quote_terms import build_quote_terms
 from Configuration.models import HeroSectionImages
 from Communication.models import CommunicationLog
 from ActivityLog.models import ActivitiesLogs
@@ -368,6 +369,12 @@ class QuoteContentEditView(APIView):
             "cover": {"intro": cover.get("intro") or "", "photo": cover.get("photo") or ""},
             "cover_photo_options": content_edits.cover_library(version, request),
             "days": days,
+            # Included / not included before this quote's own changes, plus the changes
+            "terms": {
+                **{k: v for k, v in build_quote_terms(version, apply_quote_edits=False).items()
+                   if k in ("included", "excluded")},
+                "edit": content_edits.terms_edit(version),
+            },
         }
 
     def get(self, request, version_id):

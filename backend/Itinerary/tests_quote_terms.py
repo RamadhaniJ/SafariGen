@@ -15,7 +15,7 @@ from Meal.models import MealPlan, OptionalMeal
 from Users.models import Company
 
 
-class QuoteTermsTests(PricingTestCase):
+class QuoteTermsBase(PricingTestCase):
 
     def setUp(self):
         super().setUp()
@@ -34,6 +34,9 @@ class QuoteTermsTests(PricingTestCase):
 
     def terms(self, today=date(2026, 12, 10)):
         return build_quote_terms(self.version, today=today)
+
+
+class QuoteTermsTests(QuoteTermsBase):
 
     def test_included_lines_come_from_the_quote_then_the_company(self):
         d1 = make_day(self.version, 1, 1, self.town)
@@ -102,3 +105,39 @@ class QuoteTermsTests(PricingTestCase):
         make_day(self.version, 1, 1, self.town)
         data = MainItineraryPreviewSerializer(self.version).data
         self.assertEqual(set(data["quote_terms"]), {"included", "excluded", "payment", "terms", "extras", "paying_travellers"})
+
+
+class QuoteTermsPerQuoteEditTests(QuoteTermsBase):
+    """Preview & Edit: lines hidden or added for one quote (content_edits["terms"])."""
+
+    FLIGHTS = "International and domestic flights (unless stated otherwise)"
+
+    def test_hide_and_add_lines_for_this_quote_only(self):
+        from Itinerary.content_edits import clean_edits
+        make_day(self.version, 1, 1, self.town)
+        self.version.content_edits = clean_edits(self.version, {"terms": {
+            "included_extra": ["  Return flights Amsterdam – Kilimanjaro (economy) ", ""],
+            "excluded_hidden": [self.FLIGHTS],
+        }})
+        self.version.save()
+        t = self.terms()
+        self.assertEqual(t["included"][-1], "Return flights Amsterdam – Kilimanjaro (economy)")
+        self.assertNotIn(self.FLIGHTS, t["excluded"])
+        # the standard lists (what Preview & Edit shows to tick) are unchanged
+        plain = build_quote_terms(self.version, today=date(2026, 12, 10), apply_quote_edits=False)
+        self.assertIn(self.FLIGHTS, plain["excluded"])
+        # another quote of the same company is not affected
+        other = make_version(make_client_request(start=date(2027, 3, 1), travellers=[("ADULT", 2, False)]))
+        self.assertIn(self.FLIGHTS, build_quote_terms(other)["excluded"])
+
+    def test_empty_terms_edit_is_not_stored(self):
+        from Itinerary.content_edits import clean_edits
+        self.assertEqual(clean_edits(self.version, {"terms": {"included_extra": ["", "  "]}}), {})
+
+    def test_too_many_or_too_long_lines_are_refused(self):
+        from rest_framework.exceptions import ValidationError
+        from Itinerary.content_edits import clean_edits
+        with self.assertRaises(ValidationError):
+            clean_edits(self.version, {"terms": {"included_extra": ["x" * 301]}})
+        with self.assertRaises(ValidationError):
+            clean_edits(self.version, {"terms": {"excluded_extra": [f"line {i}" for i in range(31)]}})

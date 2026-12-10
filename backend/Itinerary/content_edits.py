@@ -15,8 +15,15 @@ quote builder's step 3 "Preview & Edit". The changes are stored on the version i
           "story": "…", "photos": ["destination/a.jpg", …],
           "lodge_text": "…", "lodge_photos": ["AccommodationImgs/b.jpg", …]
         }
+      },
+      "terms": {                                # included / not included for this quote only
+        "included_hidden": ["…"], "included_extra": ["Return flights …"],
+        "excluded_hidden": ["International and domestic flights …"], "excluded_extra": []
       }
     }
+
+Hidden lines are matched by their text, so a line worked out from the itinerary that later
+changes (e.g. more nights) shows again. Applied in Itinerary/quote_terms.py.
 
 Photos are stored as file names from the library (never outside links). An empty or missing
 value means "automatic". Edits are copied to the next version when the quote is edited again.
@@ -29,6 +36,9 @@ from Configuration.models import HeroSectionImages
 MAX_TEXT = 6000
 MAX_INTRO = 3000
 MAX_PHOTOS = 8
+MAX_LINE = 300
+MAX_LINES = 30
+TERMS_KEYS = ("included_hidden", "included_extra", "excluded_hidden", "excluded_extra")
 
 
 def _url(request, name):
@@ -109,6 +119,28 @@ def apply_day_edits(version, days, data, request=None):
     return data
 
 
+def terms_edit(version):
+    """This quote's changes to the included / not included lists (all four keys, lists)."""
+    saved = (version.content_edits or {}).get("terms") or {}
+    return {k: [str(x) for x in (saved.get(k) or []) if str(x).strip()] for k in TERMS_KEYS}
+
+
+def _clean_lines(value, label):
+    if value in (None, ""):
+        return []
+    if isinstance(value, str):
+        value = value.splitlines()
+    if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+        raise serializers.ValidationError({label: "Send a list of lines."})
+    lines = [v.strip(" -•\t") for v in value]
+    lines = list(dict.fromkeys(v for v in lines if v))
+    if len(lines) > MAX_LINES:
+        raise serializers.ValidationError({label: f"Keep it to {MAX_LINES} lines."})
+    if any(len(v) > MAX_LINE for v in lines):
+        raise serializers.ValidationError({label: f"Keep each line under {MAX_LINE} characters."})
+    return lines
+
+
 def cover_photo_url(version, request=None):
     name = ((version.content_edits or {}).get("cover") or {}).get("photo")
     return _url(request, name) if name else None
@@ -178,7 +210,12 @@ def clean_edits(version, payload):
         if any(cleaned[k] for k in ("story", "photos", "lodge_text", "lodge_photos")):
             days_out[str(day.day_number)] = cleaned
 
+    terms_in = payload.get("terms") or {}
+    terms = {k: _clean_lines(terms_in.get(k), f"terms.{k}") for k in TERMS_KEYS}
+
     out = {}
+    if any(terms.values()):
+        out["terms"] = terms
     if cover["intro"] or cover["photo"]:
         out["cover"] = cover
     if days_out:
