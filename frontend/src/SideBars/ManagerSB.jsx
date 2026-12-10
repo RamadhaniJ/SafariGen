@@ -27,21 +27,28 @@ export default function ManagerSideBar() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
-  const navItems = [
-    { name: "Dashboard", path: "/dashboard/manager", icon: LayoutDashboard },
-    { name: "Profile", path: "/dashboard/manager/profile/manager", icon: UserCircle },
-    { name: "Staff", path: "/dashboard/manager/staff", icon: UserCheck2 },
-    { name: "Company", path: "/dashboard/manager/companies", icon: Umbrella },
-    { name: "Style design", path: "/dashboard/manager/style-design", icon: LayoutTemplate },
-    { name: "Website card", path: "/dashboard/manager/website-card", icon: Globe },
-    { name: "Quote terms", path: "/dashboard/manager/quote-terms", icon: ScrollText },
-
-    { name: "Clients", path: "/dashboard/manager/clients/list/", icon: User2 },
-    { name: "Website requests", path: "/dashboard/manager/website-requests", icon: Inbox },
-
-    { name: "Quotes", path: "/dashboard/manager/quotes/list/", icon: Compass },
-    { name: "Create Quote", path: "/dashboard/manager/quote/create/gate/", icon: MessageCircle },
-    { name: "Settings", path: "/dashboard/manager/settings", icon: Settings },
+  // The menu in groups, each with a heading (a thin line when the menu is collapsed)
+  const navGroups = [
+    { title: null, items: [
+      { name: "Dashboard", path: "/dashboard/manager", icon: LayoutDashboard },
+    ] },
+    { title: "Sales", items: [
+      { name: "Quotes", path: "/dashboard/manager/quotes/list/", icon: Compass },
+      { name: "Create Quote", path: "/dashboard/manager/quote/create/gate/", icon: MessageCircle },
+      { name: "Clients", path: "/dashboard/manager/clients/list/", icon: User2 },
+      { name: "Website requests", path: "/dashboard/manager/website-requests", icon: Inbox },
+    ] },
+    { title: "Quote settings", items: [
+      { name: "Style design", path: "/dashboard/manager/style-design", icon: LayoutTemplate },
+      { name: "Quote terms", path: "/dashboard/manager/quote-terms", icon: ScrollText },
+      { name: "Website card", path: "/dashboard/manager/website-card", icon: Globe },
+    ] },
+    { title: "Company & team", items: [
+      { name: "Company", path: "/dashboard/manager/companies", icon: Umbrella },
+      { name: "Staff", path: "/dashboard/manager/staff", icon: UserCheck2 },
+      { name: "Profile", path: "/dashboard/manager/profile/manager", icon: UserCircle },
+      { name: "Settings", path: "/dashboard/manager/settings", icon: Settings },
+    ] },
   ];
 
  const {email,fullName, userRole, Logout} = useContext(AuthenticationContext);
@@ -119,8 +126,21 @@ export default function ManagerSideBar() {
         </div>
 
         {/* Navigation Links */}
-        <nav className="flex-1 overflow-y-auto py-6 px-3 space-y-1.5">
-          {navItems.map((item) => {
+        <nav className="flex-1 overflow-y-auto py-4 px-3">
+          {navGroups.map((group, gi) => (
+          <div key={group.title || "main"} className={gi ? "mt-5" : ""}>
+            {group.title && (
+              isCollapsed ? (
+                <div className="hidden md:block mx-2 mb-2 border-t border-[#DDE2CC]/15" />
+              ) : null
+            )}
+            {group.title && (
+              <p className={`px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#C9D49A]/80 ${isCollapsed ? "md:hidden" : ""}`}>
+                {group.title}
+              </p>
+            )}
+            <div className="space-y-1">
+          {group.items.map((item) => {
             const Icon = item.icon;
             return (
               <NavLink
@@ -133,7 +153,7 @@ export default function ManagerSideBar() {
                 {({ isActive }) => (
                   <div
                     className={`
-                      group relative flex items-center gap-3 px-3 py-2.5  text-sm font-medium transition-all duration-200
+                      group relative flex items-center gap-3 px-3 py-2 text-sm font-medium transition-all duration-200
                       ${
                         isActive
                           ? "bg-[#50583A] text-white shadow-sm shadow-[#50583A]/20"
@@ -172,6 +192,9 @@ export default function ManagerSideBar() {
               </NavLink>
             );
           })}
+            </div>
+          </div>
+          ))}
         </nav>
 
         {/* Footer: User Profile & Logout */}
