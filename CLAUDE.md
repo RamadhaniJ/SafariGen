@@ -160,6 +160,13 @@ Other things noticed while reading (not yet fixed):
   `quote_terms` in the guest preview data; staff can hide or add included/not included lines for one quote in
   Preview & Edit → "Included & not included" (`content_edits["terms"]`, e.g. flights); shown in the guest page's "Price details" panel
   (`DigitalPage/SubSections/SideBar-Pricing.jsx`, tabs) and the PDF price pages. No prices change.
+- Guest opens: each time a guest opens a quote's live web page it's saved as `GuestQuoteOpen` (`Itinerary/guest_opens.py`;
+  the page calls `POST /api/itinerary/guest-open/<client_request_id>/<version_id>/`). Two links to the same page:
+  the guest link (plain, used in emails and "Copy guest link") is counted; the team link (`?team=1`, used by every
+  button in the app, `frontend/src/SafariPreview/guestLinks.js`) is not. Signed-in members of the quote's company
+  (checked from the sign-in cookies, also when the access token expired), `?embed=1`, the PDF renderer and the same
+  browser within 30 minutes aren't counted either. The quotes list shows "Opened 3× · last 7 hours ago" per version
+  (`guest_opens` in the list API, hover for the last 5 opens).
 - Logging out doesn't clear the sign-in cookies (`delete_cookie` without
   `samesite="None"`/`secure`), so a stale session keeps showing "Session Ended".
 - Rendering a PDF is slow and uneven (17–108 s locally, 8–9 MB files), mostly
@@ -364,7 +371,7 @@ Deploying it: `pip install -r requirements.txt`, `python manage.py migrate`, the
 
 ```bash
 cd backend
-.venv/bin/python manage.py test backend Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Clients.tests_request_card
+.venv/bin/python manage.py test backend Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Itinerary.tests_guest_opens Clients.tests_request_card
 ```
 
 ### Production (what the server needs)
@@ -385,5 +392,5 @@ the affected test in the same change and say why. Tests mock the Mapbox call.
 
 GitHub Actions (`.github/workflows/tests.yml`) runs on every pull request and every push
 to `main`: Django check, missing-migration check, `manage.py test backend
-Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Clients.tests_request_card`, and a frontend `npm ci && npm run build`. When adding test
+Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Itinerary.tests_guest_opens Clients.tests_request_card`, and a frontend `npm ci && npm run build`. When adding test
 modules, add them to that command until the stray test files are removed.

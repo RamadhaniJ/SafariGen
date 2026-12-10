@@ -4,8 +4,9 @@ import { useNavigate } from 'react-router-dom';
 import {
   Edit2, Trash2, Send, Eye, Calendar, MapPin, MoveLeft, MoreHorizontal,
   Loader2, Plus, BellRing, UserPlus, FileText, ArrowUpRight,
-  User, X
+  User, X, Link2
 } from 'lucide-react';
+import { copyGuestLink, teamLink } from '../../../SafariPreview/guestLinks';
 import api from '../../../Apis/api';
 import GlobalLoader from '../../../Component/Loader';
 import SendEmailToClientGlobalPopUp from './Emails/SendEmail';
@@ -37,6 +38,36 @@ const formatDateTime = (iso) => {
     hour: 'numeric', minute: '2-digit', hour12: true,
   });
 };
+
+/** "7 hours ago", "3 days ago", "just now" */
+const timeAgo = (iso) => {
+  if (!iso) return '';
+  const d = new Date(String(iso).replace(/(\.\d{3})\d+/, '$1'));
+  const s = Math.max(0, (Date.now() - d.getTime()) / 1000);
+  if (Number.isNaN(s)) return '';
+  const unit = [[86400 * 30, 'month'], [86400, 'day'], [3600, 'hour'], [60, 'minute']].find(([n]) => s >= n);
+  if (!unit) return 'just now';
+  const n = Math.floor(s / unit[0]);
+  return `${n} ${unit[1]}${n > 1 ? 's' : ''} ago`;
+};
+
+/** How often guests opened the live page (team visits not counted). Hover for the last opens. */
+function GuestOpens({ opens }) {
+  const count = opens?.count || 0;
+  const tip = count
+    ? `Opened by the guest ${count} time${count > 1 ? 's' : ''}\n` +
+      (opens.recent || []).map((o) => `• ${formatDateTime(o.at)}${o.device ? ` · ${o.device}` : ''}`).join('\n') +
+      '\nYour own visits are not counted.'
+    : 'The guest has not opened the web page yet. Your own visits are not counted.';
+  return (
+    <span title={tip} className={`inline-flex items-center gap-1.5 ${count ? 'text-[#1E5A3B]' : ''}`}>
+      <Eye className={`h-3.5 w-3.5 ${count ? 'text-[#1E5A3B]' : 'text-[#50583A]'}`} />
+      {count
+        ? <>Opened <span className="font-bold">{count}×</span> · last {timeAgo(opens.last_opened_at)}</>
+        : 'Not opened yet'}
+    </span>
+  );
+}
 
 const formatMoney = (value) => {
   const n = Number(value);
@@ -225,7 +256,7 @@ export default function ListItinerariesWithVersionGlobal() {
   };
 
   const handleViewMore = (data, version) => {
-    navigate(`/preview/safari/itinerary/${data.id}/${version.id}`);
+    navigate(teamLink(data.id, version.id));
   };
 
   const handleSendQuote = (data, version) => {
@@ -403,6 +434,8 @@ export default function ListItinerariesWithVersionGlobal() {
                           Sent {active.sent_count ?? 0}×
                         </span>
 
+                        <GuestOpens opens={active.guest_opens} />
+
                         <span className="inline-flex items-center gap-1.5">
                           <User className="h-3.5 w-3.5 text-[#50583A]" />
                           Created by{' '}
@@ -556,6 +589,12 @@ export default function ListItinerariesWithVersionGlobal() {
                   label: 'Send quote to client',
                   desc: 'Email this version to the traveller',
                   action: () => handleSendQuote(moreSheet.data, moreSheet.version),
+                },
+                {
+                  icon: Link2,
+                  label: 'Copy guest link',
+                  desc: 'For the guest: each time they open it, it is counted',
+                  action: () => { copyGuestLink(moreSheet.data.id, moreSheet.version.id, toast); setMoreSheet(null); },
                 },
                 {
                   icon: BellRing,

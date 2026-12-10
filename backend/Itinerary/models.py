@@ -460,3 +460,20 @@ class ItineraryVersion(models.Model):
 
     def __str__(self):
         return f"{self.client_request.tour_code} v {self.version_number} [{self.status}]"
+
+class GuestQuoteOpen(models.Model):
+    """One time a guest opened the live web page of a quote (Itinerary/guest_opens.py).
+
+    Team members (signed in, or using the team link `?team=1`), style previews and the
+    PDF renderer are not counted, and the same browser counts once per 30 minutes.
+    """
+    version = models.ForeignKey(ItineraryVersion, on_delete=models.CASCADE, related_name="guest_opens")
+    opened_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    visitor = models.CharField(max_length=64, blank=True, help_text="Random id kept by the guest's browser")
+    device = models.CharField(max_length=60, blank=True, help_text="e.g. iPhone · Safari")
+
+    class Meta:
+        ordering = ["-opened_at"]
+
+    def __str__(self):
+        return f"{self.version_id} opened {self.opened_at:%Y-%m-%d %H:%M}"

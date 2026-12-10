@@ -1024,6 +1024,7 @@ class VersionDetailSerializer(serializers.ModelSerializer):
     price_per_person = serializers.SerializerMethodField()
 
     sent_count = serializers.SerializerMethodField()
+    guest_opens = serializers.SerializerMethodField()
     client_name = serializers.SerializerMethodField()
 
     created_by = serializers.ReadOnlyField(source="created_by.full_name")
@@ -1053,6 +1054,7 @@ class VersionDetailSerializer(serializers.ModelSerializer):
             "grand_total",
             "price_per_person",
             "sent_count",
+            "guest_opens",
             "client_name",
         )
     
@@ -1087,6 +1089,11 @@ class VersionDetailSerializer(serializers.ModelSerializer):
     
     def get_sent_count(self, obj):
         return obj.communication_logs.count()
+
+    def get_guest_opens(self, obj):
+        # how often guests opened the live web page (team views not counted, Itinerary/guest_opens.py)
+        from Itinerary.guest_opens import summary
+        return summary(obj)
 
     
     def get_client_name(self, obj):

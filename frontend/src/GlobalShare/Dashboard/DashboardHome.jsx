@@ -9,6 +9,7 @@ import {
   Inbox,
 } from "lucide-react";
 import api from "../../Apis/api";
+import { teamLink } from "../../SafariPreview/guestLinks";
 import { AuthenticationContext } from "../../Apis/AuthProvider";
 
 // Chart colours (validated pair: olive light = quotes, olive dark = booked)
@@ -221,7 +222,7 @@ function TripList({ title, rows, empty, kind }) {
             return (
               <li key={r.version_id}>
                 <Link
-                  to={`/preview/safari/itinerary/${r.client_request_id}/${r.version_id}`}
+                  to={teamLink(r.client_request_id, r.version_id)}
                   className="group flex items-center gap-3 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#50583A] rounded"
                 >
                   {kind === "upcoming" ? (

@@ -1,3 +1,4 @@
+from Itinerary.guest_opens import GuestOpenView
 from django.urls import path 
 from Itinerary.booking import ConfirmBookingView
 from Itinerary.dashboard_stats import DashboardStatsView
@@ -43,6 +44,7 @@ urlpatterns = [
     #================LIST========ITINERARY===============
     path("content/<uuid:version_id>/", QuoteContentEditView.as_view(), name="quote_content_edit"),
     path("style-sample/<uuid:company_id>/", CompanyStyleSampleView.as_view(), name="company_style_sample"),
+    path("guest-open/<uuid:client_id>/<uuid:version_id>/", GuestOpenView.as_view(), name="guest_open"),
     path("list/itinerary/quotes/", ListItineraryWithVersionView.as_view(), name="list_itinerary_to_staff"),
 
 
