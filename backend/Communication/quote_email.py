@@ -10,7 +10,7 @@ another company's). Guests can't see the team link, only the counted guest link.
 Designs (DESIGNS below):
   new_quote      first time the quote is sent
   updated_quote  a new version of a quote the guest already had
-  follow_up      a reminder for a quote that was already sent
+  follow_up      a short personal note for a quote that was already sent (letter layout, no photo)
 """
 from datetime import timedelta
 from email.utils import formataddr, parseaddr
@@ -49,16 +49,18 @@ DESIGNS = {
     },
     "follow_up": {
         "name": "Follow-up",
-        "hint": "A friendly reminder after sending",
-        "subject": "Still thinking about your safari, {first_name}?",
-        "kicker": "Your safari is waiting",
+        "hint": "A short personal note after sending",
+        "subject": "Following up on your safari proposal",
+        "kicker": "",
         "message": (
             "Dear {client_name},\n\n"
-            "We wanted to check in about {tour_title}. Have you had a chance to look at it?\n\n"
-            "Lodges and park permits can fill up, especially in high season, so let us know if you have "
-            "any questions or would like to change anything. We'd love to help you get it booked."
+            "I hope you're well. I'm following up on the safari proposal we sent you, {tour_title}.\n\n"
+            "Have you had a chance to look at it? If you have any questions, or would like us to change "
+            "anything (dates, lodges, activities), just reply to this email and I'll take care of it."
         ),
-        "button": "View your safari",
+        "button": "Open your proposal",
+        # a letter, not a brochure: no cover photo, a one-line trip reference, a smaller button
+        "letter": True,
     },
 }
 
@@ -194,9 +196,10 @@ def render(version, design, message, sender=None):
             f'<p style="margin:0;color:#ffffff;font-size:18px;font-weight:bold;letter-spacing:1px;{font}">'
             f'{escape(f["company_name"])}</p>')
 
+    letter = bool(d.get("letter"))
     cover = (f'<tr><td style="padding:0;"><img src="{escape(f["cover"])}" width="600" alt="" '
              f'style="display:block;width:100%;max-width:600px;height:auto;border:0;"></td></tr>'
-             if f["cover"] else "")
+             if f["cover"] and not letter else "")
 
     rows = []
     if f["start"]:
@@ -216,6 +219,18 @@ def render(version, design, message, sender=None):
     code = (f'<p style="margin:0 0 4px 0;color:{muted};font-size:11px;letter-spacing:2px;text-transform:uppercase;{font}">'
             f'{escape(f["tour_code"])}</p>') if f["tour_code"] else ""
 
+    if letter:
+        when = _date(f["start"]) if f["start"] else ""
+        ref = " &middot; ".join(escape(x) for x in (f["tour_title"], when, f["grand_total"]) if x)
+        card = (
+            f'<p style="margin:0 0 14px 0;color:{muted};font-size:13px;line-height:20px;{font}">'
+            f'Your proposal: <strong style="color:{ink};">{ref}</strong></p>'
+            f'<table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr>'
+            f'<td bgcolor="{brand}" style="background-color:{brand};border-radius:6px;">'
+            f'<a href="{escape(f["link"])}" style="display:inline-block;padding:10px 20px;color:#ffffff;'
+            f'font-size:14px;font-weight:bold;text-decoration:none;{font}">{escape(d["button"])}</a>'
+            f'</td></tr></table>'
+        )
     button = (
         f'<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:24px auto 0 auto;">'
         f'<tr><td bgcolor="{brand}" style="background-color:{brand};border-radius:6px;">'
@@ -245,6 +260,16 @@ def render(version, design, message, sender=None):
     )
     address = escape(getattr(company, "address", "") or "") if company else ""
 
+    title_block = "" if letter else (
+        f'<p style="margin:0 0 6px 0;color:{brand};font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;{font}">{escape(d["kicker"])}</p>'
+        f'<h1 style="margin:0 0 20px 0;color:{ink};font-size:26px;line-height:32px;font-weight:normal;{serif}">{escape(f["tour_title"])}</h1>'
+    )
+    trip_block = card if letter else (
+        f'<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="{soft}" style="background-color:{soft};border-left:4px solid {brand};">'
+        f'<tr><td style="padding:18px 20px;">{code}'
+        f'<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">{card_rows}</table>'
+        f'{button}</td></tr></table>'
+    )
     html = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{escape(f["tour_title"])}</title></head>
@@ -252,21 +277,13 @@ def render(version, design, message, sender=None):
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="{soft}" style="background-color:{soft};">
 <tr><td align="center" style="padding:28px 12px;">
 <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" bgcolor="#ffffff" style="width:100%;max-width:600px;background-color:#ffffff;border:1px solid {line};">
-  <tr><td bgcolor="{brand}" align="center" style="background-color:{brand};padding:22px 28px;text-align:center;">{head}</td></tr>
+  <tr><td bgcolor="{brand}" align="center" style="background-color:{brand};padding:{"14px 28px" if letter else "22px 28px"};text-align:center;">{head}</td></tr>
   {cover}
   <tr><td style="padding:32px 32px 8px 32px;">
-    <p style="margin:0 0 6px 0;color:{brand};font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;{font}">{escape(d["kicker"])}</p>
-    <h1 style="margin:0 0 20px 0;color:{ink};font-size:26px;line-height:32px;font-weight:normal;{serif}">{escape(f["tour_title"])}</h1>
+    {title_block}
     {_paragraphs(message, "#3B3F33")}
   </td></tr>
-  <tr><td style="padding:8px 32px 0 32px;">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="{soft}" style="background-color:{soft};border-left:4px solid {brand};">
-      <tr><td style="padding:18px 20px;">{code}
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">{card_rows}</table>
-        {button}
-      </td></tr>
-    </table>
-  </td></tr>
+  <tr><td style="padding:8px 32px 0 32px;">{trip_block}</td></tr>
   <tr><td style="padding:28px 32px 32px 32px;">{signature}</td></tr>
   <tr><td bgcolor="{soft}" style="background-color:{soft};padding:16px 32px;border-top:1px solid {line};">
     <p style="margin:0;color:{muted};font-size:12px;line-height:18px;text-align:center;{font}">
@@ -279,7 +296,7 @@ def render(version, design, message, sender=None):
 </body></html>"""
 
     text_lines = [(message or "").strip(), "", f"{d['button']}: {f['link']}", ""]
-    for k, v in rows:
+    for k, v in ([] if letter else rows):
         text_lines.append(f"{k}: {v}")
     text_lines += ["", "Warm regards,"] + [x for x in (sender_name, f["company_name"]) if x]
     return html, "\n".join(text_lines)

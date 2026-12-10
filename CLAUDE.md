@@ -69,7 +69,7 @@ Other things noticed while reading (not yet fixed):
   can't satisfy both.
 - `is_eac_country` matches by substring, so "Sudan" and "Congo" count as EAC
   members (pinned in tests as current behaviour).
-- `FRONTEND_URL`, `DEFAULT_FROM_EMAIL`, CORS and CSRF origins are hard-coded in settings.
+- `FRONTEND_URL`, CORS and CSRF origins are hard-coded in settings.
 - The guest preview API (`PreviewClientSafariItineraryView`) crashes with a 500
   when the client has no company (`get_company_logo` in `Itinerary/Serializer.py`
   assumes one).
@@ -170,7 +170,8 @@ Other things noticed while reading (not yet fixed):
 - Quote emails to guests ("Email the quote" and "Follow up" in a quote's "…" menu, `GlobalShare/Itinerary/List/Emails/SendEmail.jsx`):
   staff pick a design (new quote, updated quote, follow-up) and edit the subject and a plain-text message; the server
   wraps it in the company's design (`Communication/quote_email.py`: logo or name on the brand colour, cover photo, trip
-  card, "View your safari" button to the counted guest link, sender signature and the company's own contact details).
+  card, "View your safari" button to the counted guest link, sender signature and the company's own contact details;
+  the follow-up is a short letter: no cover photo, a one-line trip reference, a smaller button).
   APIs: `GET communications/quote-email/<client_request_id>/<version_id>/` (designs with texts written for the quote),
   `POST …/preview/` (the HTML), `POST communications/send-email/quote/<client_request_id>/<version_id>/`. Sent from
   `DEFAULT_FROM_EMAIL` shown with the company's name; replies go to the sender. The `EmailTemplate` rows in the admin are
@@ -327,7 +328,8 @@ Generate a secret key:
 
 `.env` variables: `SECRET_KEY` (required), `DEBUG` (set `True` locally;
 off when unset), `ALLOWED_HOSTS` (comma-separated, optional), `MAPBOX_ACCESS_TOKEN`,
-`MAPBOX_STYLE`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `REACT_PRINT_URL`
+`MAPBOX_STYLE`, email (`EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_SSL`/`EMAIL_USE_TLS`, `EMAIL_HOST_USER`,
+`EMAIL_HOST_PASSWORD`, optional `DEFAULT_FROM_EMAIL`; without `EMAIL_HOST` the old Gmail SMTP is used), `REACT_PRINT_URL`
 (see the note above). Seed commands exist, e.g. `manage.py seed_destinations`,
 `seed_accommodations`, `seed_activities`, `seed_meals`. PDF generation needs
 Playwright's browser (`.venv/bin/playwright install chromium`) and optionally
@@ -392,7 +394,10 @@ serves `/static/` and `/media/` directly. On the server's environment (or its
 - `ALLOWED_HOSTS`: optional. Set it if the site gets another domain
   (e.g. `app.safarigen.io,www.safarigen.io`). A request for a domain not on
   the list gets "400 Bad Request".
-- `MAPBOX_ACCESS_TOKEN`, `MAPBOX_STYLE`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`.
+- `MAPBOX_ACCESS_TOKEN`, `MAPBOX_STYLE`, and the sending mailbox. Emails reach inboxes from a mailbox on
+  safarigen.io (Hostinger has SPF, DKIM and DMARC for it): `EMAIL_HOST=smtp.hostinger.com`, `EMAIL_PORT=465`,
+  `EMAIL_USE_SSL=True`, `EMAIL_HOST_USER=<mailbox>@safarigen.io`, `EMAIL_HOST_PASSWORD`. A personal Gmail account
+  sending in a company's name lands in spam.
 
 `Itinerary/tests.py` pins down today's pricing results, including the known-bad
 fallbacks (marked `CURRENT BEHAVIOUR`). When pricing changes on purpose, update

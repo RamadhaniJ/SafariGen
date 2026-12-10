@@ -93,3 +93,18 @@ class QuoteEmailTests(PricingTestCase):
         self.assertEqual(self.api.post(self.send_url, {"design": "nope", "subject": "x", "message": "y"}, format="json").status_code, 400)
         self.assertEqual(self.api.post(self.send_url, {"design": "new_quote", "subject": "", "message": "y"}, format="json").status_code, 400)
         self.assertEqual(len(mail.outbox), 0)
+
+    def test_follow_up_is_a_short_letter_without_the_cover_photo(self):
+        from Communication import quote_email
+        dest = self.version.version_daybyday.first().destination
+        dest.featured_img.name = "featuredImg/serengeti.jpg"
+        dest.save()
+        new_html, _ = quote_email.render(self.version, "new_quote", "Hi")
+        follow_html, follow_text = quote_email.render(self.version, "follow_up", "Hi")
+        self.assertIn("serengeti.jpg", new_html)
+        self.assertNotIn("serengeti.jpg", follow_html)
+        self.assertIn("Open your proposal", follow_html)
+        self.assertIn(f"/preview/safari/itinerary/{self.req.id}/{self.version.id}", follow_html)
+        self.assertNotIn("Travellers:", follow_text)
+        draft = {d["key"]: d for d in self.api.get(self.base).json()["designs"]}
+        self.assertEqual(draft["follow_up"]["subject"], "Following up on your safari proposal")
