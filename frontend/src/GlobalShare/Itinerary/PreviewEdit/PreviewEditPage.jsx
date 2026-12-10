@@ -1,7 +1,8 @@
 // Quote builder step 3: "Preview & Edit".
 // Staff see the real guest page (in a frame) next to a list of its sections. Picking a
 // section scrolls the page there and opens its editor on the right: the cover (title,
-// letter to the guest, cover photo) or a day (story text, photos, lodge text and photos).
+// letter to the guest, cover photo), a day (story text, photos, lodge text and photos) or
+// "Included & not included" (hide or add lines for this quote only, e.g. flights).
 // Texts can be typed or taken from the library; photos come from the library only.
 // Saved per quote on the backend (`itinerary/content/<version_id>/`); empty = automatic.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -9,7 +10,7 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import {
   ArrowLeft, ExternalLink, Check, Loader2, Image as ImageIcon, BookOpen, BedDouble,
-  RotateCcw, Send, Sparkles, X,
+  RotateCcw, Send, Sparkles, X, ListChecks, CircleCheck, CircleX,
 } from "lucide-react";
 import api from "../../../Apis/api";
 
@@ -80,6 +81,7 @@ export default function PreviewEditPage() {
       anchor: `day-${d.day_number}`,
       edited: hasEdit(draft.days[d.day_number]),
     })),
+    { key: "terms", label: "Included & not included", sub: "For this quote only", anchor: null, edited: hasTermsEdit(draft.terms) },
   ];
   const idx = sections.findIndex((s) => s.key === section);
   const next = sections[idx + 1];
@@ -175,6 +177,12 @@ export default function PreviewEditPage() {
           <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
             {section === "cover" ? (
               <CoverEditor data={data} draft={draft} setDraft={setDraft} />
+            ) : section === "terms" ? (
+              <TermsEditor
+                data={data.terms}
+                edit={draft.terms}
+                onChange={(t) => setDraft((d) => ({ ...d, terms: t }))}
+              />
             ) : day ? (
               <DayEditor
                 day={day}
@@ -305,6 +313,67 @@ function DayEditor({ day, edit, onChange }) {
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3C4330] hover:underline"
         >
           <RotateCcw className="h-3.5 w-3.5" /> Back to automatic for this day
+        </button>
+      )}
+    </>
+  );
+}
+
+/** Included / not included for this quote: untick a line to hide it, type lines to add. */
+function TermsEditor({ data, edit, onChange }) {
+  const lists = [
+    ["included", "Included", CircleCheck, "text-emerald-700", "e.g. Return flights Amsterdam – Kilimanjaro (economy)"],
+    ["excluded", "Not included", CircleX, "text-rose-700", "e.g. Visa on arrival ($50 per person)"],
+  ];
+  const toggle = (kind, line) => {
+    const key = `${kind}_hidden`;
+    const hidden = edit[key].includes(line) ? edit[key].filter((x) => x !== line) : [...edit[key], line];
+    onChange({ ...edit, [key]: hidden });
+  };
+  return (
+    <>
+      <SectionTitle icon={ListChecks}>Included &amp; not included</SectionTitle>
+      <p className="text-xs leading-relaxed text-[#5E6352]">
+        Changes here apply to this quote only, in "Price details" on the guest page and in the PDF. The
+        company's standard lists are in the manager menu → Quote terms.
+      </p>
+      {lists.map(([kind, label, Icon, tone, example]) => (
+        <div key={kind} className="space-y-4">
+          <Field label={label} hint="Untick a line to hide it from this quote.">
+            <ul className="space-y-1.5">
+              {(data?.[kind] || []).map((line) => {
+                const shown = !edit[`${kind}_hidden`].includes(line);
+                return (
+                  <li key={line}>
+                    <label className="flex cursor-pointer items-start gap-2 text-sm">
+                      <input type="checkbox" checked={shown} onChange={() => toggle(kind, line)} className="mt-0.5 accent-[#50583A]" />
+                      <span className={shown ? "" : "text-[#9AA08A] line-through"}>
+                        <Icon className={`mr-1 inline h-3.5 w-3.5 ${tone}`} />{line}
+                      </span>
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+          </Field>
+          <Field label={`Add to ${label.toLowerCase()}`} hint="One line each.">
+            <textarea
+              rows={3}
+              value={edit[`${kind}_extra`].join("\n")}
+              onChange={(e) => onChange({ ...edit, [`${kind}_extra`]: e.target.value.split("\n") })}
+              placeholder={example}
+              className="w-full rounded-sm border border-[#DDE2CC] bg-white px-3 py-2 text-sm outline-none focus:border-[#50583A]"
+            />
+          </Field>
+        </div>
+      ))}
+      {hasTermsEdit(edit) && (
+        <button
+          type="button"
+          onClick={() => onChange(emptyTerms())}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3C4330] hover:underline"
+        >
+          <RotateCcw className="h-3.5 w-3.5" /> Back to the standard lists
         </button>
       )}
     </>
@@ -458,6 +527,9 @@ function PreviewFrame({ src, anchor }) {
 // ---------------------------------------------------------------------------
 
 const emptyEdit = () => ({ story: "", photos: [], lodge_text: "", lodge_photos: [] });
+const emptyTerms = () => ({ included_hidden: [], included_extra: [], excluded_hidden: [], excluded_extra: [] });
+const cleanLines = (a) => [...new Set((a || []).map((x) => x.trim()).filter(Boolean))];
+const hasTermsEdit = (t) => !!t && Object.values(t).some((a) => cleanLines(a).length > 0);
 const hasEdit = (e) => !!e && !!(e.story || e.photos?.length || e.lodge_text || e.lodge_photos?.length);
 
 function dayLabel(d) {
@@ -470,6 +542,7 @@ function toDraft(data) {
     tour_title: data.tour_title || "",
     cover: { intro: data.cover?.intro || "", photo: data.cover?.photo || "" },
     days: Object.fromEntries(data.days.map((d) => [d.day_number, { ...emptyEdit(), ...d.edit }])),
+    terms: { ...emptyTerms(), ...(data.terms?.edit || {}) },
   };
 }
 
@@ -478,5 +551,6 @@ function toPayload(draft) {
     tour_title: draft.tour_title,
     cover: draft.cover,
     days: Object.fromEntries(Object.entries(draft.days).filter(([, e]) => hasEdit(e))),
+    terms: Object.fromEntries(Object.entries(draft.terms).map(([k, v]) => [k, cleanLines(v)])),
   };
 }

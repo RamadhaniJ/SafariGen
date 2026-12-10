@@ -157,7 +157,8 @@ def _extras(days):
     return out
 
 
-def build_quote_terms(version, today=None):
+def build_quote_terms(version, today=None, apply_quote_edits=True):
+    """`apply_quote_edits=False` gives the lists before this quote's own changes (for Preview & Edit)."""
     today = today or date.today()
     request = version.client_request
     client = request.client_requested
@@ -210,10 +211,19 @@ def build_quote_terms(version, today=None):
         {"title": "Cancellations", "text": cancellation},
     ]
 
+    included = (_included_from_quote(days, vehicles, tour_days)
+                + _lines(company.quote_included if company else "", DEFAULT_INCLUDED))
+    excluded = _lines(company.quote_excluded if company else "", DEFAULT_EXCLUDED)
+    if apply_quote_edits:
+        # Lines hidden or added for this quote only (Preview & Edit, Itinerary/content_edits.py)
+        from Itinerary.content_edits import terms_edit
+        edit = terms_edit(version)
+        included = [x for x in included if x not in edit["included_hidden"]] + edit["included_extra"]
+        excluded = [x for x in excluded if x not in edit["excluded_hidden"]] + edit["excluded_extra"]
+
     return {
-        "included": _included_from_quote(days, vehicles, tour_days)
-                    + _lines(company.quote_included if company else "", DEFAULT_INCLUDED),
-        "excluded": _lines(company.quote_excluded if company else "", DEFAULT_EXCLUDED),
+        "included": list(dict.fromkeys(included)),
+        "excluded": list(dict.fromkeys(excluded)),
         "payment": {
             "currency": "USD",
             "grand_total": float(grand_total),
