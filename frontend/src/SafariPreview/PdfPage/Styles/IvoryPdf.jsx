@@ -3,7 +3,7 @@
 // coordinates, a postmark on the letter, an account "ledger" with dotted leaders and each
 // stay shown as a postcard with a stamp.
 import { useId } from "react";
-import { EXCLUDED, INCLUDED, TERMS, roman, usd } from "./pdfModel";
+import { roman, usd } from "./pdfModel";
 import { BRAND, brandA, Logo, Photo, RouteMap, letterSize, webHost } from "./common";
 import { money } from "../../DigitalPage/Cinematic/cinematic";
 import { prettyTag } from "../../DigitalPage/Layouts/shared";
@@ -164,7 +164,7 @@ function Account({ m, no }) {
           </div>
         </div>
         <div className="mt-12 grid grid-cols-2">
-          {[["Included", INCLUDED, true], ["Not included", EXCLUDED, false]].map(([title, items, ok], i) => (
+          {[["Included", m.included, true], ["Not included", m.excluded, false]].map(([title, items, ok], i) => (
             <div key={title} className="keep" style={{ paddingLeft: i ? "8mm" : 0, paddingRight: i ? 0 : "8mm", borderLeft: i ? `1px solid ${K.line}` : "none" }}>
               <p className="mb-4 text-center text-[22px] italic" style={{ fontFamily: C, fontWeight: 500, color: K.ink }}>{title}</p>
               <ul className="space-y-2.5">
@@ -188,7 +188,7 @@ function Conditions({ m, no }) {
       <div className="pad" data-fit-body="">
         <ChapterHead no={no} title="Conditions" note="To confirm and secure your journey, the following terms apply." />
         <div className="cols-2 text-[12px] leading-[1.65]" style={{ fontFamily: G, color: K.text }}>
-          {TERMS.map((t, i) => (
+          {m.terms.map((t, i) => (
             <div key={t.title} className="mb-5">
               <p className="mb-1 text-[16px] italic" style={{ fontFamily: C, fontWeight: 600, color: K.ink }}>
                 <span style={{ color: BRAND }}>{roman(i + 1)}.</span> {t.title}

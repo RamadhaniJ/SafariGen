@@ -2,7 +2,7 @@
 // Masthead cover, contents + letter spread, chapter bands with outlined numbers, days that
 // open on a full-bleed photo with a pull quote, drop cap and a dark "The day" sidebar.
 import { Check, Minus, Plus, Utensils, BedDouble } from "lucide-react";
-import { EXCLUDED, INCLUDED, TERMS, usd } from "./pdfModel";
+import { usd } from "./pdfModel";
 import { BRAND, BRAND2, brandA, Logo, Photo, RouteMap, letterSize, webHost } from "./common";
 import { money } from "../../DigitalPage/Cinematic/cinematic";
 import { prettyTag } from "../../DigitalPage/Layouts/shared";
@@ -150,7 +150,7 @@ function Investment({ m, no, photo }) {
           </div>
         </div>
         <div className="mt-9 grid grid-cols-2 gap-10">
-          {[["What's included", INCLUDED, true], ["Not included", EXCLUDED, false]].map(([title, items, ok]) => (
+          {[["What's included", m.included, true], ["Not included", m.excluded, false]].map(([title, items, ok]) => (
             <div key={title} className="keep">
               <SubHead>{title}</SubHead>
               <ul className="mt-3">
@@ -166,7 +166,7 @@ function Investment({ m, no, photo }) {
         </div>
         <SubHead className="mt-10">The fine print</SubHead>
         <div className="cols-2 mt-4 text-[10.5px] leading-[1.65]" style={{ color: K.text }}>
-          {TERMS.map((t) => (
+          {m.terms.map((t) => (
             <div key={t.title} className="mb-4">
               <p className="mb-1 text-[8.5px] font-bold uppercase tracking-[0.2em]" style={{ color: K.ink }}>{t.title}</p>
               <p className="hyph">{t.text}</p>

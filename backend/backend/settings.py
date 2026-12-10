@@ -244,7 +244,7 @@ PDF_CACHE_DIR = os.getenv("PDF_CACHE_DIR", str(BASE_DIR / "pdf_cache"))
 PDF_CACHE_MAX_AGE_HOURS = float(os.getenv("PDF_CACHE_MAX_AGE_HOURS", "168"))  # 7 days
 # Change this (e.g. 2 -> 3) after changing the PDF design, so every saved PDF is rebuilt.
 # 2: removed hard-coded company details (phone, email, socials) from the PDF.
-PDF_CACHE_VERSION = os.getenv("PDF_CACHE_VERSION", "5")  # 5: optional meals per day (4: activities per day, 3: one design per style)
+PDF_CACHE_VERSION = os.getenv("PDF_CACHE_VERSION", "6")  # 6: real quote terms (5: meals per day, 4: activities per day)
 # Pre-build PDFs in the background when a quote is saved or its preview is opened.
 PDF_PREBUILD_ENABLED = os.getenv("PDF_PREBUILD_ENABLED", "true").strip().lower() not in ("0", "false", "no", "off")
 

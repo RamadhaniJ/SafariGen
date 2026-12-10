@@ -4,7 +4,8 @@
 import { dayParts, placeOf } from "../../DigitalPage/Layouts/shared";
 import { activityOffset, dayRangeLabel, formatLongDate, money, nightsLabel, routeStops } from "../../DigitalPage/Cinematic/cinematic";
 
-// Fixed texts for now (the same as the previous PDF). Later they can come from the company.
+// Used only when the print data has no `quote_terms` (backend Itinerary/quote_terms.py builds the real
+// ones from the quote and the company's Quote terms).
 export const INCLUDED = [
   "All accommodation during the safari itinerary as specified",
   "Professional, English-speaking safari guide and driver",
@@ -53,7 +54,8 @@ const addDays = (iso, n) => {
   const d = new Date(`${iso}T00:00:00`);
   if (Number.isNaN(d.getTime())) return "";
   d.setDate(d.getDate() + n);
-  return d.toISOString().slice(0, 10);
+  // local date parts (toISOString would shift to UTC and lose a day east of Greenwich)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
 const paragraphs = (text) => (text || "").split(/\n+/).map((p) => p.trim()).filter(Boolean);
@@ -226,6 +228,10 @@ export function buildPdfModel(safariData) {
     year: startIso ? Number(startIso.slice(0, 4)) : null,
     days: dayItems,
     extras,
+    // From the quote and the company's Quote terms (Itinerary/quote_terms.py)
+    included: it.quote_terms?.included?.length ? it.quote_terms.included : INCLUDED,
+    excluded: it.quote_terms?.excluded?.length ? it.quote_terms.excluded : EXCLUDED,
+    terms: it.quote_terms?.terms?.length ? it.quote_terms.terms : TERMS,
     contacts,
     socials,
   };

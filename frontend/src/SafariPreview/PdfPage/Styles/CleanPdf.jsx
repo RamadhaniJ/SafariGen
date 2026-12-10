@@ -3,7 +3,7 @@
 // a "metro line" route strip, data tables, and days that show their plan in time-of-day
 // columns (Morning / Afternoon / …) under a full-bleed photo with a colour day tile.
 import { Plus, Minus } from "lucide-react";
-import { EXCLUDED, INCLUDED, TERMS, usd } from "./pdfModel";
+import { usd } from "./pdfModel";
 import { BRAND, BRAND_DARK, Logo, Photo, RouteMap, letterSize, webHost } from "./common";
 import { money } from "../../DigitalPage/Cinematic/cinematic";
 import { prettyTag } from "../../DigitalPage/Layouts/shared";
@@ -152,7 +152,7 @@ function Price({ m, no }) {
           </div>
         </div>
         <div className="mt-9 grid grid-cols-2 gap-8">
-          {[["Included", INCLUDED, true], ["Not included", EXCLUDED, false]].map(([title, items, ok]) => (
+          {[["Included", m.included, true], ["Not included", m.excluded, false]].map(([title, items, ok]) => (
             <div key={title} className="keep">
               <p className="border-b-2 pb-2 text-[15px] font-bold" style={{ fontFamily: T, color: K.ink, borderColor: K.ink }}>{title}</p>
               {items.map((t) => (
@@ -170,7 +170,7 @@ function Price({ m, no }) {
             <span className="h-px flex-1" style={{ background: K.line }} />
           </div>
           <div className="grid grid-cols-2 gap-x-8 gap-y-5">
-            {TERMS.map((t, i) => (
+            {m.terms.map((t, i) => (
               <div key={t.title} className="keep grid grid-cols-[9mm_1fr]">
                 <span className="text-[15px] font-black tabular-nums" style={{ fontFamily: T, color: BRAND }}>{String(i + 1).padStart(2, "0")}</span>
                 <div>

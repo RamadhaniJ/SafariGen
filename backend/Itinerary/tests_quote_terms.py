@@ -1,0 +1,104 @@
+"""
+Quote terms: included/excluded, payment terms and optional extras (Itinerary/quote_terms.py).
+
+Run with:  .venv/bin/python manage.py test Itinerary.tests_quote_terms
+"""
+from datetime import date
+from decimal import Decimal as D
+
+from Activities.models import ActivityLocation
+from Destinations.models import Destination
+from Itinerary.models import ItineraryPricingSnapshot
+from Itinerary.quote_terms import DEFAULT_EXCLUDED, DEFAULT_INCLUDED, build_quote_terms
+from Itinerary.tests import PricingTestCase, make_accommodation, make_activity, make_client_request, make_day, make_version
+from Meal.models import MealPlan, OptionalMeal
+from Users.models import Company
+
+
+class QuoteTermsTests(PricingTestCase):
+
+    def setUp(self):
+        super().setUp()
+        self.company = Company.objects.create(name="Co")
+        self.req = make_client_request(start=date(2027, 3, 1), travellers=[("ADULT", 7, False), ("INFANT", 1, False)])
+        client = self.req.client_requested
+        client.company = self.company
+        client.save()
+        self.req.tour_length = 5
+        self.req.save()
+        self.version = make_version(self.req)
+        ItineraryPricingSnapshot.objects.create(version=self.version, grand_total=D("10000"))
+        self.town = Destination.objects.create(name="Arusha", destination_type="City")
+        self.park = Destination.objects.create(name="Serengeti", destination_type="Park")
+        self.lodge = make_accommodation("Kubu Kubu", inside_park=True, conc=(1, 1, 1, 1))
+
+    def terms(self, today=date(2026, 12, 10)):
+        return build_quote_terms(self.version, today=today)
+
+    def test_included_lines_come_from_the_quote_then_the_company(self):
+        d1 = make_day(self.version, 1, 1, self.town)
+        d1.included_meals = "Dinner"
+        d1.save()
+        d2 = make_day(self.version, 2, 3, self.park, self.lodge)
+        d2.included_meals = "Breakfast, Lunch, Dinner"
+        d2.save()
+        make_activity(d2, title="Game drive")
+        make_activity(d2, title="Balloon", is_optional=True, optional_activity_price=500, price_per="PerPersonal")
+        inc = self.terms()["included"]
+        self.assertEqual(inc[0], "3 nights accommodation: Kubu Kubu (3)")
+        self.assertIn("Park entrance fees: Serengeti", inc)
+        self.assertIn("Concession fees for lodges inside the parks", inc)
+        self.assertIn("2 private safari vehicles for 5 days", inc)  # 7 paying travellers, infant free
+        self.assertIn("Meals: 3 breakfasts, 3 lunches and 4 dinners, as shown on each day", inc)
+        self.assertIn("Activities: Game drive", inc)  # the optional balloon is not "included"
+        self.assertEqual(inc[-len(DEFAULT_INCLUDED):], DEFAULT_INCLUDED)
+
+    def test_no_park_no_park_fee_line(self):
+        make_day(self.version, 1, 2, self.town)
+        self.assertFalse(any("Park" in line for line in self.terms()["included"]))
+
+    def test_company_texts_replace_the_defaults(self):
+        self.company.quote_included = "Flying Doctors cover\n\n- Welcome drink"
+        self.company.quote_excluded = "Visas"
+        self.company.save()
+        t = self.terms()
+        self.assertEqual(t["included"][-2:], ["Flying Doctors cover", "Welcome drink"])
+        self.assertEqual(t["excluded"], ["Visas"])
+        self.company.quote_excluded = ""
+        self.company.save()
+        self.assertEqual(self.terms()["excluded"], DEFAULT_EXCLUDED)
+
+    def test_deposit_and_balance_use_the_company_terms_and_the_saved_total(self):
+        self.company.deposit_percent = 25
+        self.company.balance_due_days = 45
+        self.company.save()
+        p = self.terms()["payment"]
+        self.assertEqual((p["deposit_amount"], p["balance_amount"]), (2500.0, 7500.0))
+        self.assertEqual(p["balance_due_date"], "2027-01-15")
+        self.assertFalse(p["full_payment_now"])
+
+    def test_full_payment_when_the_tour_is_close(self):
+        p = self.terms(today=date(2027, 2, 20))["payment"]  # 30-day deadline already passed
+        self.assertTrue(p["full_payment_now"])
+        self.assertEqual(p["deposit_amount"], 10000.0)
+        self.assertEqual(self.terms(today=date(2027, 2, 20))["terms"][0]["title"], "Deposit")
+
+    def test_extras_are_the_quotes_own_optional_items_in_day_order(self):
+        d = make_day(self.version, 2, 2, self.park, self.lodge)
+        loc = ActivityLocation.objects.create(location_name="Central Serengeti")
+        make_activity(d, title="Balloon", is_optional=True, optional_activity_price=599, price_per="PerPersonal",
+                      main_location=loc, day_offset=1)
+        OptionalMeal.objects.create(day_optional_meal=d, meal=MealPlan.objects.create(name="Bush breakfast"),
+                                    is_optional=True, price=45, day_offset=0)
+        make_activity(d, title="Game drive")  # included, not an extra
+        extras = self.terms()["extras"]
+        self.assertEqual([(x["name"], x["day"], x["place"], x["price_label"]) for x in extras], [
+            ("Bush breakfast", 2, "Kubu Kubu", "$45 per person"),
+            ("Balloon", 3, "Central Serengeti", "$599 per person"),
+        ])
+
+    def test_guest_preview_data_has_quote_terms(self):
+        from Itinerary.Serializer import MainItineraryPreviewSerializer
+        make_day(self.version, 1, 1, self.town)
+        data = MainItineraryPreviewSerializer(self.version).data
+        self.assertEqual(set(data["quote_terms"]), {"included", "excluded", "payment", "terms", "extras", "paying_travellers"})

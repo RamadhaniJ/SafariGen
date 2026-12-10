@@ -854,6 +854,12 @@ class MainItineraryPreviewSerializer(serializers.Serializer):
     map_image_url = serializers.SerializerMethodField()
 
     version_info = serializers.SerializerMethodField()
+    # Included/excluded, payment terms and optional extras (Itinerary/quote_terms.py)
+    quote_terms = serializers.SerializerMethodField()
+
+    def get_quote_terms(self, obj):
+        from Itinerary.quote_terms import build_quote_terms
+        return build_quote_terms(obj)
  
 
 

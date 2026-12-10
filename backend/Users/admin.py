@@ -88,6 +88,9 @@ class AdminManagerCompany(ModelAdmin):
         ("Brand colours and style (shown to guests)", {"fields": ["quote_style", "brand_primary_color", "brand_secondary_color"],
                      "description": "Colours of this company's guest web page and PDF. Hex like #1F6B43. "
                                     "Leave empty for the default look. The style sets the guest web page's background and fonts."}),
+        ("Quote terms", {"fields": ["deposit_percent", "balance_due_days", "payment_methods",
+                                     "quote_included", "quote_excluded", "cancellation_terms"],
+                          "description": "Shown to guests in Price details and the PDF. Empty texts use the defaults."}),
         ("Website request card", {"fields": ["request_card_enabled"],
                      "description": "When on, guests can send trip requests from the card on the company's website "
                                     "(manager menu → Website card shows the code to paste)."}),

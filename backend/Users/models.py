@@ -1,3 +1,4 @@
+from django.core.validators import MaxValueValidator
 from django.core.validators import RegexValidator
 from django.db import models
 from django.contrib.auth.models import BaseUserManager, PermissionsMixin, AbstractBaseUser
@@ -107,6 +108,35 @@ class Company(models.Model):
     request_card_enabled = models.BooleanField(
         "website request card on", default=False,
         help_text="Guests can send trip requests from the card on the company's website.",
+    )
+
+    # Terms on quotes (guest page "Price details" and the PDF), edited in the manager menu
+    # → Quote terms (ManagerPages/QuoteTerms). Empty texts use SafariGen's defaults
+    # (Itinerary/quote_terms.py). Lines the quote itself proves (nights, parks, vehicle,
+    # meals, activities) are added automatically.
+    quote_included = models.TextField(
+        "always included", blank=True, default="",
+        help_text="One item per line, added after the items worked out from each quote. Empty = default list.",
+    )
+    quote_excluded = models.TextField(
+        "not included", blank=True, default="",
+        help_text="One item per line. Empty = default list.",
+    )
+    deposit_percent = models.PositiveSmallIntegerField(
+        "deposit (%)", default=30, validators=[MaxValueValidator(100)],
+        help_text="Share of the grand total paid to confirm a booking. 0 = no deposit (full payment on confirmation).",
+    )
+    balance_due_days = models.PositiveSmallIntegerField(
+        "balance due (days before arrival)", default=30,
+        help_text="The rest is due this many days before the tour starts.",
+    )
+    payment_methods = models.TextField(
+        blank=True, default="",
+        help_text="One method per line, e.g. 'Bank transfer'. Empty = default list.",
+    )
+    cancellation_terms = models.TextField(
+        blank=True, default="",
+        help_text="Cancellation and late-payment policy shown to guests. Empty = default text.",
     )
 
     # Social media links shown to guests. Leave empty to hide.
