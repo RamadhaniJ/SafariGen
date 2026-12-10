@@ -595,6 +595,17 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
               <Calculator className="w-4 h-4" /> View Breakdown & Add Commission
             </button>
           </div>
+          {/* Agency commission margin: the company's share of the grand total (same calculation as saving) */}
+          <div className="mt-5 pt-4 border-t border-[#DDE2CC] flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 relative z-10">
+            <div className="flex items-baseline gap-2">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#5E6352]">Agency commission margin</span>
+              <span className="text-lg font-extrabold text-[#50583A] tracking-tight">${(pricing.commissionAmount || 0).toFixed(2)}</span>
+              <span className="text-[11px] font-medium text-[#5E6352]">({commissionPercentage}%)</span>
+            </div>
+            <span className="text-[11px] text-[#5E6352]">
+              Net cost before commission <strong className="text-[#25291E] font-bold">${(pricing.subtotal || 0).toFixed(2)}</strong>
+            </span>
+          </div>
         </div>
 
         {/* Footer Actions */}

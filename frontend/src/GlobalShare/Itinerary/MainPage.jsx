@@ -845,6 +845,17 @@ return (
             </button>
           </div>
         </div>
+        {/* Agency commission margin: the company's share of the grand total (same calculation as saving) */}
+        <div className="mt-5 pt-4 border-t border-[#DDE2CC]/15 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 relative z-10">
+          <div className="flex items-baseline gap-2">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-[#F4F6EC]/50">Agency commission margin</span>
+            <span className="text-lg font-extrabold text-[#C9D49A] tracking-tight">${(pricing.commissionAmount || 0).toFixed(2)}</span>
+            <span className="text-[11px] font-medium text-[#F4F6EC]/50">({commissionPercentage}%)</span>
+          </div>
+          <span className="text-[11px] text-[#F4F6EC]/50">
+            Net cost before commission <strong className="text-[#F4F6EC] font-bold">${(pricing.subtotal || 0).toFixed(2)}</strong>
+          </span>
+        </div>
       </div>
 
       {/* ==========================================
