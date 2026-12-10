@@ -117,7 +117,8 @@ class OptionalMealForEditSerializer(serializers.ModelSerializer):
             "meal_name",
             "meal",
             "is_optional",
-            "price"
+            "price",
+            "day_offset",
         )
 
 
@@ -536,7 +537,8 @@ class EditItinerarySerializer(serializers.Serializer):
                         day_optional_meal=itinerary_day,
                         meal_id=meal_data['meal_id'],
                         is_optional=meal_data.get('is_optional', True),
-                        price=meal_data.get('price', 0.00)
+                        price=meal_data.get('price', 0.00),
+                        day_offset=min(meal_data.get('day_offset', 0), max(day_data.get('nights', 1), 1) - 1),
                     )
             
             # ==========================================

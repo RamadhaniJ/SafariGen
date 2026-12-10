@@ -72,6 +72,7 @@ class OptionalMealItemSerializer(serializers.Serializer):
     meal_id = serializers.UUIDField()
     is_optional = serializers.BooleanField(default=True)
     price = serializers.DecimalField(max_digits=10, decimal_places=2, allow_null = True, required=False) 
+    day_offset = serializers.IntegerField(min_value=0, required=False, default=0)
 
 
 
@@ -272,7 +273,8 @@ class BulkItineraryCreateSerializer(serializers.Serializer):
                         day_optional_meal = itinerary_day,
                         meal_id = meal_data["meal_id"],
                         is_optional = meal_data.get("is_optional"),
-                        price = meal_data.get("price", 0.00)
+                        price = meal_data.get("price", 0.00),
+                        day_offset = min(meal_data.get("day_offset", 0), max(day_data["nights"], 1) - 1),
                 )
 
 
@@ -390,7 +392,7 @@ class OptionalMealPreviewSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = OptionalMeal
-        fields = ("id","meal_name","is_optional", "price")
+        fields = ("id","meal_name","is_optional", "price", "day_offset")
 
 
 

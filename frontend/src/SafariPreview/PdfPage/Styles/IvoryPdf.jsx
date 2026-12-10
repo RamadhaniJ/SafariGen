@@ -302,8 +302,8 @@ function Day({ item, heading = null }) {
                 {(parts.optional.length > 0 || parts.optionalMeals.length > 0) && (
                   <p className="text-[11.5px] italic" style={{ color: K.muted }}>
                     Optional, at extra cost: {[
-                      ...parts.optional.map((a) => `${a.activity_type_name}${Number(a.optional_activity_price) > 0 ? ` (${money(a.optional_activity_price)})` : ""}`),
-                      ...parts.optionalMeals.map((x) => `${x.meal_name}${Number(x.price) > 0 ? ` (${money(x.price)} pp)` : ""}`),
+                      ...parts.optional.map((a) => `${parts.whenOf(a) ? `${parts.whenOf(a)}: ` : ""}${a.activity_type_name}${Number(a.optional_activity_price) > 0 ? ` (${money(a.optional_activity_price)})` : ""}`),
+                      ...parts.optionalMeals.map((x) => `${parts.whenOf(x) ? `${parts.whenOf(x)}: ` : ""}${x.meal_name}${Number(x.price) > 0 ? ` (${money(x.price)} pp)` : ""}`),
                     ].join("; ")}
                   </p>
                 )}

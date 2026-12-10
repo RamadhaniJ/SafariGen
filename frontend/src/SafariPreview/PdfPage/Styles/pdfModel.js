@@ -161,8 +161,10 @@ export function buildPdfModel(safariData) {
   // Optional extras: priced optional activities and meals, in day order.
   const extras = [];
   for (const { day, parts, label } of dayItems) {
+    const stay = []; // this stay's extras, then sorted by day of the stay (activities before meals on a day)
     for (const a of parts.optional) {
-      extras.push({
+      stay.push({
+        o: activityOffset(a, parts.nights),
         key: `a-${a.id}`,
         dayLabel: parts.whenOf(a) || label,
         name: a.activity_type_name,
@@ -171,14 +173,16 @@ export function buildPdfModel(safariData) {
       });
     }
     for (const m of parts.optionalMeals) {
-      extras.push({
+      stay.push({
+        o: activityOffset(m, parts.nights),
         key: `m-${m.id}`,
-        dayLabel: label,
+        dayLabel: parts.whenOf(m) || label,
         name: m.meal_name,
         place: day.accommodation_info?.name || day.destination_info?.name || "",
         price: Number(m.price) > 0 ? `${money(m.price)} per person` : "On request",
       });
     }
+    extras.push(...stay.sort((x, y) => x.o - y.o));
   }
 
   const socials = (ci.company_socials || []).filter((s) => s?.url);

@@ -299,12 +299,12 @@ function Day({ item, heading }) {
             <div className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1">
               {parts.optional.map((a) => (
                 <p key={a.id} className="flex justify-between gap-3 text-[10.5px]" style={{ color: K.text }}>
-                  <span>{a.activity_type_name}</span><span className="font-bold tabular-nums" style={{ color: K.ink }}>{Number(a.optional_activity_price) > 0 ? money(a.optional_activity_price) : "On request"}</span>
+                  <span>{parts.whenOf(a) && <span style={{ opacity: 0.7 }}>{parts.whenOf(a)} · </span>}{a.activity_type_name}</span><span className="font-bold tabular-nums" style={{ color: K.ink }}>{Number(a.optional_activity_price) > 0 ? money(a.optional_activity_price) : "On request"}</span>
                 </p>
               ))}
               {parts.optionalMeals.map((x) => (
                 <p key={x.id} className="flex justify-between gap-3 text-[10.5px]" style={{ color: K.text }}>
-                  <span>{x.meal_name}</span><span className="font-bold tabular-nums" style={{ color: K.ink }}>{Number(x.price) > 0 ? `${money(x.price)} pp` : "On request"}</span>
+                  <span>{parts.whenOf(x) && <span style={{ opacity: 0.7 }}>{parts.whenOf(x)} · </span>}{x.meal_name}</span><span className="font-bold tabular-nums" style={{ color: K.ink }}>{Number(x.price) > 0 ? `${money(x.price)} pp` : "On request"}</span>
                 </p>
               ))}
             </div>

@@ -51,6 +51,11 @@ class OptionalMeal(models.Model):
                                         blank=True,
                                         null=True
                                  )
+        day_offset = models.PositiveSmallIntegerField(
+                                        "day of the stay",
+                                        default=0,
+                                        help_text="0 = first day of the stay, 1 = second day …"
+                                 )
         created_at = models.DateTimeField(auto_now_add=True)
         updated_at = models.DateTimeField(auto_now=True) 
 

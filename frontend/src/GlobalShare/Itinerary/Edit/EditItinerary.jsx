@@ -252,8 +252,8 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
       ? { ...d, activities: replaceDayActivities(d.activities, d.nights, offset, updatedActivities) } : d)));
   };
 
-  const handleSaveMeals = (index, updatedMeals) => {
-    setDayConfigs((prev) => prev.map((d, i) => (i === index ? { ...d, optionalMeals: updatedMeals } : d)));
+  const handleSaveMeals = (index, updatedMeals, offset = 0) => {
+    setDayConfigs((prev) => prev.map((d, i) => (i === index ? { ...d, optionalMeals: replaceDayActivities(d.optionalMeals, d.nights, offset, updatedMeals) } : d)));
   };
 
   // ==========================================================
@@ -313,6 +313,7 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
           meal_id: meal.meal_id ?? (typeof meal.meal === "object" ? meal.meal?.id : meal.meal),
           is_optional: meal.is_optional !== undefined ? meal.is_optional : true,
           price: meal.price ?? 0,
+          day_offset: activityOffset(meal, d.nights),
         })),
         selected_rooms: (d.selectedRooms || []).map((room) => ({
           room_type_id: room.room_type_id ?? (typeof room.room_type === "object" ? room.room_type?.id : room.room_type),
@@ -512,31 +513,18 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
                     onEdit={(offset) => setActiveActivityModalDay({ index, offset })}
                   />
 
-                  <div className="bg-[#FAFAFA] border border-[#DDE2CC] p-4 space-y-3">
-                    <div className="flex items-center justify-between border-b border-[#DDE2CC] pb-3">
-                      <h4 className="text-xs font-bold text-[#25291E] flex items-center gap-2 uppercase tracking-wider">
-                        <Utensils className="w-4 h-4 text-[#1E5A3B]" /> Optional Meals ({dayConfig.optionalMeals.length})
-                      </h4>
-                      <button
-                        type="button"
-                        onClick={() => setActiveMealModalDay(index)}
-                        className="px-3 py-1.5 bg-white hover:bg-[#1E5A3B]/10 text-[#1E5A3B] border border-[#DDE2CC] hover:border-[#1E5A3B] text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
-                      >
-                        <Plus className="w-3.5 h-3.5" /> {dayConfig.optionalMeals.length > 0 ? "Edit" : "Add"}
-                      </button>
-                    </div>
-                    {dayConfig.optionalMeals.length === 0 ? (
-                      <p className="text-xs text-[#5E6352] italic py-2 text-center">No optional meals specified.</p>
-                    ) : (
-                      <div className="flex flex-wrap gap-2 py-1">
-                        {dayConfig.optionalMeals.map((m, idx) => (
-                          <span key={m.id || idx} className="px-2.5 py-1 bg-white border border-[#DDE2CC] text-xs text-[#25291E] font-medium">
-                            {m.meal_name || `Meal #${idx + 1}`}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                  {/* Optional meals: one list per day of the stay, like activities */}
+                  <StayActivities
+                    activities={dayConfig.optionalMeals}
+                    nights={nightCount}
+                    firstDay={dayIndex}
+                    dateFor={(n) => calculateDateForDay(clientInfo.tour_start_date, n)}
+                    onEdit={(offset) => setActiveMealModalDay({ index, offset })}
+                    title="Optional meals"
+                    Icon={Utensils}
+                    noun="optional meals"
+                    nameOf={(m, idx) => m.meal_name || `Meal #${idx + 1}`}
+                  />
                 </div>
 
                 {/* Modals */}
@@ -549,13 +537,13 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
                     onSaveActivities={(updated) => handleSaveActivities(index, updated, activeActivityModalDay.offset)}
                   />
                 )}
-                {activeMealModalDay === index && (
+                {activeMealModalDay?.index === index && (
                   <OptionalMealComponentGlobal
                     isOpen={true}
                     onClose={() => setActiveMealModalDay(null)}
-                    dayIndex={dayIndex}
-                    initialMeals={dayConfig.optionalMeals}
-                    onSaveMeals={(updated) => handleSaveMeals(index, updated)}
+                    dayIndex={dayIndex + activeMealModalDay.offset}
+                    initialMeals={activitiesOnDay(dayConfig.optionalMeals, nightCount, activeMealModalDay.offset)}
+                    onSaveMeals={(updated) => handleSaveMeals(index, updated, activeMealModalDay.offset)}
                   />
                 )}
               </div>
