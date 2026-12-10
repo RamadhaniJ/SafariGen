@@ -1,10 +1,11 @@
 // ── CreateQuotePage.jsx (Premium Studio Gate — Golden Hour Edition) ──
-import React, { useContext, useEffect, useState, useMemo } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { History, UserPlus, ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { AuthenticationContext } from "../../../Apis/AuthProvider";
 import api from "../../../Apis/api";
 import { toast } from "react-toastify";
+import useAreaBase from "../../../Helpers/useAreaBase";
 
 /* ── Small ornament divider ── */
 function Ornament({ className = "" }) {
@@ -145,11 +146,7 @@ export default function CreateQuoteGlobal() {
   const [userRole, setUserRole] = useState(null);
   const { refreshAuth } = useContext(AuthenticationContext);
 
- const navigateHelper = useMemo(()=>{
-          if (userRole === "MANAGER") return '/dashboard/manager';
-          if (userRole === "STAFF") return '/staff/dashboard';
-          return null;
-      }, [userRole])
+ const navigateHelper = useAreaBase(userRole); // never null (Helpers/useAreaBase.js)
 
   const refreshUserRole = async()=>{
     try{

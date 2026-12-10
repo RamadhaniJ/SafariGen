@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useContext, useMemo, use } from "react";
+import { useState, useEffect, useRef, useContext, use } from "react";
 import api from "../../Apis/api";
 import GlobalLoader from "../../Component/Loader";
 import { toast } from "react-toastify";
@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { AuthenticationContext } from "../../Apis/AuthProvider";
+import useAreaBase from "../../Helpers/useAreaBase";
 
 export default function ClientListGlobal() {
 
@@ -50,11 +51,7 @@ export default function ClientListGlobal() {
 
     const [userRole, setUserRole] = useState(null);
 
-    const navigateHelper = useMemo(()=>{
-        if (userRole === "MANAGER") return '/dashboard/manager';
-        if (userRole === "STAFF") return '/staff/dashboard';
-        return null;
-    }, [userRole])
+    const navigateHelper = useAreaBase(userRole); // never null (Helpers/useAreaBase.js)
 
     // Fetch Clients List
     const fetchClientsAndCompanyData = async () => {
