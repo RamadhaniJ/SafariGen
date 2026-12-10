@@ -3,7 +3,7 @@ import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import {
   Edit2, Trash2, Send, Eye, Calendar, MapPin, MoveLeft, MoreHorizontal,
-  Loader2, Plus, BellRing, UserPlus, FileText, ArrowUpRight,
+  Loader2, Plus, BellRing, ArrowUpRight,
   User, X, Link2
 } from 'lucide-react';
 import { copyGuestLink, teamLink } from '../../../SafariPreview/guestLinks';
@@ -259,9 +259,9 @@ export default function ListItinerariesWithVersionGlobal() {
     navigate(teamLink(data.id, version.id));
   };
 
-  const handleSendQuote = (data, version) => {
+  const handleSendQuote = (data, version, design) => {
     setMoreSheet(null);
-    setEmailQuoteData({ data, version });
+    setEmailQuoteData({ data, version, design });
     setShowSendQuoteModel(true);
   };
 
@@ -586,8 +586,8 @@ export default function ListItinerariesWithVersionGlobal() {
               {[
                 {
                   icon: Send,
-                  label: 'Send quote to client',
-                  desc: 'Email this version to the traveller',
+                  label: 'Email the quote',
+                  desc: 'Send this version to the guest in your company design',
                   action: () => handleSendQuote(moreSheet.data, moreSheet.version),
                 },
                 {
@@ -599,20 +599,8 @@ export default function ListItinerariesWithVersionGlobal() {
                 {
                   icon: BellRing,
                   label: 'Follow up',
-                  desc: 'Schedule a reminder to chase this quote',
-                  action: () => { setMoreSheet(null); toast.success('Follow-up scheduled'); },
-                },
-                {
-                  icon: UserPlus,
-                  label: 'Assign to',
-                  desc: 'Hand this quote over to a team member',
-                  action: () => { setMoreSheet(null); toast.success('Assignment updated'); },
-                },
-                {
-                  icon: FileText,
-                  label: 'Duplicate version',
-                  desc: 'Create a copy of this itinerary version',
-                  action: () => { setMoreSheet(null); toast.warning('Coming soon...'); },
+                  desc: 'Send the guest a friendly reminder about this quote',
+                  action: () => handleSendQuote(moreSheet.data, moreSheet.version, 'follow_up'),
                 },
               ].map(({ icon: Icon, label, desc, action }) => (
                 <button
@@ -700,10 +688,7 @@ export default function ListItinerariesWithVersionGlobal() {
           client_name={emailQuoteData.version.client_name}
           tour_title={emailQuoteData.version.snapshot_tour_title}
           version_number={emailQuoteData.version.version_number}
-          company_name = {emailQuoteData.version.company_name}
-          tour_code={emailQuoteData.version.tour_code}         // ← ongeza
-          grand_total={emailQuoteData.version.grand_total}      
-          price_per_person={emailQuoteData.version.price_per_person}      
+          initialDesign={emailQuoteData.design}
           onClose={() => {
             setShowSendQuoteModel(false);
             setEmailQuoteData(null);
