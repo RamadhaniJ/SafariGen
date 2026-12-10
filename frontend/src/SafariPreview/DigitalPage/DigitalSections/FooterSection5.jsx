@@ -346,6 +346,14 @@ export default function FooterDigitalSection({
         </div>
       </div>
 
+      {/* Photographers named for free photos (CC BY / BY-SA), Destination.featured_img_credit */}
+      {itinerary?.photo_credits?.length > 0 && (
+        <p className="mx-auto max-w-7xl px-6 pb-8 text-[11px] leading-relaxed text-fg/40 lg:px-8">
+          Photo credits:{" "}
+          {itinerary.photo_credits.map((c) => `${c.place}: ${c.credit}`).join(" · ")}
+        </p>
+      )}
+
         {showPricingBreakdown && (
               <PriceBreakdownSideBarSubSection
                 safariData={safariData}

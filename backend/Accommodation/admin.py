@@ -34,7 +34,7 @@ class SeasonInline(TabularInline):
     extra = 0
     fields = ["name", "start_day", "start_month", "end_day", "end_month"]
     verbose_name = "Season"
-    verbose_name_plural = "Seasons (dates)"
+    verbose_name_plural = "Seasons"
     tab = True
 
 
@@ -58,7 +58,7 @@ class RoomTypeInline(TabularInline):
 class DescriptionInline(StackedInline):
     model = AccommodationDescription
     extra = 0
-    verbose_name_plural = "Descriptions (shown to guests)"
+    verbose_name_plural = "Descriptions"
     tab = True
 
 

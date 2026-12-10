@@ -107,6 +107,31 @@ class QuoteTermsTests(QuoteTermsBase):
         self.assertEqual(set(data["quote_terms"]), {"included", "excluded", "payment", "terms", "extras", "paying_travellers"})
 
 
+class PhotoCreditTests(QuoteTermsBase):
+    """Free photos that must name the photographer: Destination.featured_img_credit → photo_credits."""
+
+    def test_credits_listed_once_per_destination_with_a_credited_photo(self):
+        from Itinerary.Serializer import MainItineraryPreviewSerializer
+        self.park.featured_img = "featuredImg/serengeti.jpg"
+        self.park.featured_img_credit = "D. Msirikale, CC BY-SA 4.0, via Wikimedia Commons"
+        self.park.save()
+        self.town.featured_img = "featuredImg/arusha.jpg"   # own photo, no credit
+        self.town.save()
+        make_day(self.version, 1, 1, self.town)
+        make_day(self.version, 2, 2, self.park)
+        make_day(self.version, 4, 1, self.park)
+        data = MainItineraryPreviewSerializer(self.version).data
+        self.assertEqual(data["photo_credits"], [
+            {"place": "Serengeti", "credit": "D. Msirikale, CC BY-SA 4.0, via Wikimedia Commons"}])
+
+    def test_no_credit_without_a_photo(self):
+        from Itinerary.Serializer import MainItineraryPreviewSerializer
+        self.park.featured_img_credit = "Someone, CC BY 4.0"
+        self.park.save()
+        make_day(self.version, 1, 1, self.park)
+        self.assertEqual(MainItineraryPreviewSerializer(self.version).data["photo_credits"], [])
+
+
 class QuoteTermsPerQuoteEditTests(QuoteTermsBase):
     """Preview & Edit: lines hidden or added for one quote (content_edits["terms"])."""
 

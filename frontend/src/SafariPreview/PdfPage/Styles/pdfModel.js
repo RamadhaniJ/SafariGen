@@ -234,6 +234,8 @@ export function buildPdfModel(safariData) {
     terms: it.quote_terms?.terms?.length ? it.quote_terms.terms : TERMS,
     contacts,
     socials,
+    // Photographers to name for free photos (Destination.featured_img_credit)
+    photoCredits: (it.photo_credits || []).map((c) => `${c.place}: ${c.credit}`),
   };
 }
 

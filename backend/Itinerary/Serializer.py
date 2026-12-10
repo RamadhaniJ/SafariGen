@@ -511,6 +511,7 @@ class DayByDayPreviewSerializer(serializers.ModelSerializer):
             "name": obj.destination.name,
             "location":obj.destination.location,
             "featured_image": featured_url,
+            "photo_credit": obj.destination.featured_img_credit or "",
             # Used by the animated route map on the guest page.
             "destination_type": obj.destination.destination_type,
             "latitude": float(lat) if lat is not None else None,
@@ -860,6 +861,19 @@ class MainItineraryPreviewSerializer(serializers.Serializer):
     def get_quote_terms(self, obj):
         from Itinerary.quote_terms import build_quote_terms
         return build_quote_terms(obj)
+
+    # Photographers to name (free photos, e.g. CC BY-SA): one line per destination of the quote
+    # whose main photo has a credit. Shown at the end of the guest page and the PDF.
+    photo_credits = serializers.SerializerMethodField()
+
+    def get_photo_credits(self, obj):
+        out, seen = [], set()
+        for day in obj.version_daybyday.select_related("destination").order_by("day_number"):
+            d = day.destination
+            if d and d.id not in seen and d.featured_img and (d.featured_img_credit or "").strip():
+                seen.add(d.id)
+                out.append({"place": d.name, "credit": d.featured_img_credit.strip()})
+        return out
  
 
 
