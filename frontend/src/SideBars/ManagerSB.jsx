@@ -16,7 +16,8 @@ import {
   ChevronRight,
   Umbrella,
   User2,
-  LayoutTemplate
+  LayoutTemplate,
+  ScrollText
 } from "lucide-react";
 import { AuthenticationContext } from "../Apis/AuthProvider";
 import BrandMark from "../Component/BrandMark";
@@ -33,6 +34,7 @@ export default function ManagerSideBar() {
     { name: "Company", path: "/dashboard/manager/companies", icon: Umbrella },
     { name: "Style design", path: "/dashboard/manager/style-design", icon: LayoutTemplate },
     { name: "Website card", path: "/dashboard/manager/website-card", icon: Globe },
+    { name: "Quote terms", path: "/dashboard/manager/quote-terms", icon: ScrollText },
 
     { name: "Clients", path: "/dashboard/manager/clients/list/", icon: User2 },
     { name: "Website requests", path: "/dashboard/manager/website-requests", icon: Inbox },

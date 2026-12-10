@@ -104,8 +104,8 @@ Other things noticed while reading (not yet fixed):
   The design's Google fonts load on the print page only; `DownloadPdf.jsx` waits for them before `__PDF_READY__`.
   Sections marked `data-fit` (each day, price page …) are measured before printing (`fitSheets()` in `common.jsx`):
   if one is a little too tall, its `data-fit-drop` extra photo is hidden, then it is shrunk to fit (CSS zoom, min 0.8). `?style=&primary=&secondary=` previews other looks.
-  Included/not included and terms are still fixed texts in `pdfModel.js`. The old `PdfPage/PdfSections/*` are unused.
-  Bump `PDF_CACHE_VERSION` after changing the PDF design (now 5).
+  Included/not included and terms come from `quote_terms` (see Quote terms below; `pdfModel.js` keeps fallbacks). The old `PdfPage/PdfSections/*` are unused.
+  Bump `PDF_CACHE_VERSION` after changing the PDF design (now 6).
   Style design shows each style as the company's latest quote in a small frame: `GET
   /api/itinerary/style-sample/<company_id>/` finds the quote, and the guest page accepts
   `?style=&primary=&secondary=&embed=1` to show other styles/colours without saving (`embed=1`
@@ -150,6 +150,15 @@ Other things noticed while reading (not yet fixed):
   The guest data sends each day's dates (`day_dates`); the guest web page (`activityRows` in `Layouts/shared.jsx`, used by
   all three layouts) and the PDF (`momentsOf` in `pdfModel.js`) list activities under "Day 4 · Sun 14 Feb". Prices don't
   depend on the day. Activities and meals saved before this change sit on the stay's first day.
+- Quote terms: what a quote includes, how guests pay and its optional extras. `Itinerary/quote_terms.py`
+  (`build_quote_terms`) mixes facts from the itinerary (nights per lodge, park/rescue/concession fees only when the
+  quote has them, vehicles × days, meal counts, included activities, optional activities and meals with day and price)
+  with the company's own terms: `Company.quote_included`, `quote_excluded`, `deposit_percent`, `balance_due_days`,
+  `payment_methods`, `cancellation_terms` (empty = defaults in that file, naming no company), edited in the manager
+  menu → Quote terms (`ManagerPages/QuoteTerms/QuoteTermsSettings.jsx`, tabs) or the admin. Deposit and balance amounts
+  come from the saved grand total; if the balance date has passed, guests are asked to pay in full. Sent as
+  `quote_terms` in the guest preview data; shown in the guest page's "Price details" panel
+  (`DigitalPage/SubSections/SideBar-Pricing.jsx`, tabs) and the PDF price pages. No prices change.
 - Logging out doesn't clear the sign-in cookies (`delete_cookie` without
   `samesite="None"`/`secure`), so a stale session keeps showing "Session Ended".
 - Rendering a PDF is slow and uneven (17–108 s locally, 8–9 MB files), mostly
@@ -354,7 +363,7 @@ Deploying it: `pip install -r requirements.txt`, `python manage.py migrate`, the
 
 ```bash
 cd backend
-.venv/bin/python manage.py test backend Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Clients.tests_request_card
+.venv/bin/python manage.py test backend Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Clients.tests_request_card
 ```
 
 ### Production (what the server needs)
@@ -375,5 +384,5 @@ the affected test in the same change and say why. Tests mock the Mapbox call.
 
 GitHub Actions (`.github/workflows/tests.yml`) runs on every pull request and every push
 to `main`: Django check, missing-migration check, `manage.py test backend
-Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Clients.tests_request_card`, and a frontend `npm ci && npm run build`. When adding test
+Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Clients.tests_request_card`, and a frontend `npm ci && npm run build`. When adding test
 modules, add them to that command until the stray test files are removed.

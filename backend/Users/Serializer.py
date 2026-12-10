@@ -77,6 +77,19 @@ class CompanyOnboardingSerializer(serializers.ModelSerializer):
                      for r in getattr(obj, "_repriced", [])
               ]
 
+       # The texts used when a company leaves its own empty (shown as hints in Quote terms)
+       quote_terms_defaults = serializers.SerializerMethodField()
+
+       def get_quote_terms_defaults(self, obj):
+              from Itinerary.quote_terms import (DEFAULT_CANCELLATION, DEFAULT_EXCLUDED,
+                                                 DEFAULT_INCLUDED, DEFAULT_PAYMENT_METHODS)
+              return {
+                     "included": "\n".join(DEFAULT_INCLUDED),
+                     "excluded": "\n".join(DEFAULT_EXCLUDED),
+                     "payment_methods": "\n".join(DEFAULT_PAYMENT_METHODS),
+                     "cancellation_terms": DEFAULT_CANCELLATION,
+              }
+
        class Meta:
               model  = Company  
               fields = (
@@ -94,6 +107,10 @@ class CompanyOnboardingSerializer(serializers.ModelSerializer):
 
                      # "Request a safari" card on the company's own website
                      "request_card_enabled",
+
+                     # terms on quotes (Itinerary/quote_terms.py)
+                     "quote_included","quote_excluded","deposit_percent","balance_due_days",
+                     "payment_methods","cancellation_terms","quote_terms_defaults",
 
                      # shown to guests on quotes and PDFs
                      "address","whatsapp_number",

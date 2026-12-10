@@ -78,6 +78,7 @@ import ListCompaniesToManagerPage from './ManagerPages/Companies/listCompany';
 import PreviewEditPage from "./GlobalShare/Itinerary/PreviewEdit/PreviewEditPage";
 import StyleDesignPage from './ManagerPages/StyleDesign/StyleDesign';
 import RequestCardSettings from './ManagerPages/RequestCard/RequestCardSettings';
+import QuoteTermsSettings from './ManagerPages/QuoteTerms/QuoteTermsSettings';
 import WebsiteRequestsPage from './GlobalShare/WebsiteRequests/WebsiteRequestsPage';
 import MainManagerSettingPage from './ManagerPages/Settings/MainSettings';
 
@@ -200,6 +201,7 @@ function App() {
                <Route path='companies/' element={<ListCompaniesToManagerPage/>} />
                <Route path='style-design/' element={<StyleDesignPage/>} />
                <Route path='website-card/' element={<RequestCardSettings/>} />
+               <Route path='quote-terms/' element={<QuoteTermsSettings/>} />
                <Route path='website-requests/' element={<WebsiteRequestsPage base="/dashboard/manager"/>} />
       
                {/* clients  */}
