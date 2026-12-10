@@ -14,6 +14,13 @@ class Destination(models.Model):
     location_longitude = models.DecimalField(max_digits=9, decimal_places=6, blank=True, null=True)
 
     featured_img = models.ImageField(upload_to="featuredImg/")
+    # Needed when the photo is free to use only with the photographer named (e.g. CC BY / CC BY-SA from
+    # Wikimedia Commons). Shown to guests in "Photo credits" on the web page and the PDF. Empty = own photo.
+    featured_img_credit = models.CharField(
+        "Photo credit", max_length=200, blank=True, default="",
+        help_text="Only for photos that must name the photographer, e.g. "
+                  "\"D. Msirikale, CC BY-SA 4.0, via Wikimedia Commons\". Leave empty for your own photos.",
+    )
 
     destination_type = models.CharField(
         max_length=20,

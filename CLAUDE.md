@@ -75,6 +75,11 @@ Other things noticed while reading (not yet fixed):
   assumes one).
 - The pricing PDF (`pricing_pdf.py`) is rendered with the caller's cookies
   and its endpoint has no permission check. Don't cache it until that's sorted.
+- Photo credits: `Destination.featured_img_credit` (Admin → Destinations → General, "Photo credit") for free photos
+  that must name the photographer (CC BY / CC BY-SA, e.g. from Wikimedia Commons). The guest data sends
+  `photo_credits` (one line per destination of the quote with a photo and a credit); the guest web page shows them
+  at the bottom of the contact footer (`FooterSection5.jsx`) and each PDF style on its back cover (`PhotoCredits`
+  in `PdfPage/Styles/common.jsx`). Never use such a photo without filling in its credit.
 - Guest-facing company details (address, WhatsApp, six social links) live on
   `Company` and are edited in Companies → Edit company (or the admin). Never
   hard-code another company's details as a fallback: hide the item when the
@@ -105,7 +110,7 @@ Other things noticed while reading (not yet fixed):
   Sections marked `data-fit` (each day, price page …) are measured before printing (`fitSheets()` in `common.jsx`):
   if one is a little too tall, its `data-fit-drop` extra photo is hidden, then it is shrunk to fit (CSS zoom, min 0.8). `?style=&primary=&secondary=` previews other looks.
   Included/not included and terms come from `quote_terms` (see Quote terms below; `pdfModel.js` keeps fallbacks). The old `PdfPage/PdfSections/*` are unused.
-  Bump `PDF_CACHE_VERSION` after changing the PDF design (now 6).
+  Bump `PDF_CACHE_VERSION` after changing the PDF design (now 7).
   Style design shows each style as the company's latest quote in a small frame: `GET
   /api/itinerary/style-sample/<company_id>/` finds the quote, and the guest page accepts
   `?style=&primary=&secondary=&embed=1` to show other styles/colours without saving (`embed=1`

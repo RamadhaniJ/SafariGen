@@ -26,8 +26,14 @@ class DestinationSeasonInline(TabularInline):
     model = DestinationSeason
     extra = 0
     fields = ["season_name", "start_day", "start_month", "end_day", "end_month"]
-    verbose_name_plural = "Seasons (leave dates empty and name it ALL_YEAR for all-year fees)"
+    verbose_name_plural = "Seasons"
     tab = True
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        field = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if db_field.name == "season_name" and field:
+            field.help_text = "For fees all year: name it ALL_YEAR and leave the dates empty."
+        return field
 
 
 class DestinationFeeInline(TabularInline):
@@ -35,7 +41,7 @@ class DestinationFeeInline(TabularInline):
     extra = 0
     fields = ["seasons", "fee_category", "residency_label", "adult_fee", "child_fee", "adult_with_vat", "child_with_vat"]
     readonly_fields = ["adult_with_vat", "child_with_vat"]
-    verbose_name_plural = "Park & rescue fees (per person per night, before VAT)"
+    verbose_name_plural = "Fees"
     tab = True
 
     # Fee + the destination's VAT %, worked out automatically (what quotes charge per person per night)
@@ -55,6 +61,12 @@ class DestinationFeeInline(TabularInline):
     def child_with_vat(self, obj):
         return self._with_vat(obj, obj.child_fee if obj else None)
 
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        field = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if db_field.name in ("adult_fee", "child_fee") and field:
+            field.help_text = "Per person, before VAT. Park fee per night, rescue fee per trip."
+        return field
+
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
         # Only offer this destination's own seasons.
         if db_field.name == "seasons":
@@ -66,7 +78,7 @@ class DestinationFeeInline(TabularInline):
 class DestinationDescriptionInline(StackedInline):
     model = DestinationDescription
     extra = 0
-    verbose_name_plural = "Descriptions (shown to guests)"
+    verbose_name_plural = "Descriptions"
     tab = True
 
 
@@ -85,7 +97,7 @@ class AdminDestination(ModelAdmin):
     search_fields = ["name", "location"]
     inlines = [DestinationSeasonInline, DestinationFeeInline, DestinationDescriptionInline, DestinationImageInline]
     fieldsets = [
-        (None, {"fields": ["name", "destination_type", "location", "featured_img"]}),
+        (None, {"fields": ["name", "destination_type", "location", "featured_img", "featured_img_credit"]}),
         ("VAT on park & rescue fees", {
             "fields": ["vat_percent"],
             "description": "Quotes add this VAT on top of the park and rescue fees as a separate line. "

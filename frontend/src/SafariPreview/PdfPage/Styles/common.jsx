@@ -158,3 +158,13 @@ export function fitSheets(root = document) {
   });
   return result;
 }
+
+/* Small "Photo credits" line for the back cover (free photos that must name the photographer). */
+export function PhotoCredits({ m, className = "", style }) {
+  if (!m.photoCredits?.length) return null;
+  return (
+    <p className={`text-[8px] leading-snug ${className}`} style={style}>
+      Photo credits: {m.photoCredits.join(" · ")}
+    </p>
+  );
+}

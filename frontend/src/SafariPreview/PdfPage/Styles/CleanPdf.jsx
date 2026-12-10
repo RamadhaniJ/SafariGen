@@ -4,7 +4,7 @@
 // columns (Morning / Afternoon / …) under a full-bleed photo with a colour day tile.
 import { Plus, Minus } from "lucide-react";
 import { usd } from "./pdfModel";
-import { BRAND, BRAND_DARK, Logo, Photo, RouteMap, letterSize, webHost } from "./common";
+import { BRAND, BRAND_DARK, Logo, Photo, RouteMap, letterSize, webHost, PhotoCredits } from "./common";
 import { money } from "../../DigitalPage/Cinematic/cinematic";
 import { prettyTag } from "../../DigitalPage/Layouts/shared";
 
@@ -373,6 +373,7 @@ function BackCover({ m }) {
             </div>
           ))}
         </div>
+        <PhotoCredits m={m} className="mt-6 text-white/50" />
       </div>
     </section>
   );

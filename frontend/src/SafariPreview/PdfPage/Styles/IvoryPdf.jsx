@@ -4,7 +4,7 @@
 // stay shown as a postcard with a stamp.
 import { useId } from "react";
 import { roman, usd } from "./pdfModel";
-import { BRAND, brandA, Logo, Photo, RouteMap, letterSize, webHost } from "./common";
+import { BRAND, brandA, Logo, Photo, RouteMap, letterSize, webHost, PhotoCredits } from "./common";
 import { money } from "../../DigitalPage/Cinematic/cinematic";
 import { prettyTag } from "../../DigitalPage/Layouts/shared";
 
@@ -368,6 +368,7 @@ function BackCover({ m }) {
       <Flourish className="mt-6" />
       <Caps className="mt-6" color={BRAND}>{m.company}</Caps>
       <p className="mt-3 text-[12px] italic" style={{ fontFamily: G, color: K.muted }}>{[m.ci.company_email, m.ci.company_phone, webHost(m.ci.company_website)].filter(Boolean).join("   ·   ")}</p>
+      <PhotoCredits m={m} className="absolute bottom-[18mm] left-[24mm] right-[24mm] text-center" style={{ color: K.muted }} />
     </section>
   );
 }

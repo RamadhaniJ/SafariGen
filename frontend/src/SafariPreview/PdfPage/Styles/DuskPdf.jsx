@@ -3,7 +3,7 @@
 // open on a full-bleed photo with a pull quote, drop cap and a dark "The day" sidebar.
 import { Check, Minus, Plus, Utensils, BedDouble } from "lucide-react";
 import { usd } from "./pdfModel";
-import { BRAND, BRAND2, brandA, Logo, Photo, RouteMap, letterSize, webHost } from "./common";
+import { BRAND, BRAND2, brandA, Logo, Photo, RouteMap, letterSize, webHost, PhotoCredits } from "./common";
 import { money } from "../../DigitalPage/Cinematic/cinematic";
 import { prettyTag } from "../../DigitalPage/Layouts/shared";
 
@@ -379,6 +379,7 @@ function BackCover({ m }) {
         <p className="mt-6 text-[9px] font-semibold uppercase tracking-[0.34em] text-white/70" style={{ fontFamily: S }}>{m.company}</p>
         <p className="mt-3 text-[11px] text-white/55">{[m.ci.company_email, m.ci.company_phone, webHost(m.ci.company_website)].filter(Boolean).join("   ·   ")}</p>
       </div>
+      <PhotoCredits m={m} className="absolute bottom-[14mm] left-[20mm] right-[20mm] text-center text-white/45" />
     </section>
   );
 }
