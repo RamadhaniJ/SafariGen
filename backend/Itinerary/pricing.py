@@ -586,6 +586,18 @@ def _get_traveller_totals(travellers):
     return total, adults, children
 
 
+def _vehicle_days(days, total_tour_days):
+    """Days the safari vehicle is charged: every tour day except days spent only at a Beach destination
+    (e.g. Zanzibar; the transfer there is its own activity/flight). Returns (vehicle days, beach days)."""
+    beach, other = set(), set()
+    for d in days:
+        span = range(d.day_number, d.day_number + max(d.nights_number or 1, 1))
+        dest = getattr(d, "destination", None)
+        (beach if dest is not None and getattr(dest, "destination_type", "") == "Beach" else other).update(span)
+    beach_only = {n for n in beach - other if 1 <= n <= total_tour_days}
+    return total_tour_days - len(beach_only), len(beach_only)
+
+
 def _get_vehicles_needed(total_travellers):
     if total_travellers <= 0:
         return 1
@@ -817,6 +829,7 @@ class PricingResult:
     breakdown_items: list
     missing: list = field(default_factory=list)   # prices that don't exist -> quote can't be saved
     notes: list = field(default_factory=list)     # warnings that don't stop saving (e.g. child price not set)
+    vehicle_days: int = 0                         # tour days minus beach-only days
 
 
 class MissingPricesError(ValueError):
@@ -1257,19 +1270,22 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
                 "and there is no SafariGen default.",
                 "Company → Edit → Pricing, or Admin → Settings → Default vehicle price",
             )
+    # No safari vehicle on beach days (Destination type Beach), see _vehicle_days.
+    vehicle_days, beach_days = _vehicle_days(days, total_tour_days)
     vehicle_total = (
         Decimal(str(vehicles_needed))
-        * Decimal(str(total_tour_days))
+        * Decimal(str(vehicle_days))
         * daily_rate
     )
     breakdown_items.append({
         "day_number": 0,
-        "date_display": f"All {total_tour_days} Days",
+        "date_display": f"{vehicle_days} of {total_tour_days} Days" if beach_days else f"All {total_tour_days} Days",
         "category": "VEHICLE",
         "item_title": "4WD Safari Vehicle (Land Cruiser)",
-        "item_description": f"{vehicles_needed} vehicle{'s' if vehicles_needed > 1 else ''} × {total_tour_days} days",
+        "item_description": f"{vehicles_needed} vehicle{'s' if vehicles_needed > 1 else ''} × {vehicle_days} days"
+                            + (f" (no vehicle on {beach_days} beach day{'s' if beach_days > 1 else ''})" if beach_days else ""),
         "unit_price": daily_rate,
-        "quantity": Decimal(str(vehicles_needed * total_tour_days)),
+        "quantity": Decimal(str(vehicles_needed * vehicle_days)),
         "unit_label": "vehicle-day",
         "line_total": vehicle_total,
         "sort_order": SORT_ORDER_MAP["VEHICLE"],
@@ -1294,6 +1310,7 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
         total_travellers=total_travellers,
         vehicles_needed=vehicles_needed,
         total_tour_days=total_tour_days,
+        vehicle_days=vehicle_days,
         vehicle_daily_rate=daily_rate,
         vehicle_rate_source=rate_source,
         sum_accommodation=sum_accommodation,

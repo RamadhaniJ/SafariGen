@@ -321,7 +321,9 @@ Called when an itinerary is created (`Itinerary/Serializer.py`) or edited
 6. **Vehicle.** Daily rate from `vehicle_daily_rate_for()`: the company's
    `vehicle_rate_per_day`, else the default `ConfigurationData.vehicle_rent_pricing`,
    else the price is **missing** and the quote can't be saved (it used to be $250, issue 4).
-   Line = vehicles × tour days × rate. The live preview in the
+   Line = vehicles × vehicle days × rate. Vehicle days = tour days minus days spent only at a Beach
+   destination (`_vehicle_days`; e.g. Zanzibar, whose transfer is its own priced activity); guests' "Included"
+   uses the same count. The live preview in the
    quote builder uses the same function.
 7. **Totals.** Subtotal = accommodation + park fees + concession + vehicle +
    activities + meals. Commission = subtotal × % / 100. Grand total = subtotal +

@@ -77,7 +77,7 @@ function toScreenShape(data, nightsByDay) {
     totalTravellers: data.total_travellers,
     vehicleDetails: {
       vehiclesNeeded: data.vehicles_needed,
-      totalDays: data.total_tour_days,
+      totalDays: data.vehicle_days ?? data.total_tour_days,   // no vehicle on beach days
       dailyRate: num(data.vehicle_daily_rate),
       totalCost: num(t.vehicle),
       source: data.vehicle_rate_source,
