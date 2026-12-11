@@ -41,8 +41,12 @@ automatically, send quotes and generate PDFs.
    `PricingResult.missing`. Saving raises `MissingPricesError` (the create/edit APIs answer 400
    with `missing_prices`, nothing is saved); the live price shows them in red and Save is
    refused; re-pricing keeps the old price and reports them. A genuine all-year rate is still used.
-5. Seasons (`AccommodationSeason`, `DestinationSeason`) have day and month but
-   no year, so 2026 and 2027 rates can't coexist.
+5. ~~Seasons have no year.~~ Fixed on branch `fix/season-years`: `AccommodationSeason.year` and
+   `DestinationSeason.year` (empty = every year; set = only that year, the year the season starts, so
+   "20 Dec – 5 Jan 2026" runs into Jan 2027). `pick_season()` in `Itinerary/season_match.py` (used by pricing and
+   the picker fee hints) prefers a season dated for the night's year over an every-year one; an `ALL_YEAR` park
+   season with a year wins over one without. The price grid lists gaps per year from this year on.
+   Next year's rates: add new seasons with the year (and their prices); existing quotes keep their saved prices.
 6. ~~Vehicle pricing is one global row.~~ Fixed on branch `fix/vehicle-price-per-company`:
    `Company.vehicle_rate_per_day`, set in Company → Edit → Pricing or the admin. The
    global `ConfigurationData` row is now only the default for companies without one.

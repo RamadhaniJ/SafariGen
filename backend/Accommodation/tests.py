@@ -86,3 +86,19 @@ class PriceGridTests(TestCase):
                                                     role="STAFF", is_active=True)
         self.client.force_login(staff)
         self.assertEqual(self.client.get(self.url).status_code, 302)   # sent to admin login
+
+
+class SeasonYearGapTests(TestCase):
+    """With dated seasons the grid checks each year from this year on (issue 5)."""
+
+    def test_gaps_per_year(self):
+        from datetime import date
+        from Accommodation.price_grid import uncovered_by_year
+        from Accommodation.models import AccommodationSeason as S
+        a = S(name="High", start_day=1, start_month=1, end_day=31, end_month=12, year=2027)
+        b = S(name="High", start_day=1, start_month=1, end_day=30, end_month=6, year=2028)
+        self.assertEqual(uncovered_by_year([a, b], today=date(2026, 12, 11)), ["2028: 1 Jul – 31 Dec"])
+        # an every-year season fills the gaps of any year
+        c = S(name="Low", start_day=1, start_month=7, end_day=31, end_month=12)
+        self.assertEqual(uncovered_by_year([a, b, c], today=date(2026, 12, 11)), [])
+

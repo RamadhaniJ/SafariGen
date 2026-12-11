@@ -66,12 +66,22 @@ class DestinationSeason(models.Model):
 
     end_day = models.PositiveSmallIntegerField(help_text="Day where season end", blank=True, null=True)
     end_month = models.PositiveSmallIntegerField(help_text="Month where season end", blank=True, null=True)
+    # Empty = every year. Set it to keep e.g. 2026 and 2027 rates side by side (the year the season
+    # starts; Itinerary/season_match.py). A season for the tour's year wins over an every-year one.
+    year = models.PositiveSmallIntegerField(
+        blank=True, null=True,
+        validators=[MinValueValidator(2020), MaxValueValidator(2100)],
+        help_text="Empty = every year. Set it (e.g. 2027) when this year's rates differ. "
+                  "For seasons over New Year, the year they start.",
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
 
     def clean(self):
+        if None in (self.start_month, self.end_month, self.start_day, self.end_day):
+            return
         if not (1 <= self.start_month <= 12) or not (1 <= self.end_month <= 12):
             raise ValidationError("Month values must be between 1 and 12.")
 
@@ -81,7 +91,8 @@ class DestinationSeason(models.Model):
 
 
     def __str__(self):
-        return f"{self.season_name} ({self.start_day}/{self.start_month} - {self.end_day}/{self.end_month})"
+        yr = f" {self.year}" if self.year else ""
+        return f"{self.season_name}{yr} ({self.start_day}/{self.start_month} - {self.end_day}/{self.end_month})"
 
 
 

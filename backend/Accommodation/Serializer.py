@@ -62,30 +62,11 @@ class AccommodationSerializer(serializers.ModelSerializer):
 
 
     def _determine_season(self, accommodation, tour_date):
+        # Same year-aware matching as the pricing engine (Itinerary/season_match.py).
+        from Itinerary.season_match import pick_season
         if not tour_date:
             return None
-
-        t_month = tour_date.month
-        t_day = tour_date.day
-
-        tour_md = (t_month, t_day)
-
-        seasons = AccommodationSeason.objects.filter(
-            accommodation=accommodation,
-        )
-
-        for season in seasons:
-            start_md = (season.start_month, season.start_day)
-            end_md = (season.end_month, season.end_day)
-
-            if start_md <= end_md:
-                if start_md <= tour_md <= end_md:
-                    return season
-            else:
-                if tour_md >= start_md or tour_md <= end_md:
-                    return season
-
-        return None
+        return pick_season(AccommodationSeason.objects.filter(accommodation=accommodation), tour_date)
 
 
     def get_calculated_concesion_fee(self, obj):

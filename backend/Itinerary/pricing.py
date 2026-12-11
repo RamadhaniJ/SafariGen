@@ -533,6 +533,7 @@
 
 
 import math
+from Itinerary.season_match import pick_season
 from dataclasses import dataclass, field
 from typing import NamedTuple
 from datetime import timedelta
@@ -592,37 +593,16 @@ def _get_vehicles_needed(total_travellers):
 
 
 def _determine_accommodation_season(accommodation, tour_date):
+    # Year-aware: a season dated for the tour's year wins over an every-year one (Itinerary/season_match.py).
     if not tour_date or not accommodation:
         return None
-    tour_md = (tour_date.month, tour_date.day)
-    for season in AccommodationSeason.objects.filter(accommodation=accommodation):
-        start = (season.start_month, season.start_day)
-        end = (season.end_month, season.end_day)
-        if start <= end:
-            if start <= tour_md <= end:
-                return season
-        else:
-            if tour_md >= start or tour_md <= end:
-                return season
-    return None
+    return pick_season(AccommodationSeason.objects.filter(accommodation=accommodation), tour_date)
 
 
 def _determine_destination_season(destination, tour_date):
     if not tour_date or not destination:
         return None
-    tour_md = (tour_date.month, tour_date.day)
-    for season in DestinationSeason.objects.filter(destination=destination):
-        if None in (season.start_month, season.start_day, season.end_month, season.end_day):
-            continue
-        start = (season.start_month, season.start_day)
-        end = (season.end_month, season.end_day)
-        if start <= end:
-            if start <= tour_md <= end:
-                return season
-        else:
-            if tour_md >= start or tour_md <= end:
-                return season
-    return None
+    return pick_season(DestinationSeason.objects.filter(destination=destination), tour_date)
 
 
 def _get_room_rate(room_type, season):
@@ -958,12 +938,15 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
                             residency_label=residency_label,
                         ).first()
                     if not fee_obj:
-                        fee_obj = DestinationFee.objects.filter(
+                        # ALL_YEAR season: one for the date's year wins over an every-year one.
+                        all_year = DestinationFee.objects.filter(
                             destination=destination,
                             seasons__season_name__iexact="ALL_YEAR",
                             fee_category=fee_category,
                             residency_label=residency_label,
-                        ).first()
+                        )
+                        fee_obj = (all_year.filter(seasons__year=day_date.year).first() if day_date else None) \
+                            or all_year.filter(seasons__year__isnull=True).first()
                     if not fee_obj:
                         # Rescue fees only apply to mountains; a park without one is normal.
                         if fee_category == "ParkFee" or destination.destination_type == "Mountain":

@@ -1,3 +1,4 @@
+from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
 from uuid6 import uuid7
 from Destinations.models import Destination
@@ -142,6 +143,14 @@ class AccommodationSeason(models.Model):
 
     end_day = models.PositiveSmallIntegerField(help_text="Day which a season End")
     end_month = models.PositiveSmallIntegerField(help_text="Month which a season End")
+    # Empty = every year. Set it to keep e.g. 2026 and 2027 rates side by side (the year the season
+    # starts; Itinerary/season_match.py). A season for the tour's year wins over an every-year one.
+    year = models.PositiveSmallIntegerField(
+        blank=True, null=True,
+        validators=[MinValueValidator(2020), MaxValueValidator(2100)],
+        help_text="Empty = every year. Set it (e.g. 2027) when this year's rates differ. "
+                  "For seasons over New Year, the year they start.",
+    )
 
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -152,7 +161,8 @@ class AccommodationSeason(models.Model):
 
 
     def __str__(self):
-        return f"{self.accommodation.name}-{self.name} ({self.start_day} / {self.start_month}) - ({self.end_day} / {self.end_month})"
+        yr = f" {self.year}" if self.year else ""
+        return f"{self.accommodation.name}-{self.name}{yr} ({self.start_day} / {self.start_month}) - ({self.end_day} / {self.end_month})"
 
 
 
