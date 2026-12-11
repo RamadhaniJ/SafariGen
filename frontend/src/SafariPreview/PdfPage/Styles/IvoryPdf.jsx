@@ -157,6 +157,7 @@ function Account({ m, no }) {
           <div className="relative space-y-3">
             <Leader left="Travellers" right={m.travellers || "—"} />
             <Leader left="Price per person" right={m.perPerson ? usd(m.perPerson) : "—"} />
+            {m.discount > 0 && <Leader left={m.discountLabel} right={`−${usd(m.discount)}`} />}
             <div className="pt-3" style={{ borderTop: `3px double ${K.line}` }}>
               <Leader left={<span className="italic">Total</span>} right={m.total ? usd(m.total) : "—"} size={30} strong
                 leftStyle={{ fontFamily: C }} rightStyle={{ fontFamily: C, color: BRAND }} />

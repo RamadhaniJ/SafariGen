@@ -19,6 +19,8 @@ const EMPTY = {
   },
   subtotal: 0,
   commissionAmount: 0,
+  discountAmount: 0,
+  discountLabel: "",
   grandTotal: 0,
   perPerson: 0,
   totalTravellers: 0,
@@ -72,6 +74,9 @@ function toScreenShape(data, nightsByDay) {
     },
     subtotal: num(t.subtotal),
     commissionAmount: num(t.commission_amount),
+    // Discount off the final price (already taken off grandTotal)
+    discountAmount: num(t.discount_amount),
+    discountLabel: t.discount_label || "",
     grandTotal: num(t.grand_total),
     perPerson: num(t.price_per_person),
     totalTravellers: data.total_travellers,
@@ -99,7 +104,14 @@ function toScreenShape(data, nightsByDay) {
  *          commissionAmount, grandTotal, perPerson, missing, canSave, isCalculating, error,
  *          and reportSaveRefused(list)
  */
-export default function useItineraryPricingGlobal(dayConfigs, clientInfo, commissionPercentage = 0, clientId = null) {
+/** The discount as the API expects it: {type: "PERCENT"|"AMOUNT"|"", value, reason} → discount_* fields. */
+export function discountPayload(discount) {
+  const value = Number(discount?.value) || 0;
+  const type = value > 0 ? discount?.type || "" : "";
+  return { discount_type: type, discount_value: type ? value : 0, discount_reason: type ? (discount?.reason || "").trim() : "" };
+}
+
+export default function useItineraryPricingGlobal(dayConfigs, clientInfo, commissionPercentage = 0, clientId = null, discount = null) {
   const [result, setResult] = useState(EMPTY);
   const [isCalculating, setIsCalculating] = useState(false);
   const [error, setError] = useState(null);
@@ -114,6 +126,7 @@ export default function useItineraryPricingGlobal(dayConfigs, clientInfo, commis
       client_id: requestId,
       commission_percentage: Number(commissionPercentage) || 0,
       days: buildDaysPayload(dayConfigs),
+      ...discountPayload(discount),
     };
     if (clientInfo?.tour_start_date) payload.tour_start_date = clientInfo.tour_start_date;
     if (Array.isArray(clientInfo?.travellers)) {
@@ -124,7 +137,8 @@ export default function useItineraryPricingGlobal(dayConfigs, clientInfo, commis
       }));
     }
     return payload;
-  }, [requestId, dayConfigs, clientInfo?.tour_start_date, clientInfo?.travellers, commissionPercentage]);
+  }, [requestId, dayConfigs, clientInfo?.tour_start_date, clientInfo?.travellers, commissionPercentage,
+      discount?.type, discount?.value, discount?.reason]);
 
   const bodyKey = useMemo(() => (body ? JSON.stringify(body) : ""), [body]);
 

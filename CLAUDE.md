@@ -326,8 +326,12 @@ Called when an itinerary is created (`Itinerary/Serializer.py`) or edited
    uses the same count. The live preview in the
    quote builder uses the same function.
 7. **Totals.** Subtotal = accommodation + park fees + concession + vehicle +
-   activities + meals. Commission = subtotal × % / 100. Grand total = subtotal +
-   commission. Price per person = grand total / paying travellers (0 if none).
+   activities + meals. Commission = subtotal × % / 100. **Discount** (per quote, entered under commission in the
+   builder's price breakdown: % or $ with a reason, stored on `ItineraryVersion.discount_type/value/reason`, kept when
+   re-priced and copied by the edit screen): % of (subtotal + commission) or a fixed amount, never more than that
+   (`discount_for()`), saved as `snapshot.discount_amount/discount_label`. Grand total = subtotal + commission − discount.
+   Staff see "Your profit" = commission − discount; guests see the discount as its own line ("5% discount (Honeymoon)")
+   in Price details and on the PDF price page. Price per person = grand total / paying travellers (0 if none).
    Values are stored rounded to 2 decimals.
 8. **Save** (one transaction): delete the version's old snapshot, create the
    new snapshot and breakdown items, try to generate the Mapbox map (failures

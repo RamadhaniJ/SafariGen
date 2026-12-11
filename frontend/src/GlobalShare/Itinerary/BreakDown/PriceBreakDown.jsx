@@ -419,6 +419,8 @@ export default function SmartPricingBreakdownGlobal({
   setOfficeCommission,
   customCommission,
   setCustomCommission,
+  discount,
+  setDiscount,
   onClose,
 }) {
   const [showDetailedBreakdown, setShowDetailedBreakdown] = useState(false);
@@ -736,6 +738,61 @@ export default function SmartPricingBreakdownGlobal({
               </div>
             )}
           </div>
+
+          {/* Discount: % or $ off the final price, with a reason guests see */}
+          {setDiscount && (
+            <div className="space-y-3 border border-[#DDE2CC] bg-[#F4F6EC]/60 p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-[10px] font-bold uppercase leading-snug tracking-widest text-[#25291E] sm:text-[11px]">
+                  Discount
+                </h3>
+                <span className="shrink-0 font-mono text-xs font-bold text-[#3C4330]">
+                  {pricing.discountAmount > 0 ? `−$${pricing.discountAmount.toFixed(2)}` : "None"}
+                </span>
+              </div>
+              <div className="grid grid-cols-[auto_1fr] gap-2 sm:grid-cols-[auto_8rem_1fr]">
+                <div className="flex overflow-hidden rounded-lg border border-[#DDE2CC] bg-white text-[11px] font-bold">
+                  {[["", "None"], ["PERCENT", "%"], ["AMOUNT", "$"]].map(([val, label]) => (
+                    <button
+                      key={label}
+                      type="button"
+                      onClick={() => setDiscount({ ...discount, type: val })}
+                      className={`px-3 py-2 ${(discount?.type || "") === val ? "bg-[#50583A] text-white" : "text-[#5E6352] hover:bg-[#E5EBCF]"}`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  step="0.01"
+                  disabled={!discount?.type}
+                  placeholder={discount?.type === "PERCENT" ? "e.g. 5" : "e.g. 200"}
+                  value={discount?.value ?? ""}
+                  onChange={(e) => setDiscount({ ...discount, value: e.target.value })}
+                  className="rounded-lg border border-[#DDE2CC] bg-white px-3 py-2 text-xs font-semibold text-[#25291E] disabled:opacity-40 focus:border-[#50583A] focus:outline-none"
+                />
+                <input
+                  type="text"
+                  maxLength={120}
+                  disabled={!discount?.type}
+                  placeholder="Reason guests see, e.g. Honeymoon"
+                  value={discount?.reason ?? ""}
+                  onChange={(e) => setDiscount({ ...discount, reason: e.target.value })}
+                  className="col-span-2 rounded-lg border border-[#DDE2CC] bg-white px-3 py-2 text-xs text-[#25291E] disabled:opacity-40 focus:border-[#50583A] focus:outline-none sm:col-span-1"
+                />
+              </div>
+              {pricing.discountAmount > 0 && (
+                <p className="text-[11px] text-[#5E6352]">
+                  Comes off the final price after commission. Your profit:{" "}
+                  <strong className="text-[#3C4330]">${((commissionAmount || 0) - pricing.discountAmount).toFixed(2)}</strong>
+                  {" "}(commission ${(commissionAmount || 0).toFixed(2)} − discount ${pricing.discountAmount.toFixed(2)})
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Grand Total Card — dark anchor moment */}
           <div className="relative overflow-hidden border border-[#DDE2CC]/[0.15] bg-[#25291E] p-5 shadow-[0_20px_50px_-20px_rgba(15,42,46,0.4)] sm:p-6">

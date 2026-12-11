@@ -928,6 +928,45 @@ class BeachDaysVehicleTests(PricingTestCase):
         self.assertTrue(any("for 2 days" in line for line in build_quote_terms(version)["included"]))
 
 
+class QuoteDiscountTests(PricingTestCase):
+    """Discount on a quote: % or $ off (subtotal + commission), stored on the version, kept when re-priced."""
+
+    def setUp(self):
+        super().setUp()
+        ConfigurationData.objects.create(vehicle_rent_pricing=D("100"))
+        self.version = make_version(make_client_request(start=date(2026, 8, 1), travellers=[("ADULT", 2, False)]))
+        make_day(self.version, 1, 10, make_destination("Arusha", "City"))   # 10 days x 100 = 1000
+
+    def _price(self, kind, value, reason="", commission=10):
+        self.version.discount_type, self.version.discount_value, self.version.discount_reason = kind, D(value), reason
+        self.version.save()
+        return self.price(self.version, commission=commission)
+
+    def test_percent_off_after_commission(self):
+        snap = self._price("PERCENT", "5", "Honeymoon")       # 1000 + 100 commission = 1100; 5% = 55
+        self.assertEqual((snap.discount_amount, snap.grand_total, snap.price_per_person), (D("55.00"), D("1045.00"), D("522.50")))
+        self.assertEqual(snap.discount_label, "5% discount (Honeymoon)")
+
+    def test_amount_off(self):
+        snap = self._price("AMOUNT", "200")
+        self.assertEqual((snap.discount_amount, snap.grand_total), (D("200.00"), D("900.00")))
+        self.assertEqual(snap.discount_label, "Discount")
+
+    def test_never_more_than_the_total(self):
+        self.assertEqual(self._price("AMOUNT", "5000").grand_total, D("0.00"))
+        self.assertEqual(self._price("PERCENT", "150").grand_total, D("0.00"))
+
+    def test_no_discount(self):
+        snap = self._price("", "0")
+        self.assertEqual((snap.discount_amount, snap.grand_total), (D("0.00"), D("1100.00")))
+
+    def test_kept_when_re_priced(self):
+        from Itinerary.pricing import reprice_versions
+        self._price("AMOUNT", "100")
+        reprice_versions([self.version])
+        self.assertEqual(self.version.version_pricing_snapshot.__class__.objects.get(version=self.version).discount_amount, D("100.00"))
+
+
 class ResidencyHelperTests(TestCase):
 
     def test_eac_countries(self):

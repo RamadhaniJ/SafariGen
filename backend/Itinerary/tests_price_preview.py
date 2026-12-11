@@ -101,6 +101,17 @@ class PricePreviewTests(PricingTestCase):
         preview_lines = sorted((l["day_number"], l["category"], l["item_title"], D(l["line_total"])) for l in preview["lines"])
         self.assertEqual(preview_lines, saved_lines)
 
+    def test_discount_preview_equals_saved(self):
+        preview = self.preview(commission=10, discount_type="PERCENT", discount_value="5", discount_reason="Honeymoon")
+        self.version.discount_type, self.version.discount_value, self.version.discount_reason = "PERCENT", D("5"), "Honeymoon"
+        self.version.save()
+        saved = self.price(self.version, commission=D("10"))
+        t = preview["totals"]
+        self.assertGreater(saved.discount_amount, 0)
+        self.assertEqual(D(t["discount_amount"]), saved.discount_amount)
+        self.assertEqual(D(t["grand_total"]), saved.grand_total)
+        self.assertEqual(t["discount_label"], "5% discount (Honeymoon)")
+
     def test_each_day_uses_its_own_season(self):
         by_day = {}
         for l in self.preview()["lines"]:

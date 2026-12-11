@@ -141,6 +141,11 @@ function Price({ m, no }) {
           <div className="col-span-7 p-7">
             <Label color="rgba(255,255,255,0.7)">Total price</Label>
             <p className="mt-2 text-[56px] leading-none tabular-nums" style={{ ...H, color: "#fff", fontWeight: 900 }}>{m.total ? usd(m.total) : "—"}</p>
+            {m.discount > 0 && (
+              <p className="mt-3 text-[12px] tabular-nums" style={{ fontFamily: T, color: "rgba(255,255,255,0.8)" }}>
+                {m.discountLabel} −{usd(m.discount)} · included in this price
+              </p>
+            )}
           </div>
           <div className="col-span-5 flex flex-col justify-end gap-3 p-7" style={{ background: BRAND }}>
             {[["Per person", m.perPerson ? usd(m.perPerson) : "—"], ["Travellers", m.travellers || "—"]].map(([l, v]) => (

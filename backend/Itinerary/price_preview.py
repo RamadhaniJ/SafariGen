@@ -62,6 +62,10 @@ class PreviewTravellerSerializer(serializers.Serializer):
 class PricePreviewSerializer(serializers.Serializer):
     client_id = serializers.UUIDField()
     commission_percentage = serializers.DecimalField(max_digits=5, decimal_places=2, required=False, default=0)
+    # Discount on the quote (% or $ off the final price), with a reason guests see, e.g. "Honeymoon".
+    discount_type = serializers.ChoiceField(choices=["", "PERCENT", "AMOUNT"], required=False, allow_blank=True, default="")
+    discount_value = serializers.DecimalField(max_digits=10, decimal_places=2, required=False, default=0, min_value=0)
+    discount_reason = serializers.CharField(max_length=120, required=False, allow_blank=True, default="")
     days = serializers.ListField(child=PreviewDaySerializer(), allow_empty=True)
     tour_start_date = serializers.DateField(required=False, allow_null=True)
     travellers = serializers.ListField(child=PreviewTravellerSerializer(), required=False)
@@ -151,7 +155,9 @@ class ItineraryPricePreviewView(APIView):
         start = data.get("tour_start_date") or client_request.tour_start_date
 
         r = compute_pricing(client_request, build_pricing_days(data["days"]), travellers, start,
-                            data.get("commission_percentage") or 0)
+                            data.get("commission_percentage") or 0,
+                            discount=(data.get("discount_type") or "", data.get("discount_value") or 0,
+                                      data.get("discount_reason") or ""))
 
         return Response({
             "total_travellers": r.total_travellers,
@@ -170,6 +176,8 @@ class ItineraryPricePreviewView(APIView):
                 "subtotal": _money(r.subtotal_net),
                 "commission_percentage": _money(r.commission_pct),
                 "commission_amount": _money(r.commission_amount),
+                "discount_amount": _money(r.discount_amount),
+                "discount_label": r.discount_label,
                 "grand_total": _money(r.grand_total),
                 "price_per_person": _money(r.price_per_person),
             },
