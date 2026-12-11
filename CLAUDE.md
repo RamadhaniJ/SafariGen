@@ -114,7 +114,7 @@ Other things noticed while reading (not yet fixed):
   Sections marked `data-fit` (each day, price page …) are measured before printing (`fitSheets()` in `common.jsx`):
   if one is a little too tall, its `data-fit-drop` extra photo is hidden, then it is shrunk to fit (CSS zoom, min 0.8). `?style=&primary=&secondary=` previews other looks.
   Included/not included and terms come from `quote_terms` (see Quote terms below; `pdfModel.js` keeps fallbacks). The old `PdfPage/PdfSections/*` are unused.
-  Bump `PDF_CACHE_VERSION` after changing the PDF design (now 7).
+  Bump `PDF_CACHE_VERSION` after changing the PDF design (now 9).
   Style design shows each style as the company's latest quote in a small frame: `GET
   /api/itinerary/style-sample/<company_id>/` finds the quote, and the guest page accepts
   `?style=&primary=&secondary=&embed=1` to show other styles/colours without saving (`embed=1`
@@ -169,6 +169,11 @@ Other things noticed while reading (not yet fixed):
   `quote_terms` in the guest preview data; staff can hide or add included/not included lines for one quote in
   Preview & Edit → "Included & not included" (`content_edits["terms"]`, e.g. flights); shown in the guest page's "Price details" panel
   (`DigitalPage/SubSections/SideBar-Pricing.jsx`, tabs) and the PDF price pages. No prices change.
+- Guest currency: `Company.guest_currency` (EUR, GBP …, empty = US dollars only) and `guest_currency_rate` (1 USD = …,
+  typed by the company), in the manager menu → Quote terms → Payment terms (or the admin). Sent as
+  `client_info.company_currency` = {code, rate} only when both are set; `frontend/src/SafariPreview/currency.js`
+  (`approx`, `approxNote`) shows "≈ €4,600" under the total and per-person price in Price details and the PDF, with a
+  note that it's approximate. Quotes, deposits and payments stay in US dollars; no prices change.
 - Guest opens: each time a guest opens a quote's live web page it's saved as `GuestQuoteOpen` (`Itinerary/guest_opens.py`;
   the page calls `POST /api/itinerary/guest-open/<client_request_id>/<version_id>/`). Two links to the same page:
   the guest link (plain, used in emails and "Copy guest link") is counted; the team link (`?team=1`, used by every

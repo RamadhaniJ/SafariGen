@@ -738,6 +738,7 @@ class ClientInformationPreviewSerializer(serializers.ModelSerializer):
     company_brand_primary = serializers.ReadOnlyField(source="client_request.client_requested.company.brand_primary_color", allow_null=True)
     company_brand_secondary = serializers.ReadOnlyField(source="client_request.client_requested.company.brand_secondary_color", allow_null=True)
     company_quote_style = serializers.ReadOnlyField(source="client_request.client_requested.company.quote_style", allow_null=True)
+    company_currency = serializers.SerializerMethodField()
     company_socials = serializers.SerializerMethodField()
 
     #____________________________________________________
@@ -769,6 +770,7 @@ class ClientInformationPreviewSerializer(serializers.ModelSerializer):
             "company_whatsapp",
             "company_brand_primary",
             "company_quote_style",
+            "company_currency",
             "company_brand_secondary",
             "company_socials",
 
@@ -827,6 +829,13 @@ class ClientInformationPreviewSerializer(serializers.ModelSerializer):
             return str(obj.version_pricing_snapshot.price_per_person)
         except Exception:
             return None
+
+    def get_company_currency(self, obj):
+        """The company's second currency for guests: {code, rate} (1 USD = rate), or None when not set."""
+        company = getattr(obj.client_request.client_requested, "company", None)
+        if not company or not company.guest_currency or not company.guest_currency_rate:
+            return None
+        return {"code": company.guest_currency, "rate": float(company.guest_currency_rate)}
 
     def get_company_socials(self, obj):
         company = obj.client_request.client_requested.company

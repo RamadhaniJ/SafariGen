@@ -161,6 +161,8 @@ function Account({ m, no }) {
             <div className="pt-3" style={{ borderTop: `3px double ${K.line}` }}>
               <Leader left={<span className="italic">Total</span>} right={m.total ? usd(m.total) : "—"} size={30} strong
                 leftStyle={{ fontFamily: C }} rightStyle={{ fontFamily: C, color: BRAND }} />
+              {m.approxTotal && <p className="mt-1 text-right text-[13px] italic" style={{ fontFamily: C, color: K.muted }}>{m.approxTotal}</p>}
+              {m.approxNote && <p className="mt-1 text-right text-[10px]" style={{ color: K.muted }}>{m.approxNote}</p>}
             </div>
           </div>
         </div>

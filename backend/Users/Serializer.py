@@ -111,6 +111,7 @@ class CompanyOnboardingSerializer(serializers.ModelSerializer):
                      # terms on quotes (Itinerary/quote_terms.py)
                      "quote_included","quote_excluded","deposit_percent","balance_due_days",
                      "payment_methods","cancellation_terms","quote_terms_defaults",
+                     "guest_currency","guest_currency_rate",
 
                      # shown to guests on quotes and PDFs
                      "address","whatsapp_number",

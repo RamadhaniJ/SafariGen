@@ -141,6 +141,10 @@ function Price({ m, no }) {
           <div className="col-span-7 p-7">
             <Label color="rgba(255,255,255,0.7)">Total price</Label>
             <p className="mt-2 text-[56px] leading-none tabular-nums" style={{ ...H, color: "#fff", fontWeight: 900 }}>{m.total ? usd(m.total) : "—"}</p>
+            {m.approxTotal && (
+              <p className="mt-2 text-[16px] tabular-nums" style={{ fontFamily: T, color: "rgba(255,255,255,0.85)" }}>{m.approxTotal}</p>
+            )}
+            {m.approxNote && <p className="mt-1 text-[10px]" style={{ fontFamily: T, color: "rgba(255,255,255,0.65)" }}>{m.approxNote}</p>}
             {m.discount > 0 && (
               <p className="mt-3 text-[12px] tabular-nums" style={{ fontFamily: T, color: "rgba(255,255,255,0.8)" }}>
                 {m.discountLabel} −{usd(m.discount)} · included in this price

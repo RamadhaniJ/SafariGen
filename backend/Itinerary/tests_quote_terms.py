@@ -132,6 +132,26 @@ class PhotoCreditTests(QuoteTermsBase):
         self.assertEqual(MainItineraryPreviewSerializer(self.version).data["photo_credits"], [])
 
 
+class GuestCurrencyTests(QuoteTermsBase):
+    """Company's second currency for guests: client_info.company_currency = {code, rate}, only when both are set."""
+
+    def currency(self):
+        from Itinerary.Serializer import MainItineraryPreviewSerializer
+        make_day(self.version, 1, 1, self.town)
+        return MainItineraryPreviewSerializer(self.version).data["client_info"]["company_currency"]
+
+    def test_code_and_rate(self):
+        self.company.guest_currency, self.company.guest_currency_rate = "EUR", D("0.92")
+        self.company.save()
+        self.assertEqual(self.currency(), {"code": "EUR", "rate": 0.92})
+
+    def test_not_set_or_no_rate(self):
+        self.assertIsNone(self.currency())
+        self.company.guest_currency = "EUR"     # code without a rate: nothing shown
+        self.company.save()
+        self.assertIsNone(self.currency())
+
+
 class QuoteTermsPerQuoteEditTests(QuoteTermsBase):
     """Preview & Edit: lines hidden or added for one quote (content_edits["terms"])."""
 
