@@ -769,7 +769,7 @@ return (
         <div className="pointer-events-none absolute -top-24 -left-20 w-56 h-56 bg-[#50583A]/15 l blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 -right-20 w-56 h-56 bg-[#C9D49A]/10 l blur-3xl" />
 
-        <MissingPricesNotice missing={pricing.missing} className="mb-5" />
+        <MissingPricesNotice missing={pricing.missing} notes={pricing.notes} className="mb-5" />
 
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#DDE2CC]/15 pb-4 mb-5 relative z-10">

@@ -732,6 +732,66 @@ class SeasonYearTests(PricingTestCase):
         self.assertEqual(fees(date(2027, 3, 1)), D("60.00"))
 
 
+class ChildSharingTests(PricingTestCase):
+    """Room prices are per room. A child with no bed left in the booked rooms pays the lodge's
+    child_sharing_percent of one person's share (room price ÷ 2) per night; not set = free + a note."""
+
+    def setUp(self):
+        super().setUp()
+        ConfigurationData.objects.create(vehicle_rent_pricing=D("0.01"))
+        self.acc = make_accommodation("Camp")
+        self.double = make_room(self.acc, "Double", [(None, D("200"))])
+        self.double.capacity = 2; self.double.save()
+        self.triple = make_room(self.acc, "Triple", [(None, D("270"))])
+        self.triple.capacity = 3; self.triple.save()
+
+    def _quote(self, rooms, travellers, nights=2, pct=D("50")):
+        self.acc.child_sharing_percent = pct
+        self.acc.save()
+        version = make_version(make_client_request(start=date(2026, 8, 1), travellers=travellers))
+        make_day(version, 1, nights, None, self.acc, rooms=rooms)
+        from Itinerary.pricing import compute_pricing
+        return self.price(version), version
+
+    def test_child_in_double_with_two_adults_pays_half_a_share(self):
+        snap, _ = self._quote([(self.double, 1)], [("ADULT", 2, False), ("CHILD", 1, False)])
+        # room 200 x 2 nights = 400; child 50% of (200/2) = 50 x 2 nights = 100
+        self.assertEqual(snap.total_accommodation, D("500.00"))
+        line = [i for i in self.items(snap, "ACCOMMODATION") if "child sharing" in i.item_title][0]
+        self.assertEqual((line.unit_price, line.quantity, line.line_total), (D("50.00"), D("2"), D("100.00")))
+
+    def test_child_in_a_free_bed_pays_nothing_extra(self):
+        snap, _ = self._quote([(self.triple, 1)], [("ADULT", 2, False), ("CHILD", 1, False)])
+        self.assertEqual(snap.total_accommodation, D("540.00"))
+        self.assertFalse([i for i in self.items(snap, "ACCOMMODATION") if "child sharing" in i.item_title])
+
+    def test_only_children_without_a_bed_pay(self):
+        # 2 adults + 3 children, one triple: 5 people, 3 beds -> 2 children share
+        snap, _ = self._quote([(self.triple, 1)], [("ADULT", 2, False), ("CHILD", 3, False)], nights=1)
+        line = [i for i in self.items(snap, "ACCOMMODATION") if "child sharing" in i.item_title][0]
+        self.assertEqual((line.unit_price, line.quantity), (D("67.50"), D("2")))   # 50% of 270/2
+
+    def test_infants_are_free(self):
+        snap, _ = self._quote([(self.double, 1)], [("ADULT", 2, False), ("INFANT", 1, False)])
+        self.assertEqual(snap.total_accommodation, D("400.00"))
+
+    def test_zero_percent_is_free_without_a_note(self):
+        snap, version = self._quote([(self.double, 1)], [("ADULT", 2, False), ("CHILD", 1, False)], pct=D("0"))
+        self.assertEqual(snap.total_accommodation, D("400.00"))
+
+    def test_not_set_is_free_with_a_note_and_still_saves(self):
+        from Itinerary.pricing import compute_pricing, PricingDay
+        snap, version = self._quote([(self.double, 1)], [("ADULT", 2, False), ("CHILD", 1, False)], pct=None)
+        self.assertEqual(snap.total_accommodation, D("400.00"))   # saved, child free
+        cr = version.client_request
+        day = PricingDay(day_number=1, nights_number=2, accommodation=self.acc,
+                         rooms=[type("R", (), {"room_type": self.double, "quantity": 1})()])
+        r = compute_pricing(cr, [day], list(cr.travellers.all()), cr.tour_start_date)
+        self.assertEqual(r.missing, [])
+        self.assertEqual(len(r.notes), 1)
+        self.assertIn("no child price", r.notes[0]["message"])
+
+
 class ResidencyHelperTests(TestCase):
 
     def test_eac_countries(self):

@@ -88,6 +88,12 @@ class AdminAccommodation(ModelAdmin):
                        ("concession_fee_adult_resident", "concession_fee_child_resident")],
             "description": "Concession fees are charged per person per night when the lodge is inside a park.",
         }),
+        ("Children", {
+            "fields": ["child_sharing_percent"],
+            "description": "Room prices are per room. A child who sleeps in a room with adults (no bed left "
+                           "in the booked rooms) pays this % of one person's share (room price ÷ 2) per night. "
+                           "Infants are free.",
+        }),
         ("Sponsored listing", {"fields": ["is_sponsored", "sponsored_priority", "sponsored_until"], "classes": ["collapse"]}),
     ]
 

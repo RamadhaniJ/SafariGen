@@ -551,7 +551,7 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
           })}
         </div>
 
-        <MissingPricesNotice missing={pricing.missing} />
+        <MissingPricesNotice missing={pricing.missing} notes={pricing.notes} />
 
         {/* Pricing Summary */}
         <div className="relative overflow-hidden bg-white border border-[#DDE2CC]  p-6 shadow-sm">

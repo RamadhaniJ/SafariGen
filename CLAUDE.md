@@ -283,6 +283,12 @@ Called when an itinerary is created (`Itinerary/Serializer.py`) or edited
      (season empty). If there's none of those either, the price is **missing**: the quote
      can't be saved until it's added (it used to use any rate, issue 4).
      Line = price per night × rooms × nights. The whole stay uses the first night's season.
+   - **A2. Child sharing a room.** Room prices are per room. Children fill free beds of the booked rooms
+     first (beds = room capacity × rooms, capacity empty = 2); each child with no bed left pays the lodge's
+     `Accommodation.child_sharing_percent` of one person's share (room price ÷ 2) of the biggest room booked,
+     per night (an ACCOMMODATION line "… — child sharing"). Infants are free. Not set = free, and the quote
+     screens show a yellow note (`PricingResult.notes`, `notes` in the price preview); it still saves. 0 = free.
+     Set in Admin → Lodges & hotels → a lodge → Children.
    - **B. Concession** (only if the accommodation is InsidePark). Per residency
      bucket: RESIDENT and EAC_MEMBER pay resident rates, NON_RESIDENT pay
      non-resident rates. Line = rate × adults (or children) × nights.
