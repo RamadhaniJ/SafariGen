@@ -157,6 +157,7 @@ class ItineraryPricePreviewView(APIView):
             "total_travellers": r.total_travellers,
             "vehicles_needed": r.vehicles_needed,
             "total_tour_days": r.total_tour_days,
+            "vehicle_days": r.vehicle_days,
             "vehicle_daily_rate": _money(r.vehicle_daily_rate),
             "vehicle_rate_source": r.vehicle_rate_source,
             "totals": {

@@ -16,7 +16,7 @@ from collections import OrderedDict
 from datetime import date, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 
-from Itinerary.pricing import _get_traveller_totals, _get_vehicles_needed
+from Itinerary.pricing import _get_traveller_totals, _get_vehicles_needed, _vehicle_days
 
 DEFAULT_INCLUDED = [
     "Professional, English-speaking safari guide and driver",
@@ -110,8 +110,9 @@ def _included_from_quote(days, vehicles, tour_days):
     for label in vfees:
         out.append(f"{label} (per vehicle)")
 
-    if tour_days:
-        out.append(f"{_plural(vehicles, 'private safari vehicle')} for {_plural(tour_days, 'day')}")
+    vehicle_days = _vehicle_days(days, tour_days)[0] if tour_days else 0   # no vehicle on beach days
+    if vehicle_days:
+        out.append(f"{_plural(vehicles, 'private safari vehicle')} for {_plural(vehicle_days, 'day')}")
 
     counts = {m: 0 for m in MEAL_ORDER}
     for d in days:

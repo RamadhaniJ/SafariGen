@@ -890,6 +890,44 @@ class MealPlanResidentLevyTests(PricingTestCase):
         self.assertEqual(snap.total_accommodation, D("421.00"))                    # 2 rooms x 2 nights x 100 + 21
 
 
+class BeachDaysVehicleTests(PricingTestCase):
+    """No safari vehicle on days spent only at a Beach destination."""
+
+    def setUp(self):
+        super().setUp()
+        ConfigurationData.objects.create(vehicle_rent_pricing=D("100"))
+        self.town = make_destination("Arusha", "City")
+        self.beach = make_destination("Zanzibar", "Beach")
+
+    def _quote(self, rows):
+        version = make_version(make_client_request(start=date(2026, 8, 1), travellers=[("ADULT", 2, False)]))
+        for day_number, nights, dest in rows:
+            make_day(version, day_number, nights, dest)
+        return self.price(version), version
+
+    def test_beach_days_are_not_charged(self):
+        snap, _ = self._quote([(1, 2, self.town), (3, 3, self.beach)])   # days 1-2 town, 3-5 beach
+        self.assertEqual(snap.total_transport_vehicle, D("200.00"))
+        line = self.items(snap, "VEHICLE")[0]
+        self.assertIn("no vehicle on 3 beach days", line.item_description)
+
+    def test_a_day_shared_with_a_safari_stop_keeps_the_vehicle(self):
+        snap, _ = self._quote([(1, 2, self.town), (2, 2, self.beach)])  # day 2 both
+        self.assertEqual(snap.total_transport_vehicle, D("200.00"))      # days 1-2; day 3 beach only
+
+    def test_no_beach_no_change(self):
+        snap, _ = self._quote([(1, 3, self.town)])
+        self.assertEqual(snap.total_transport_vehicle, D("300.00"))
+
+    def test_guests_see_vehicle_days(self):
+        from Itinerary.quote_terms import build_quote_terms
+        _, version = self._quote([(1, 2, self.town), (3, 3, self.beach)])
+        version.client_request.tour_length = 5
+        version.client_request.save()
+        version.refresh_from_db()
+        self.assertTrue(any("for 2 days" in line for line in build_quote_terms(version)["included"]))
+
+
 class ResidencyHelperTests(TestCase):
 
     def test_eac_countries(self):
