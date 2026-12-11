@@ -24,6 +24,7 @@ const EMPTY = {
   totalTravellers: 0,
   vehicleDetails: { vehiclesNeeded: 0, totalDays: 0, dailyRate: 0, totalCost: 0, source: null },
   missing: [],
+  notes: [],
   canSave: true,
 };
 
@@ -83,6 +84,8 @@ function toScreenShape(data, nightsByDay) {
     },
     // Prices that don't exist yet: shown in red, and the quote can't be saved.
     missing: data.missing || [],
+    // Warnings that don't stop saving (e.g. a lodge without a child price): shown in yellow.
+    notes: data.notes || [],
     canSave: data.can_save !== false,
   };
 }

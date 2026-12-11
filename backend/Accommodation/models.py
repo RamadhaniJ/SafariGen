@@ -55,6 +55,17 @@ class Accommodation(models.Model):
         )
     
 
+    # Child sleeping in a room with adults, when the booked rooms have no bed left for them
+    # (Itinerary/pricing.py): % of one person's share of the room price (room price ÷ 2) per night.
+    # Empty = not set yet: the child is free and staff see a warning. 0 = free on purpose.
+    child_sharing_percent = models.DecimalField(
+        "Child sharing a room (% of an adult's share)",
+        max_digits=5, decimal_places=2, blank=True, null=True,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+        help_text="e.g. 50 = a child sharing a room with adults pays 50% of (room price ÷ 2) per night. "
+                  "Only children with no bed left in the booked rooms pay it. 0 = free. Empty = not set yet.",
+    )
+
     concession_fee_adult_non_resident = models.DecimalField(
         max_digits=8,
         decimal_places=2,

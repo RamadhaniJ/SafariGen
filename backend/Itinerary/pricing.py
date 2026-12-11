@@ -754,6 +754,7 @@ class PricingResult:
     price_per_person: Decimal
     breakdown_items: list
     missing: list = field(default_factory=list)   # prices that don't exist -> quote can't be saved
+    notes: list = field(default_factory=list)     # warnings that don't stop saving (e.g. child price not set)
 
 
 class MissingPricesError(ValueError):
@@ -793,6 +794,8 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
     sum_meals = Decimal("0.00")
     breakdown_items = []
     missing = []          # prices the quote needs that nobody has entered
+
+    notes = []
 
     def _missing(kind, day_num, date_display, message, fix):
         missing.append({"kind": kind, "day_number": day_num, "date_display": date_display,
@@ -838,6 +841,7 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
             acc_season = _determine_accommodation_season(accommodation, day_date)
             season_name = acc_season.name if acc_season else "All Year"
 
+            share_room = None    # (capacity, price, room name, meal plan) of the biggest room booked
             for sr in day.rooms:
                 rate_obj = _get_room_rate(sr.room_type, acc_season)
                 if not rate_obj:
@@ -861,6 +865,9 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
                     if hasattr(rate_obj, "get_meal_plan_display")
                     else rate_obj.meal_plan
                 )
+                cap = sr.room_type.capacity or 2
+                if share_room is None or cap > share_room[0]:
+                    share_room = (cap, unit_price, sr.room_type.name, rate_obj.meal_plan)
                 breakdown_items.append({
                     "day_number": day_num,
                     "date_display": date_display,
@@ -873,6 +880,43 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
                     "line_total": line_total,
                     "sort_order": SORT_ORDER_MAP["ACCOMMODATION"],
                 })
+
+            # --- A2. CHILD SHARING A ROOM ---
+            # Room prices are per room. Children fill free beds of the booked rooms first; a child with
+            # no bed left sleeps with adults and pays accommodation.child_sharing_percent of one
+            # person's share (room price ÷ 2) of the biggest room booked, per night. Infants are free.
+            all_adults = sum(bk["adults"] for bk in traveller_buckets.values())
+            all_children = sum(bk["children"] for bk in traveller_buckets.values())
+            if all_children and day.rooms:
+                beds = sum((sr.room_type.capacity or 2) * sr.quantity for sr in day.rooms)
+                sharing = min(all_children, max(0, all_adults + all_children - beds))
+                pct = accommodation.child_sharing_percent
+                if sharing and pct is None:
+                    notes.append({
+                        "kind": "CHILD_PRICE", "day_number": day_num, "date_display": date_display,
+                        "message": f"{accommodation.name}: {sharing} child{'ren' if sharing > 1 else ''} share"
+                                   f"{'' if sharing > 1 else 's'} a room with adults, but this lodge has no child "
+                                   f"price yet, so {'they are' if sharing > 1 else 'the child is'} free in this quote.",
+                        "fix": f"Admin → Lodges & hotels → {accommodation.name} → Children",
+                    })
+                elif sharing and pct > 0 and share_room is not None:
+                    _cap, room_price, room_name, plan = share_room
+                    child_unit = (room_price / Decimal("2") * Decimal(str(pct)) / Decimal("100")).quantize(Decimal("0.01"))
+                    child_total = child_unit * Decimal(sharing) * Decimal(str(nights))
+                    sum_accommodation += child_total
+                    breakdown_items.append({
+                        "day_number": day_num,
+                        "date_display": date_display,
+                        "category": "ACCOMMODATION",
+                        "item_title": f"{accommodation.name} — child sharing ({sharing} child{'ren' if sharing > 1 else ''})",
+                        "item_description": f"{pct.normalize()}% of an adult's share of the {room_name} ({plan}) | "
+                                            f"{nights} night{'s' if nights > 1 else ''}",
+                        "unit_price": child_unit,
+                        "quantity": Decimal(sharing * nights),
+                        "unit_label": "child-night",
+                        "line_total": child_total,
+                        "sort_order": SORT_ORDER_MAP["ACCOMMODATION"],
+                    })
 
             # --- B. CONCESSION (per residency bucket) ---
             if accommodation.park_status == "InsidePark":
@@ -1158,6 +1202,7 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
         price_per_person=price_per_person,
         breakdown_items=breakdown_items,
         missing=missing,
+        notes=notes,
     )
 
 

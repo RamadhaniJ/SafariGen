@@ -526,7 +526,7 @@ export default function SmartPricingBreakdownGlobal({
           </div>
         </div>
 
-        <MissingPricesNotice missing={pricing.missing} />
+        <MissingPricesNotice missing={pricing.missing} notes={pricing.notes} />
 
         {/* ========================================== */}
         {/* 2. COST CATEGORIES GRID                    */}

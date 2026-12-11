@@ -174,6 +174,8 @@ class ItineraryPricePreviewView(APIView):
             # Prices this quote needs that don't exist yet; it can't be saved until they're added.
             "missing": r.missing,
             "can_save": not r.missing,
+            # Warnings that don't stop saving (e.g. a lodge without a child price)
+            "notes": r.notes,
             "lines": [
                 {**item,
                  "unit_price": _money(item["unit_price"]),
