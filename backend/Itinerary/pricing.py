@@ -830,6 +830,8 @@ class PricingResult:
     missing: list = field(default_factory=list)   # prices that don't exist -> quote can't be saved
     notes: list = field(default_factory=list)     # warnings that don't stop saving (e.g. child price not set)
     vehicle_days: int = 0                         # tour days minus beach-only days
+    discount_amount: Decimal = Decimal("0.00")    # off the final price (after commission)
+    discount_label: str = ""
 
 
 class MissingPricesError(ValueError):
@@ -840,7 +842,25 @@ class MissingPricesError(ValueError):
         super().__init__("; ".join(m["message"] for m in missing))
 
 
-def compute_pricing(client_request, days, travellers, tour_start_date, commission_percentage=0):
+def discount_for(discount_type, value, reason, total):
+    """(amount, label) of a quote discount: PERCENT of `total` or a fixed AMOUNT, never more than the total."""
+    value = Decimal(str(value or 0))
+    total = Decimal(str(total or 0))
+    if value <= 0 or total <= 0 or discount_type not in ("PERCENT", "AMOUNT"):
+        return Decimal("0.00"), ""
+    if discount_type == "PERCENT":
+        pct = min(value, Decimal("100"))
+        amount = total * pct / Decimal("100")
+        what = f"{pct.normalize():f}% discount"
+    else:
+        amount = min(value, total)
+        what = "Discount"
+    reason = (reason or "").strip()
+    return amount.quantize(Decimal("0.01")), f"{what} ({reason})" if reason else what
+
+
+def compute_pricing(client_request, days, travellers, tour_start_date, commission_percentage=0, discount=None):
+    """discount: (type, value, reason) — see discount_for(). Taken off after commission."""
     """
     THE price calculation. Reads rates from the database, writes nothing.
 
@@ -1301,6 +1321,8 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
     )
     commission_amount = (subtotal_net * commission_pct) / Decimal("100")
     grand_total = subtotal_net + commission_amount
+    discount_amount, discount_label = discount_for(*(discount or ("", 0, "")), grand_total)
+    grand_total = grand_total - discount_amount
     price_per_person = (
         (grand_total / Decimal(str(total_travellers)))
         if total_travellers > 0 else Decimal("0.00")
@@ -1312,6 +1334,8 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
         vehicles_needed=vehicles_needed,
         total_tour_days=total_tour_days,
         vehicle_days=vehicle_days,
+        discount_amount=discount_amount,
+        discount_label=discount_label,
         vehicle_daily_rate=daily_rate,
         vehicle_rate_source=rate_source,
         sum_accommodation=sum_accommodation,
@@ -1357,6 +1381,7 @@ def calculate_and_save_pricing_snapshot(itinerary_version, commission_percentage
         client_request.travellers.all(),
         client_request.tour_start_date,
         commission_percentage,
+        discount=(itinerary_version.discount_type, itinerary_version.discount_value, itinerary_version.discount_reason),
     )
     sum_accommodation, sum_park_fees, sum_concession = r.sum_accommodation, r.sum_park_fees, r.sum_concession
     vehicle_total, sum_activities, sum_meals = r.vehicle_total, r.sum_activities, r.sum_meals
@@ -1385,6 +1410,8 @@ def calculate_and_save_pricing_snapshot(itinerary_version, commission_percentage
             subtotal_net=subtotal_net,
             commission_percentage=commission_pct,
             commission_amount=commission_amount,
+            discount_amount=r.discount_amount,
+            discount_label=r.discount_label,
             grand_total=grand_total,
             price_per_person=price_per_person,
             generated_by=current_user,

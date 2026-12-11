@@ -8,7 +8,7 @@ import ActivitiesComponentGlobal from "../../Components/Activities";
 
 import { toast } from "react-toastify";
 import api from "../../../Apis/api";
-import useItineraryPricingGlobal from "../Hooks/useItineraryPrice";
+import useItineraryPricingGlobal, { discountPayload } from "../Hooks/useItineraryPrice";
 import SmartPricingBreakdownGlobal from "../BreakDown/PriceBreakDown";
 import MissingPricesNotice, { scrollToMissingPrices } from "../BreakDown/MissingPricesNotice";
 import StayActivities, { activitiesOnDay, activityOffset, replaceDayActivities } from "../StayActivities";
@@ -107,7 +107,13 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
 
   const commissionPercentage = officeCommission === "custom" ? parseFloat(customCommission) || 0 : parseFloat(officeCommission) || 0;
   // Live price from the backend pricing engine (same calculation as Save).
-  const pricing = useItineraryPricingGlobal(dayConfigs, clientInfo, commissionPercentage, clientId);
+  // Discount off the final price, starting from the saved one
+  const [discount, setDiscount] = useState(() => ({
+    type: dataToEdit?.pricing?.discount_type || "",
+    value: Number(dataToEdit?.pricing?.discount_value) > 0 ? String(Number(dataToEdit.pricing.discount_value)) : "",
+    reason: dataToEdit?.pricing?.discount_reason || "",
+  }));
+  const pricing = useItineraryPricingGlobal(dayConfigs, clientInfo, commissionPercentage, clientId, discount);
   const { commissionAmount, grandTotal, perPerson } = pricing;
 
   useEffect(() => {
@@ -322,6 +328,7 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
       })),
       change_summary: "Updated via Edit Itinerary Form",
       commission_percentage: parseFloat(officeCommission === "custom" ? customCommission : officeCommission) || 0,
+      ...discountPayload(discount),
     };
 
     for (const d of payload.days) {
@@ -606,6 +613,17 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
               Net cost before commission <strong className="text-[#25291E] font-bold">${(pricing.subtotal || 0).toFixed(2)}</strong>
             </span>
           </div>
+        {/* Discount and profit: profit = commission − discount (same calculation as saving) */}
+        {pricing.discountAmount > 0 && (
+          <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 relative z-10">
+            <span className="text-[11px] text-[#5E6352]">
+              {pricing.discountLabel || "Discount"} <strong className="text-[#25291E] font-bold">−${pricing.discountAmount.toFixed(2)}</strong>
+            </span>
+            <span className="text-[11px] text-[#5E6352]">
+              Your profit <strong className="text-[#50583A] font-bold">${((pricing.commissionAmount || 0) - pricing.discountAmount).toFixed(2)}</strong>
+            </span>
+          </div>
+        )}
         </div>
 
         {/* Footer Actions */}
@@ -660,6 +678,8 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
           setOfficeCommission={setOfficeCommission}
           customCommission={customCommission}
           setCustomCommission={setCustomCommission}
+          discount={discount}
+          setDiscount={setDiscount}
           onClose={() => setIsPricingModalOpen(false)}
         />
       )}

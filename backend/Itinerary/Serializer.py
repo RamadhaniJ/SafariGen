@@ -105,6 +105,10 @@ class BulkItineraryCreateSerializer(serializers.Serializer):
     commission_percentage = serializers.DecimalField(  # <-- ONGEZA HII
         max_digits=5, decimal_places=2, required=False, default=0
     )
+    # Discount on the quote (% or $ off the final price), with a reason guests see, e.g. "Honeymoon".
+    discount_type = serializers.ChoiceField(choices=["", "PERCENT", "AMOUNT"], required=False, allow_blank=True, default="")
+    discount_value = serializers.DecimalField(max_digits=10, decimal_places=2, required=False, default=0, min_value=0)
+    discount_reason = serializers.CharField(max_length=120, required=False, allow_blank=True, default="")
     change_summary = serializers.CharField(
         required=False,
         allow_blank = True,
@@ -281,6 +285,10 @@ class BulkItineraryCreateSerializer(serializers.Serializer):
             
 
             current_user = getattr(self.context.get("request"), "user", None)
+            new_version.discount_type = validated_data.get("discount_type") or ""
+            new_version.discount_value = validated_data.get("discount_value") or 0
+            new_version.discount_reason = validated_data.get("discount_reason") or ""
+            new_version.save(update_fields=["discount_type", "discount_value", "discount_reason"])
             try:
                 snapshot = calculate_and_save_pricing_snapshot(
                     itinerary_version=new_version,
@@ -932,20 +940,28 @@ class MainItineraryPreviewSerializer(serializers.Serializer):
                    return { 
                        "map_image":request.build_absolute_uri(snapshot.map_image.url),
                        "grand_total": snapshot.grand_total,
-                       "price_per_person": snapshot.price_per_person
-                       
+                       "price_per_person": snapshot.price_per_person,
+                    # Discount already taken off grand_total; guests see it as its own line.
+                    "discount_amount": snapshot.discount_amount,
+                    "discount_label": snapshot.discount_label,
                    } 
 
                return {
                     "map_image":snapshot.map_image.url,
                     "grand_total": snapshot.grand_total,
-                    "price_per_person": snapshot.price_per_person
+                    "price_per_person": snapshot.price_per_person,
+                    # Discount already taken off grand_total; guests see it as its own line.
+                    "discount_amount": snapshot.discount_amount,
+                    "discount_label": snapshot.discount_label,
                } 
 
             else:
                 return {
                     "grand_total": snapshot.grand_total,
-                    "price_per_person": snapshot.price_per_person
+                    "price_per_person": snapshot.price_per_person,
+                    # Discount already taken off grand_total; guests see it as its own line.
+                    "discount_amount": snapshot.discount_amount,
+                    "discount_label": snapshot.discount_label,
                } 
 
         except ItineraryPricingSnapshot.DoesNotExist:
@@ -1006,6 +1022,8 @@ class PricingSnapshotSerializer(serializers.ModelSerializer):
             "subtotal_net",
             "commission_percentage",
             "commission_amount",
+            "discount_amount",
+            "discount_label",
             "grand_total",
             "price_per_person",
             "generated_by",

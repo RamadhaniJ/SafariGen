@@ -177,6 +177,9 @@ class ItineraryPricingSnapshot(models.Model):
         max_digits=12,
         decimal_places=2, default=0.00
     )
+    # Taken off after commission (from the version's discount); grand_total is already net of it.
+    discount_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    discount_label = models.CharField(max_length=160, blank=True, default="")
 
 
 
@@ -435,6 +438,15 @@ class ItineraryVersion(models.Model):
     # Preview & Edit: this quote's own texts and photos (see Itinerary/content_edits.py).
     # Empty = everything picked automatically from the library.
     content_edits = models.JSONField(default=dict, blank=True, help_text="Texts and photos changed in Preview & Edit")
+
+    # Discount off the final price (Itinerary/pricing.py): PERCENT of (subtotal + commission) or a fixed AMOUNT.
+    # Kept on the version so re-pricing keeps it. The reason is shown to guests, e.g. "Honeymoon".
+    discount_type = models.CharField(
+        max_length=10, blank=True, default="",
+        choices=[("", "No discount"), ("PERCENT", "% off"), ("AMOUNT", "$ off")],
+    )
+    discount_value = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    discount_reason = models.CharField(max_length=120, blank=True, default="")
 
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)

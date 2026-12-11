@@ -10,7 +10,7 @@ import OptionalMealComponentGlobal from "../Components/Meals";
 import api from "../../Apis/api";
 import { toast } from 'react-toastify';
 import SmartPricingBreakdownGlobal from "../Itinerary/BreakDown/PriceBreakDown"
-import useItineraryPricingGlobal from "./Hooks/useItineraryPrice";
+import useItineraryPricingGlobal, { discountPayload } from "./Hooks/useItineraryPrice";
 import MissingPricesNotice, { scrollToMissingPrices } from "./BreakDown/MissingPricesNotice";
 import StayActivities, { activitiesOnDay, activityOffset, replaceDayActivities } from "./StayActivities";
 
@@ -57,7 +57,9 @@ export default function ItineraryMainGlobal() {
     : parseFloat(officeCommission) || 0;
 
   // Live price from the backend pricing engine (same calculation as Save).
-  const pricing = useItineraryPricingGlobal(dayConfigs, clientInfo, commissionPercentage, clientId);
+  // Discount off the final price: { type: "PERCENT" | "AMOUNT" | "", value, reason }
+  const [discount, setDiscount] = useState({ type: "", value: "", reason: "" });
+  const pricing = useItineraryPricingGlobal(dayConfigs, clientInfo, commissionPercentage, clientId, discount);
   const { commissionAmount, grandTotal, perPerson } = pricing;
   // ==========================================
   // 1. FETCH INITIAL CLIENT DATA
@@ -353,6 +355,7 @@ export default function ItineraryMainGlobal() {
     const payload = {
       client_id: clientId,
       new_tour_length: totalTourDays,
+      ...discountPayload(discount),
       commission_percentage: finalCommissionPercentage, 
 
       days: enrichedDays.map(d => {
@@ -856,6 +859,17 @@ return (
             Net cost before commission <strong className="text-[#F4F6EC] font-bold">${(pricing.subtotal || 0).toFixed(2)}</strong>
           </span>
         </div>
+        {/* Discount and profit: profit = commission − discount (same calculation as saving) */}
+        {pricing.discountAmount > 0 && (
+          <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 relative z-10">
+            <span className="text-[11px] text-[#F4F6EC]/50">
+              {pricing.discountLabel || "Discount"} <strong className="text-[#F4F6EC] font-bold">−${pricing.discountAmount.toFixed(2)}</strong>
+            </span>
+            <span className="text-[11px] text-[#F4F6EC]/50">
+              Your profit <strong className="text-[#C9D49A] font-bold">${((pricing.commissionAmount || 0) - pricing.discountAmount).toFixed(2)}</strong>
+            </span>
+          </div>
+        )}
       </div>
 
       {/* ==========================================
@@ -951,6 +965,8 @@ return (
           setOfficeCommission={setOfficeCommission}
           customCommission={customCommission}
           setCustomCommission={setCustomCommission}
+          discount={discount}
+          setDiscount={setDiscount}
           onClose={() => setIsPricingModalOpen(false)}
           onSave={handleBulkSave}
         />

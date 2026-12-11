@@ -174,6 +174,8 @@ class ItineraryPricingSnapshotSerializer(serializers.ModelSerializer):
             "subtotal_net",
             "commission_percentage",
             "commission_amount",
+            "discount_amount",
+            "discount_label",
             "grand_total",
             "price_per_person"
         )
@@ -210,9 +212,13 @@ class VersionForEditSerializer(serializers.ModelSerializer):
     def get_pricing(self, obj):
         try:
             snapshot = obj.version_pricing_snapshot
-            return ItineraryPricingSnapshotSerializer(snapshot).data
+            data = dict(ItineraryPricingSnapshotSerializer(snapshot).data)
         except Exception:
             return None
+        # The discount as staff entered it, so the edit screen starts with it.
+        data.update(discount_type=obj.discount_type, discount_value=str(obj.discount_value),
+                    discount_reason=obj.discount_reason)
+        return data
 
 
 
@@ -297,6 +303,10 @@ class EditItinerarySerializer(serializers.Serializer):
     commission_percentage = serializers.DecimalField(
         max_digits=5, decimal_places=2, required=False, default=0
     )
+    # Discount on the quote (% or $ off the final price), with a reason guests see, e.g. "Honeymoon".
+    discount_type = serializers.ChoiceField(choices=["", "PERCENT", "AMOUNT"], required=False, allow_blank=True, default="")
+    discount_value = serializers.DecimalField(max_digits=10, decimal_places=2, required=False, default=0, min_value=0)
+    discount_reason = serializers.CharField(max_length=120, required=False, allow_blank=True, default="")
 
 
     def validate(self, attrs):
@@ -544,6 +554,10 @@ class EditItinerarySerializer(serializers.Serializer):
             # ==========================================
             # HATUA 4: Calculate Pricing Mpya
             # ==========================================
+            new_version.discount_type = validated_data.get("discount_type") or ""
+            new_version.discount_value = validated_data.get("discount_value") or 0
+            new_version.discount_reason = validated_data.get("discount_reason") or ""
+            new_version.save(update_fields=["discount_type", "discount_value", "discount_reason"])
             try:
                 snapshot = calculate_and_save_pricing_snapshot(
                     itinerary_version=new_version,

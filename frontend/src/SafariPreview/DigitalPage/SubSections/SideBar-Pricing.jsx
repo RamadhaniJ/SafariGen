@@ -36,7 +36,7 @@ function Empty({ children }) {
   return <p className="rounded-xl border border-dashed border-stone-200 p-6 text-center text-sm text-stone-500">{children}</p>;
 }
 
-function Overview({ ci, total, perPerson, tourLength, payment, paying }) {
+function Overview({ ci, total, perPerson, tourLength, payment, paying, discount }) {
   const nights = Math.max(tourLength - 1, 0);
   const start = ci?.tour_start_date;
   const end = start && tourLength ? addDays(start, tourLength - 1) : "";
@@ -93,6 +93,12 @@ function Overview({ ci, total, perPerson, tourLength, payment, paying }) {
             <p className="text-lg font-bold text-stone-900">{usd(total)}</p>
           </div>
         </div>
+        {discount?.amount > 0 && (
+          <p className="mt-4 border-t border-stone-200 pt-3 text-center text-sm text-stone-600">
+            {discount.label || "Discount"}: <strong className="text-stone-900">−{usd(discount.amount)}</strong>
+            <span className="text-stone-400"> · already taken off the total</span>
+          </p>
+        )}
         {payment && !payment.full_payment_now && payment.deposit_amount > 0 && (
           <p className="mt-4 border-t border-stone-200 pt-3 text-center text-sm text-stone-600">
             Deposit to confirm: <strong className="text-stone-900">{usd(payment.deposit_amount)}</strong> ({payment.deposit_percent}%)
@@ -213,6 +219,8 @@ export default function PriceBreakdownSideBarSubSection({ safariData, onClose, o
 
   const total = prices?.grand_total || ci?.grand_total || 0;
   const perPerson = prices?.price_per_person || 0;
+  // Discount on this quote (already taken off the total), shown as its own line
+  const discount = { amount: Number(prices?.discount_amount) || 0, label: prices?.discount_label || "" };
   const tourLength = Number(ci?.tour_length) || 0;
 
   return (
@@ -242,7 +250,7 @@ export default function PriceBreakdownSideBarSubSection({ safariData, onClose, o
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 py-6">
-          {tab === "overview" && <Overview ci={ci} total={total} perPerson={perPerson} tourLength={tourLength} payment={terms?.payment} paying={terms?.paying_travellers} />}
+          {tab === "overview" && <Overview ci={ci} total={total} perPerson={perPerson} tourLength={tourLength} payment={terms?.payment} paying={terms?.paying_travellers} discount={discount} />}
           {tab === "included" && <Included terms={terms} />}
           {tab === "payment" && <Payment terms={terms} />}
           {tab === "extras" && <Extras terms={terms} />}

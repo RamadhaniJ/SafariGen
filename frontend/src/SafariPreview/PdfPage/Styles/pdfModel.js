@@ -215,6 +215,9 @@ export function buildPdfModel(safariData) {
     countries: ci.country_visited || "",
     total: Number(prices.grand_total ?? ci.safari_grand_total) || 0,
     perPerson: Number(prices.price_per_person ?? ci.price_per_personal) || 0,
+    // Discount already taken off total; shown under it ("5% discount (Honeymoon) −$55")
+    discount: Number(prices.discount_amount) || 0,
+    discountLabel: prices.discount_label || "Discount",
     mapImage: prices.map_image || "",
     route: routeStops(days),
     startCoords: dayItems[0]?.coords || "",
