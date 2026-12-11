@@ -226,7 +226,7 @@ class FullItineraryTests(PricingTestCase):
 
         make_activity(day2, "Game Drive", is_optional=True, optional_activity_price=50, price_per="PerPersonal")
         make_activity(day2, "Balloon", is_optional=True, optional_activity_price=600, price_per="PerVehicle")
-        make_activity(day2, "Included Walk", is_optional=False, optional_activity_price=99, price_per="PerPersonal")
+        make_activity(day2, "Included Walk", is_optional=False)   # included, no cost: free
         make_activity(day2, "Transfer", transit_fee_included=True, transit_fee=30, transit_fee_per="Pax")
         make_activity(day2, "Crater Transit", transit_fee_included=True, transit_fee=15, transit_fee_per="Vehicle")
         make_meal(day2, "Bush Dinner", is_optional=True, price=45)
@@ -976,8 +976,16 @@ class ActivityAndMealTests(PricingTestCase):
                 make_activity(self.day, is_optional=True, optional_activity_price=10, price_per=per)
                 self.assertEqual(self.total(), expected)
 
-    def test_activity_not_optional_is_free_even_with_a_price(self):
+    def test_included_activity_with_a_price_is_charged(self):
+        # Changed on purpose: included activities can now carry a cost (flights, transfers, guide fees).
+        # It used to be ignored. 8 paying travellers x 500 = 4000.
         make_activity(self.day, is_optional=False, optional_activity_price=500, price_per="PerPersonal")
+        self.assertEqual(self.total(), D("4000.00"))
+        line = self.items(self.price(self.version), "ACTIVITY")[0]
+        self.assertNotIn("Optional", line.item_title)
+
+    def test_included_activity_without_a_price_is_free(self):
+        make_activity(self.day, is_optional=False, optional_activity_price=None)
         self.assertEqual(self.total(), D("0.00"))
 
     def test_optional_activity_without_price_is_free(self):

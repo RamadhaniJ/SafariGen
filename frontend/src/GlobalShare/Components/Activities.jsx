@@ -278,8 +278,9 @@ export default function ActivitiesComponentGlobal({
       transit_fee: includeTransitFee ? parseFloat(transitFee || 0) : null,
       transit_fee_per: includeTransitFee ? transitFeePer : null,
       is_optional: isOptional,
-      optional_activity_price: isOptional ? parseFloat(optionalPrice || 0) : null,
-      price_per: isOptional ? pricePer : null,
+      // Included activities can carry a price too (flights, transfers, guide fees); empty = free.
+      optional_activity_price: isOptional || parseFloat(optionalPrice || 0) > 0 ? parseFloat(optionalPrice || 0) : null,
+      price_per: isOptional || parseFloat(optionalPrice || 0) > 0 ? pricePer : null,
     };
 
     let updatedList;
@@ -579,8 +580,29 @@ export default function ActivitiesComponentGlobal({
                   </select>
                 </div>
               ) : (
-                <div className="text-[11px] font-semibold text-[#1E5A3B] py-2.5 px-3 flex items-center gap-2 bg-[#E3F1E8] border border-[#1E5A3B]/20">
-                  <Check className="w-3.5 h-3.5" /> Included in base itinerary
+                <div className="space-y-1.5">
+                  <div className="text-[11px] font-semibold text-[#1E5A3B] py-2 px-3 flex items-center gap-2 bg-[#E3F1E8] border border-[#1E5A3B]/20">
+                    <Check className="w-3.5 h-3.5" /> Included in base itinerary
+                  </div>
+                  {/* Cost to include in the price (e.g. a flight or transfer); empty = free. Not shown to guests. */}
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="number"
+                      placeholder="Cost ($), empty = free"
+                      value={optionalPrice}
+                      onChange={(e) => setOptionalPrice(e.target.value)}
+                      className="w-1/2 bg-white border border-[#DDE2CC] px-3 py-2 text-sm font-mono focus:outline-none focus:border-[#50583A]"
+                    />
+                    <select
+                      value={pricePer}
+                      onChange={(e) => setPricePer(e.target.value)}
+                      className="w-1/2 bg-white border border-[#DDE2CC] px-2 py-2 text-sm font-semibold focus:outline-none focus:border-[#50583A]"
+                    >
+                      <option value="PerPersonal">Per Person</option>
+                      <option value="PerGroup">Per Group</option>
+                      <option value="PerVehicle">Per Vehicle</option>
+                    </select>
+                  </div>
                 </div>
               )}
             </div>
@@ -659,11 +681,11 @@ export default function ActivitiesComponentGlobal({
                             <span className="truncate">{act.main_location_name || "Location set"}</span>
                           )}
                         </div>
-                        {(act.transit_fee_included || act.is_optional) && (
+                        {(act.transit_fee_included || Number(act.optional_activity_price) > 0) && (
                           <div className="text-[10px] font-mono font-semibold text-[#1E5A3B] bg-[#E3F1E8] border border-[#1E5A3B]/15 px-2 py-1 inline-flex flex-wrap items-center gap-1">
                             {act.transit_fee_included && `Transit: $${act.transit_fee}/${act.transit_fee_per}`}
-                            {act.transit_fee_included && act.is_optional && <span className="text-[#1E5A3B]/40">|</span>}
-                            {act.is_optional && `Optional: $${act.optional_activity_price}/${act.price_per}`}
+                            {act.transit_fee_included && Number(act.optional_activity_price) > 0 && <span className="text-[#1E5A3B]/40">|</span>}
+                            {Number(act.optional_activity_price) > 0 && `${act.is_optional ? "Optional" : "Included"}: $${act.optional_activity_price}/${act.price_per}`}
                           </div>
                         )}
                       </div>

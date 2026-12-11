@@ -1179,8 +1179,9 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
         for act in day.activities:
             act_title = act.activity_type.title if act.activity_type else "Activity"
 
-            # Optional activity — WITH price_per multiplier
-            if act.is_optional and act.optional_activity_price:
+            # Priced activity — optional ones, and included ones with a price (flights, transfers, guide…).
+            # Included activities without a price stay free. WITH price_per multiplier.
+            if act.optional_activity_price:
                 line_total, per_desc = _compute_activity_line_total(
                     act, total_travellers, vehicles_needed
                 )
@@ -1189,7 +1190,7 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
                     breakdown_items.append({
                         "day_number": day_num, "date_display": date_display,
                         "category": "ACTIVITY",
-                        "item_title": f"{act_title} (Optional)",
+                        "item_title": f"{act_title} (Optional)" if act.is_optional else act_title,
                         "item_description": f"{act.get_moment_display() if hasattr(act, 'get_moment_display') else act.moment} | {per_desc}",
                         "unit_price": Decimal(str(act.optional_activity_price)),
                         "quantity": Decimal(str(int(line_total / Decimal(str(act.optional_activity_price))))) if act.optional_activity_price else Decimal("1"),

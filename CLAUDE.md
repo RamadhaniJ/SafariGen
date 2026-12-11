@@ -308,9 +308,9 @@ Called when an itinerary is created (`Itinerary/Serializer.py`) or edited
      already include VAT) × that stay's park + rescue fees, as its own `PARK_FEE` line
      ("… — VAT on park & rescue fees (18%)"), counted in park fees. The fees tab shows each fee with VAT.
      Test destinations in `Itinerary/tests.py` default to 0% so older pins stay before-VAT.
-   - **D. Activities.** Optional activity with a price: price × travellers
-     (PerPersonal), × vehicles (PerVehicle), or × 1 (PerGroup or empty).
-     Non-optional activities are free. Transit fee (if `transit_fee_included`):
+   - **D. Activities.** Activity with a price (`optional_activity_price`, optional or included): price × travellers
+     (PerPersonal), × vehicles (PerVehicle), or × 1 (PerGroup or empty). Included activities can carry a cost
+     (flights, transfers, guide fees; the builder's "Cost ($)" box), not shown to guests; without one they're free. Transit fee (if `transit_fee_included`):
      fee × travellers (Pax or empty), × vehicles (Vehicle), × 1 (Group).
      Not multiplied by nights. **Fee per vehicle** on the activity type (`ActivityType.vehicle_fee` +
      `vehicle_fee_label`, e.g. "Ngorongoro Crater Floor Game Drive" → $295 "Crater service fee", VAT included):
