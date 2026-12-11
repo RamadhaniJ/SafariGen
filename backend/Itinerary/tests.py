@@ -657,6 +657,81 @@ class RescueFeePerTripTests(PricingTestCase):
         self.assertEqual(snap.total_park_fees, D("370.00"))         # park 70 x 5 nights + rescue 20
 
 
+class SeasonYearTests(PricingTestCase):
+    """Seasons can carry a year (issue 5): a season for the tour's year wins over an every-year one,
+    so 2026 and 2027 rates live side by side. Empty year = every year (as before)."""
+
+    def setUp(self):
+        super().setUp()
+        ConfigurationData.objects.create(vehicle_rent_pricing=D("0.01"))
+        self.acc = make_accommodation("Camp")
+
+    def _room(self, start, room):
+        version = make_version(make_client_request(start=start, travellers=[("ADULT", 2, False)]))
+        make_day(version, 1, 1, None, self.acc, rooms=[(room, 1)])
+        return self.price(version).total_accommodation
+
+    def _season(self, name, start, end, year=None):
+        s = make_acc_season(self.acc, name, start, end)
+        s.year = year
+        s.save()
+        return s
+
+    def test_dated_season_wins_for_its_year_only(self):
+        high = self._season("High", (1, 7), (31, 10))               # every year
+        high27 = self._season("High", (1, 7), (31, 10), 2027)
+        room = make_room(self.acc, "Tent", [(high, D("400")), (high27, D("450"))])
+        self.assertEqual(self._room(date(2026, 7, 10), room), D("400.00"))
+        self.assertEqual(self._room(date(2027, 7, 10), room), D("450.00"))
+        self.assertEqual(self._room(date(2028, 7, 10), room), D("400.00"))
+
+    def test_two_dated_years_side_by_side(self):
+        h26 = self._season("High", (1, 7), (31, 10), 2026)
+        h27 = self._season("High", (1, 7), (31, 10), 2027)
+        room = make_room(self.acc, "Tent", [(h26, D("400")), (h27, D("450"))])
+        self.assertEqual(self._room(date(2026, 8, 1), room), D("400.00"))
+        self.assertEqual(self._room(date(2027, 8, 1), room), D("450.00"))
+        # 2028 has no season and no all-year price: missing, never guessed
+        version = make_version(make_client_request(start=date(2028, 8, 1), travellers=[("ADULT", 2, False)]))
+        make_day(version, 1, 1, None, self.acc, rooms=[(room, 1)])
+        with self.assertRaises(MissingPricesError):
+            self.price(version)
+
+    def test_new_year_season_belongs_to_the_year_it_starts(self):
+        xmas = self._season("Festive", (20, 12), (5, 1), 2026)
+        room = make_room(self.acc, "Tent", [(xmas, D("600")), (None, D("300"))])
+        self.assertEqual(self._room(date(2026, 12, 24), room), D("600.00"))
+        self.assertEqual(self._room(date(2027, 1, 3), room), D("600.00"))
+        self.assertEqual(self._room(date(2026, 1, 3), room), D("300.00"))   # Jan 2026 = the 2025 festive season
+        self.assertEqual(self._room(date(2027, 12, 24), room), D("300.00"))
+
+    def test_park_fees_by_year(self):
+        park = make_destination("Serengeti", "Park")
+        every = make_dest_season(park, "High", (1, 6), (31, 10))
+        y27 = make_dest_season(park, "High", (1, 6), (31, 10)); y27.year = 2027; y27.save()
+        make_fee(park, every, "ParkFee", "NON_RESIDENT", D("70"), D("20"))
+        make_fee(park, y27, "ParkFee", "NON_RESIDENT", D("80"), D("25"))
+        def fees(start):
+            v = make_version(make_client_request(country="Germany", start=start, travellers=[("ADULT", 1, False)]))
+            make_day(v, 1, 1, park)
+            return self.price(v).total_park_fees
+        self.assertEqual(fees(date(2026, 7, 1)), D("70.00"))
+        self.assertEqual(fees(date(2027, 7, 1)), D("80.00"))
+
+    def test_all_year_fee_by_year(self):
+        park = make_destination("Tarangire", "Park")
+        every = make_dest_season(park, "ALL_YEAR")
+        y27 = make_dest_season(park, "ALL_YEAR"); y27.year = 2027; y27.save()
+        make_fee(park, every, "ParkFee", "NON_RESIDENT", D("50"), D("15"))
+        make_fee(park, y27, "ParkFee", "NON_RESIDENT", D("60"), D("15"))
+        def fees(start):
+            v = make_version(make_client_request(country="Germany", start=start, travellers=[("ADULT", 1, False)]))
+            make_day(v, 1, 1, park)
+            return self.price(v).total_park_fees
+        self.assertEqual(fees(date(2026, 3, 1)), D("50.00"))
+        self.assertEqual(fees(date(2027, 3, 1)), D("60.00"))
+
+
 class ResidencyHelperTests(TestCase):
 
     def test_eac_countries(self):

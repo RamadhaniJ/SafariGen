@@ -21,8 +21,9 @@ from Accommodation.models import (
 def season_dates(obj):
     """'1 Jun – 31 Oct' instead of raw day/month numbers."""
     try:
-        return (f"{obj.start_day} {calendar.month_abbr[obj.start_month]} – "
-                f"{obj.end_day} {calendar.month_abbr[obj.end_month]}")
+        label = (f"{obj.start_day} {calendar.month_abbr[obj.start_month]} – "
+                 f"{obj.end_day} {calendar.month_abbr[obj.end_month]}")
+        return f"{label} {obj.year}" if getattr(obj, "year", None) else label
     except (TypeError, IndexError):
         return "All year"
 
@@ -32,7 +33,7 @@ def season_dates(obj):
 class SeasonInline(TabularInline):
     model = AccommodationSeason
     extra = 0
-    fields = ["name", "start_day", "start_month", "end_day", "end_month"]
+    fields = ["name", "start_day", "start_month", "end_day", "end_month", "year"]
     verbose_name = "Season"
     verbose_name_plural = "Seasons"
     tab = True

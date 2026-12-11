@@ -48,38 +48,11 @@ class DestinationListSerializer(serializers.ModelSerializer):
                       return None
 
     def _determine_season(self, tour_date, destination):
+          # Same year-aware matching as the pricing engine (Itinerary/season_match.py).
+          from Itinerary.season_match import pick_season
           if not tour_date:
                 return None
-
-          t_month = tour_date.month
-          t_day = tour_date.day
-          tour_md = (t_month, t_day)
-
-
-
-          expected_season = DestinationSeason.objects.filter(
-                destination=destination
-                )
-
-          for season in expected_season:
-                if None in (season.start_month, season.start_day, season.end_month, season.end_day):
-                      continue
-
-                
-                start_md = (season.start_month, season.start_day)
-                end_md = (season.end_month, season.end_day)
-
-                if start_md <= end_md:
-                      if start_md <= tour_md <= end_md:
-                            return season
-                else:
-                      if tour_md >= start_md or tour_md <= end_md:
-                            return season
-
-          return None
-
-
-          
+          return pick_season(DestinationSeason.objects.filter(destination=destination), tour_date)
 
 
     def _calculate_fee_by_category(self, destination, category):

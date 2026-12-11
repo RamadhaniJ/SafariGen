@@ -25,8 +25,9 @@ def _short_plan(label):
 
 
 def season_label(season):
-    return (f"{season.start_day} {calendar.month_abbr[season.start_month]} – "
-            f"{season.end_day} {calendar.month_abbr[season.end_month]}")
+    label = (f"{season.start_day} {calendar.month_abbr[season.start_month]} – "
+             f"{season.end_day} {calendar.month_abbr[season.end_month]}")
+    return f"{label} {season.year}" if getattr(season, "year", None) else label
 
 
 def _covers(season, md):
@@ -52,10 +53,37 @@ def uncovered_ranges(seasons):
     return [fmt(a) if a == b else f"{fmt(a)} – {fmt(b)}" for a, b in ranges]
 
 
+def uncovered_by_year(seasons, today=None):
+    """Gaps when some seasons have a year: per year from this year on, the dates that neither a season
+    for that year nor an every-year season covers, e.g. ['2027: 1 Jun – 31 Dec'].
+    Without any dated season it's the plain every-year check (uncovered_ranges)."""
+    years = sorted({s.year for s in seasons if getattr(s, "year", None)})
+    if not years:
+        return uncovered_ranges(seasons)
+    from Itinerary.season_match import pick_season
+    this_year = (today or date.today()).year
+    out = []
+    for y in [y for y in years if y >= this_year]:
+        ranges, start, day = [], None, date(y, 1, 1)
+        while day.year == y:
+            covered = pick_season(seasons, day) is not None
+            if not covered and start is None:
+                start = day
+            if covered and start is not None:
+                ranges.append((start, day - timedelta(days=1)))
+                start = None
+            day += timedelta(days=1)
+        if start is not None:
+            ranges.append((start, date(y, 12, 31)))
+        fmt = lambda d: f"{d.day} {calendar.month_abbr[d.month]}"
+        out += [f"{y}: " + (fmt(a) if a == b else f"{fmt(a)} – {fmt(b)}") for a, b in ranges]
+    return out
+
+
 def build_grid(accommodation, show_all_plans=False, posted=None):
     """posted: submitted values to show again when saving failed."""
     seasons = sorted(AccommodationSeason.objects.filter(accommodation=accommodation),
-                     key=lambda s: (s.start_month, s.start_day))
+                     key=lambda s: (s.year or 0, s.start_month, s.start_day))
     room_types = list(accommodation.room_type.all().order_by("id"))
     rates = list(RoomRate.objects.filter(room_type__accommodation=accommodation))
 
@@ -69,7 +97,7 @@ def build_grid(accommodation, show_all_plans=False, posted=None):
     columns = [{"key": s.id, "name": s.name, "dates": season_label(s)} for s in seasons]
     columns.append({"key": ALL_YEAR, "name": "All year", "dates": "used when no season matches"})
 
-    gaps = uncovered_ranges(seasons)
+    gaps = uncovered_by_year(seasons)
     rows, missing = [], []
     for rt in room_types:
         has_all_year = any((rt.id, c, ALL_YEAR) in by_cell for c, _ in MEAL_PLANS)

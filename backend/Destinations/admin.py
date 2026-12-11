@@ -16,8 +16,9 @@ def season_dates(obj):
     if None in (obj.start_day, obj.start_month, obj.end_day, obj.end_month):
         return "All year"
     try:
-        return (f"{obj.start_day} {calendar.month_abbr[obj.start_month]} – "
-                f"{obj.end_day} {calendar.month_abbr[obj.end_month]}")
+        label = (f"{obj.start_day} {calendar.month_abbr[obj.start_month]} – "
+                 f"{obj.end_day} {calendar.month_abbr[obj.end_month]}")
+        return f"{label} {obj.year}" if obj.year else label
     except IndexError:
         return "Invalid dates"
 
@@ -25,7 +26,7 @@ def season_dates(obj):
 class DestinationSeasonInline(TabularInline):
     model = DestinationSeason
     extra = 0
-    fields = ["season_name", "start_day", "start_month", "end_day", "end_month"]
+    fields = ["season_name", "start_day", "start_month", "end_day", "end_month", "year"]
     verbose_name_plural = "Seasons"
     tab = True
 
