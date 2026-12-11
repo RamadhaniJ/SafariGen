@@ -38,6 +38,18 @@ class ActivityType(models.Model):
         default=False,
          help_text= "To trigger (From via end): eg. Transfer From Arusha, via Karatu To Manyara"
         )
+    # A fee charged per vehicle every time this activity is on a day, included or optional
+    # (Itinerary/pricing.py), e.g. Ngorongoro's crater service fee on the crater game drive.
+    # Counted in park fees, without the park VAT. Empty/0 = no fee.
+    vehicle_fee = models.DecimalField(
+        "Fee per vehicle", max_digits=10, decimal_places=2, blank=True, null=True,
+        help_text="Charged per vehicle each time this activity is in a quote (included or optional), "
+                  "e.g. 295 for Ngorongoro's crater service fee. Empty = no fee.",
+    )
+    vehicle_fee_label = models.CharField(
+        "Fee name", max_length=80, blank=True, default="",
+        help_text="Shown on the quote, e.g. \"Crater service fee\".",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

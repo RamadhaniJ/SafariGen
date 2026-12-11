@@ -306,7 +306,10 @@ Called when an itinerary is created (`Itinerary/Serializer.py`) or edited
      (PerPersonal), × vehicles (PerVehicle), or × 1 (PerGroup or empty).
      Non-optional activities are free. Transit fee (if `transit_fee_included`):
      fee × travellers (Pax or empty), × vehicles (Vehicle), × 1 (Group).
-     Not multiplied by nights.
+     Not multiplied by nights. **Fee per vehicle** on the activity type (`ActivityType.vehicle_fee` +
+     `vehicle_fee_label`, e.g. "Ngorongoro Crater Floor Game Drive" → $295 "Crater service fee", VAT included):
+     fee × vehicles each time the activity is on a day, included or optional, as a `PARK_FEE` line counted in park
+     fees without the park VAT; guests see "Crater service fee (per vehicle)" under Included (`quote_terms.py`).
    - **E. Optional meals.** If `is_optional` and priced: price × paying travellers.
      Not multiplied by nights.
 6. **Vehicle.** Daily rate from `vehicle_daily_rate_for()`: the company's

@@ -792,6 +792,47 @@ class ChildSharingTests(PricingTestCase):
         self.assertIn("no child price", r.notes[0]["message"])
 
 
+class ActivityVehicleFeeTests(PricingTestCase):
+    """ActivityType.vehicle_fee (e.g. crater service fee): per vehicle, included or optional, in park fees, no VAT."""
+
+    def setUp(self):
+        super().setUp()
+        ConfigurationData.objects.create(vehicle_rent_pricing=D("0.01"))
+        self.crater = make_destination("Ngorongoro", "Park", vat=D("18"))
+        make_fee(self.crater, make_dest_season(self.crater, "ALL_YEAR"), "ParkFee", "NON_RESIDENT", D("10"), D("5"))
+
+    def _quote(self, people, optional=False, fee=D("295")):
+        version = make_version(make_client_request(start=date(2026, 8, 1), travellers=[("ADULT", people, False)]))
+        day = make_day(version, 1, 1, self.crater)
+        act = make_activity(day, "Crater Floor Game Drive", is_optional=optional)
+        act.activity_type.vehicle_fee = fee
+        act.activity_type.vehicle_fee_label = "Crater service fee"
+        act.activity_type.save()
+        return self.price(version)
+
+    def test_charged_per_vehicle_without_vat(self):
+        snap = self._quote(7)                      # 7 people -> 2 vehicles
+        lines = [i for i in self.items(snap, "PARK_FEE") if "Crater service fee" in i.item_title]
+        self.assertEqual(len(lines), 1)
+        self.assertEqual((lines[0].quantity, lines[0].line_total), (D("2"), D("590.00")))
+        # park fee 7 x 10 = 70 + 18% VAT 12.60; crater fee 590 with no VAT on it
+        self.assertEqual(snap.total_park_fees, D("672.60"))
+
+    def test_also_charged_when_optional(self):
+        snap = self._quote(2, optional=True)
+        self.assertEqual(snap.total_park_fees, D("318.60"))   # 20 + 3.60 VAT + 295
+
+    def test_no_fee_no_line(self):
+        snap = self._quote(2, fee=None)
+        self.assertEqual(snap.total_park_fees, D("23.60"))
+
+    def test_listed_as_included_for_guests(self):
+        from Itinerary.quote_terms import build_quote_terms
+        snap = self._quote(2)
+        version = snap.version
+        self.assertIn("Crater service fee (per vehicle)", build_quote_terms(version)["included"])
+
+
 class ResidencyHelperTests(TestCase):
 
     def test_eac_countries(self):

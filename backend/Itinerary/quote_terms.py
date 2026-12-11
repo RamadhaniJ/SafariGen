@@ -100,6 +100,15 @@ def _included_from_quote(days, vehicles, tour_days):
         out.append("Mountain rescue fees" + vat)
     if any(d.accommodation_id and d.accommodation.park_status == "InsidePark" for d in days):
         out.append("Concession fees for lodges inside the parks")
+    # Fees per vehicle on activity types (e.g. Ngorongoro's crater service fee): ActivityType.vehicle_fee
+    vfees = OrderedDict()
+    for d in days:
+        for a in d.day_activities.all():
+            t = a.activity_type
+            if t and (t.vehicle_fee or 0) > 0:
+                vfees[(t.vehicle_fee_label or "").strip() or f"{t.title} fee"] = True
+    for label in vfees:
+        out.append(f"{label} (per vehicle)")
 
     if tour_days:
         out.append(f"{_plural(vehicles, 'private safari vehicle')} for {_plural(tour_days, 'day')}")
