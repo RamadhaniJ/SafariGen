@@ -7,9 +7,16 @@ from Activities.models import Activity, ActivityLocation, ActivityType
 
 @admin.register(ActivityType)
 class AdminActivityType(ModelAdmin):
-    list_display = ["title", "transport_label"]
+    list_display = ["title", "transport_label", "vehicle_fee_display"]
     list_filter = ["involve_transport"]
     search_fields = ["title"]
+    fields = ["title", "involve_transport", "vehicle_fee", "vehicle_fee_label"]
+
+    @display(description="Fee per vehicle")
+    def vehicle_fee_display(self, obj):
+        if not obj.vehicle_fee:
+            return "—"
+        return f"${obj.vehicle_fee:,.2f}" + (f" ({obj.vehicle_fee_label})" if obj.vehicle_fee_label else "")
 
     @display(description="Kind", label={"Transfer (from → to)": "info", "Activity": "success"})
     def transport_label(self, obj):

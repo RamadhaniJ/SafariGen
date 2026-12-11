@@ -1097,6 +1097,26 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
                         "sort_order": SORT_ORDER_MAP["ACTIVITY"],
                     })
 
+            # Fee per vehicle on the activity type (e.g. Ngorongoro crater service fee), charged
+            # whether the activity is included or optional. Counted in park fees, no park VAT.
+            vfee = getattr(act.activity_type, "vehicle_fee", None) if act.activity_type else None
+            if vfee and Decimal(str(vfee)) > 0:
+                vfee = Decimal(str(vfee))
+                fee_total = vfee * Decimal(vehicles_needed)
+                sum_park_fees += fee_total
+                label = (act.activity_type.vehicle_fee_label or "").strip() or "Fee per vehicle"
+                breakdown_items.append({
+                    "day_number": day_num, "date_display": date_display,
+                    "category": "PARK_FEE",
+                    "item_title": f"{act_title} — {label}",
+                    "item_description": f"per vehicle | {vehicles_needed} vehicle{'s' if vehicles_needed > 1 else ''}",
+                    "unit_price": vfee,
+                    "quantity": Decimal(vehicles_needed),
+                    "unit_label": "vehicle",
+                    "line_total": fee_total,
+                    "sort_order": SORT_ORDER_MAP["PARK_FEE"],
+                })
+
             # Transit — WITH transit_fee_per multiplier
             if act.transit_fee_included and act.transit_fee:
                 line_total, per_desc = _compute_transit_line_total(
