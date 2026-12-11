@@ -80,12 +80,14 @@ def uncovered_by_year(seasons, today=None):
     return out
 
 
-def build_grid(accommodation, show_all_plans=False, posted=None):
-    """posted: submitted values to show again when saving failed."""
+def build_grid(accommodation, show_all_plans=False, posted=None, residents=False):
+    """posted: submitted values to show again when saving failed.
+    residents: show the resident prices (RoomRate.for_residents) instead of the normal ones. They're optional,
+    so gaps are only listed for the normal prices."""
     seasons = sorted(AccommodationSeason.objects.filter(accommodation=accommodation),
                      key=lambda s: (s.year or 0, s.start_month, s.start_day))
     room_types = list(accommodation.room_type.all().order_by("id"))
-    rates = list(RoomRate.objects.filter(room_type__accommodation=accommodation))
+    rates = list(RoomRate.objects.filter(room_type__accommodation=accommodation, for_residents=residents))
 
     by_cell = {}
     for r in rates:
@@ -123,13 +125,15 @@ def build_grid(accommodation, show_all_plans=False, posted=None):
             missing.append(f"{rt.name}: no season covers {', '.join(gaps)} and there's no all-year price")
     if not room_types:
         missing.append("This lodge has no room types yet — add them in the Room types tab first.")
+    if residents:
+        missing = []          # resident prices are optional: the normal price is used where one is empty
 
     return {"columns": columns, "rows": rows, "plans": plans, "missing": missing,
             "uncovered": gaps, "show_all_plans": show_all_plans or not used_plans,
-            "has_rooms": bool(room_types)}
+            "has_rooms": bool(room_types), "residents": residents}
 
 
-def save_grid(accommodation, post):
+def save_grid(accommodation, post, residents=False):
     """Apply submitted cells. Returns (errors, counts). Saves nothing if any cell is invalid."""
     room_ids = set(accommodation.room_type.values_list("id", flat=True))
     season_ids = set(AccommodationSeason.objects.filter(accommodation=accommodation).values_list("id", flat=True))
@@ -167,13 +171,15 @@ def save_grid(accommodation, post):
 
     with transaction.atomic():
         for rt_id, plan, season_id, price in cells:
-            existing = RoomRate.objects.filter(room_type_id=rt_id, meal_plan=plan, season_id=season_id).first()
+            existing = RoomRate.objects.filter(room_type_id=rt_id, meal_plan=plan, season_id=season_id,
+                                               for_residents=residents).first()
             if price is None:
                 if existing:
                     existing.delete()
                     counts["removed"] += 1
             elif existing is None:
-                RoomRate.objects.create(room_type_id=rt_id, meal_plan=plan, season_id=season_id, price_per_night=price)
+                RoomRate.objects.create(room_type_id=rt_id, meal_plan=plan, season_id=season_id, price_per_night=price,
+                                        for_residents=residents)
                 counts["added"] += 1
             elif existing.price_per_night != price:
                 existing.price_per_night = price

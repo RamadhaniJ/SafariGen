@@ -833,6 +833,63 @@ class ActivityVehicleFeeTests(PricingTestCase):
         self.assertIn("Crater service fee (per vehicle)", build_quote_terms(version)["included"])
 
 
+class MealPlanResidentLevyTests(PricingTestCase):
+    """The room price follows the day's meals (BB/HB/FB), residents get resident prices only when all are,
+    and a lodge levy is per adult and child per night."""
+
+    def setUp(self):
+        super().setUp()
+        ConfigurationData.objects.create(vehicle_rent_pricing=D("0.01"))
+        self.acc = make_accommodation("Lodge")
+        self.room = AccommodationRoomType.objects.create(accommodation=self.acc, name="Double", capacity=2)
+        for plan, price in (("BB", "100"), ("HB", "150"), ("FB", "200")):
+            RoomRate.objects.create(room_type=self.room, meal_plan=plan, price_per_night=D(price))
+
+    def _quote(self, meals="Breakfast, Lunch, Dinner", travellers=(("ADULT", 2, False),), country="Germany"):
+        version = make_version(make_client_request(country=country, start=date(2026, 8, 1), travellers=list(travellers)))
+        day = make_day(version, 1, 1, None, self.acc, rooms=[(self.room, 1)])
+        day.included_meals = meals
+        day.save()
+        return self.price(version)
+
+    def test_meal_plan_follows_the_days_meals(self):
+        self.assertEqual(self._quote("Breakfast").total_accommodation, D("100.00"))
+        self.assertEqual(self._quote("Breakfast, Dinner").total_accommodation, D("150.00"))
+        self.assertEqual(self._quote("Lunch, Dinner, Breakfast").total_accommodation, D("200.00"))
+        self.assertEqual(self._quote("Dinner").total_accommodation, D("150.00"))     # cheapest plan with dinner
+        self.assertEqual(self._quote("").total_accommodation, D("100.00"))
+
+    def test_single_plan_is_used_whatever_the_meals(self):
+        other = AccommodationRoomType.objects.create(accommodation=self.acc, name="Tent", capacity=2)
+        RoomRate.objects.create(room_type=other, meal_plan="BB", price_per_night=D("80"))
+        version = make_version(make_client_request(start=date(2026, 8, 1), travellers=[("ADULT", 2, False)]))
+        day = make_day(version, 1, 1, None, self.acc, rooms=[(other, 1)])
+        day.included_meals = "Breakfast, Lunch, Dinner"; day.save()
+        self.assertEqual(self.price(version).total_accommodation, D("80.00"))
+
+    def test_resident_price_only_when_all_are_residents(self):
+        RoomRate.objects.create(room_type=self.room, meal_plan="FB", price_per_night=D("120"), for_residents=True)
+        self.assertEqual(self._quote(travellers=[("ADULT", 2, True)]).total_accommodation, D("120.00"))
+        self.assertEqual(self._quote(country="Kenya").total_accommodation, D("120.00"))     # EAC
+        mixed = self._quote(travellers=[("ADULT", 1, True), ("ADULT", 1, False)])
+        self.assertEqual(mixed.total_accommodation, D("200.00"))
+        self.assertEqual(self._quote().total_accommodation, D("200.00"))
+
+    def test_resident_without_a_resident_price_pays_the_normal_one(self):
+        self.assertEqual(self._quote(travellers=[("ADULT", 2, True)]).total_accommodation, D("200.00"))
+
+    def test_levy_per_adult_and_child_per_night(self):
+        self.acc.levy_per_person_night = D("3.50"); self.acc.levy_label = "Tourism levy"; self.acc.save()
+        version = make_version(make_client_request(start=date(2026, 8, 1),
+                                                   travellers=[("ADULT", 2, False), ("CHILD", 1, False), ("INFANT", 1, False)]))
+        day = make_day(version, 1, 2, None, self.acc, rooms=[(self.room, 2)])
+        day.included_meals = "Breakfast"; day.save()
+        snap = self.price(version)
+        line = [i for i in self.items(snap, "ACCOMMODATION") if "Tourism levy" in i.item_title][0]
+        self.assertEqual((line.quantity, line.line_total), (D("6"), D("21.00")))   # 3 paying x 2 nights x 3.50
+        self.assertEqual(snap.total_accommodation, D("421.00"))                    # 2 rooms x 2 nights x 100 + 21
+
+
 class ResidencyHelperTests(TestCase):
 
     def test_eac_countries(self):

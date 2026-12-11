@@ -283,6 +283,12 @@ Called when an itinerary is created (`Itinerary/Serializer.py`) or edited
      (season empty). If there's none of those either, the price is **missing**: the quote
      can't be saved until it's added (it used to use any rate, issue 4).
      Line = price per night × rooms × nights. The whole stay uses the first night's season.
+     **Meal plan**: rooms in a quote have no meal plan; when a room has several prices for the season, the engine
+     takes the cheapest plan that includes every meal of the day (`included_meals`: breakfast = BB, + dinner = HB,
+     all three = FB/AI; `_pick_plan`). One plan only = that one. **Resident prices** (`RoomRate.for_residents`, the
+     price grid's "Resident prices" view) are used only when every paying traveller is RESIDENT/EAC, else the
+     normal price. **Levy** (`Accommodation.levy_per_person_night` + `levy_label`, lodge → Taxes & levies):
+     × (adults + children) × nights, an ACCOMMODATION line.
    - **A2. Child sharing a room.** Room prices are per room. Children fill free beds of the booked rooms
      first (beds = room capacity × rooms, capacity empty = 2); each child with no bed left pays the lodge's
      `Accommodation.child_sharing_percent` of one person's share (room price ÷ 2) of the biggest room booked,

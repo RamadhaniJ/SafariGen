@@ -174,7 +174,7 @@ class AccommodationSerializer(serializers.ModelSerializer):
 
         result = []
         for room in room_types:
-            rates_qs = room.rates.all()
+            rates_qs = room.rates.filter(for_residents=False)   # hint only; the quote picks the real price
 
             if active_season:
                 matched_rate = rates_qs.filter(season = active_season).first() or rates_qs.filter(season__isnull=True).first()
