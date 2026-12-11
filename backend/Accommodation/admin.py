@@ -88,6 +88,10 @@ class AdminAccommodation(ModelAdmin):
                        ("concession_fee_adult_resident", "concession_fee_child_resident")],
             "description": "Concession fees are charged per person per night when the lodge is inside a park.",
         }),
+        ("Taxes & levies", {
+            "fields": [("levy_per_person_night", "levy_label")],
+            "description": "Charged per adult and child per night on top of room prices (infants free).",
+        }),
         ("Children", {
             "fields": ["child_sharing_percent"],
             "description": "Room prices are per room. A child who sleeps in a room with adults (no bed left "
@@ -157,17 +161,18 @@ class AdminAccommodation(ModelAdmin):
         if not self.has_view_or_change_permission(request, accommodation):
             raise PermissionDenied
         errors = []
+        residents = request.GET.get("residents") == "1"
         if request.method == "POST":
             if not self.has_change_permission(request, accommodation):
                 raise PermissionDenied
-            errors, counts = save_grid(accommodation, request.POST)
+            errors, counts = save_grid(accommodation, request.POST, residents=residents)
             if not errors:
                 changed = sum(counts.values())
                 messages.success(request, "Prices saved: " + ", ".join(f"{v} {k}" for k, v in counts.items() if v)
                                  if changed else "No changes.")
                 return redirect(request.get_full_path())
         grid = build_grid(accommodation, show_all_plans=request.GET.get("all_plans") == "1",
-                          posted=request.POST if errors else None)
+                          posted=request.POST if errors else None, residents=residents)
         context = {
             **self.admin_site.each_context(request),
             "opts": self.model._meta,

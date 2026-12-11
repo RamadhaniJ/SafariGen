@@ -114,6 +114,7 @@ def build_pricing_days(days_data):
             destination=destinations.get(d.get("destination_id")),
             accommodation=accommodations.get(d.get("accommodation_id")),
             rooms=rooms, activities=activities, meals=meals,
+            included_meals=d.get("included_meals") or "",
         ))
     return days
 

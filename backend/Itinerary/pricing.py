@@ -605,15 +605,75 @@ def _determine_destination_season(destination, tour_date):
     return pick_season(DestinationSeason.objects.filter(destination=destination), tour_date)
 
 
-def _get_room_rate(room_type, season):
-    """The rate for this season, else the room's all-year rate, else None (price missing).
-    (It used to fall back to *any* rate, e.g. a January price for a July night.)"""
-    rates = RoomRate.objects.filter(room_type=room_type)
+# Meals each lodge meal plan includes. B = breakfast, L = lunch, D = dinner.
+PLAN_COVERS = {"BB": {"B"}, "HB": {"B", "D"}, "FB": {"B", "L", "D"}, "AI": {"B", "L", "D"}}
+PLAN_ORDER = ["BB", "HB", "FB", "AI"]
+
+
+def _meal_set(value):
+    """The day's included meals ("Breakfast, Lunch, Dinner" or a list) as a set like {"B", "L", "D"}."""
+    if not value:
+        return set()
+    parts = value if isinstance(value, (list, tuple)) else str(value).split(",")
+    out = set()
+    for p in parts:
+        p = str(p).strip().lower()
+        if p.startswith("break"):
+            out.add("B")
+        elif p.startswith("lunch"):
+            out.add("L")
+        elif p.startswith("dinner"):
+            out.add("D")
+    return out
+
+
+def _pick_plan(rates, meals):
+    """From one group of rates (same room, season, resident flag), the meal plan for the day's meals:
+    the cheapest plan that includes every meal listed (BB < HB < FB < AI). With one plan only, that one.
+    Returns (rate, covers_meals)."""
+    plans = {}
+    for r in rates:
+        plans.setdefault(r.meal_plan, r)
+    if not plans:
+        return None, False
+    if len(plans) == 1:
+        r = next(iter(plans.values()))
+        return r, meals <= PLAN_COVERS.get(r.meal_plan, set())
+    for code in PLAN_ORDER:
+        if code in plans and meals <= PLAN_COVERS[code]:
+            return plans[code], True
+    for code in reversed(PLAN_ORDER):              # none includes all the meals: the most inclusive
+        if code in plans:
+            return plans[code], False
+    return next(iter(plans.values())), False
+
+
+def _get_room_rate(room_type, season, meals=frozenset(), residents=False):
+    """The room's price for this night: this season's price, else the all-year price, else None (missing).
+    With several meal plans, the one matching the day's meals (_pick_plan). Resident prices are tried
+    first when every paying traveller is a resident (`residents`), falling back to the normal price.
+    (It used to take *any* rate, e.g. a January BB price for a July full-board night.)"""
+    rates = list(RoomRate.objects.filter(room_type=room_type))
+    groups = []
     if season:
-        matched = rates.filter(season=season).first()
-        if matched:
-            return matched
-    return rates.filter(season__isnull=True).first()
+        if residents:
+            groups.append([r for r in rates if r.season_id == season.id and r.for_residents])
+        groups.append([r for r in rates if r.season_id == season.id and not r.for_residents])
+    if residents:
+        groups.append([r for r in rates if r.season_id is None and r.for_residents])
+    groups.append([r for r in rates if r.season_id is None and not r.for_residents])
+    fallback = None
+    for g in groups:
+        rate, covers = _pick_plan(g, set(meals))
+        if rate is None:
+            continue
+        if covers:
+            return rate
+        fallback = fallback or rate
+        if season and (rate.season_id == season.id):
+            # this season has prices, just not one covering every meal: don't fall to all-year
+            return rate
+    return fallback
 
 
 def _format_date_display(start_date, day_number, nights):
@@ -719,6 +779,7 @@ class PricingDay:
     rooms: list = field(default_factory=list)        # objects with .room_type, .quantity
     activities: list = field(default_factory=list)   # Activity-like objects
     meals: list = field(default_factory=list)        # OptionalMeal-like objects
+    included_meals: object = ""                      # "Breakfast, Lunch, Dinner" or a list: picks the meal plan
 
     @classmethod
     def from_model(cls, day):
@@ -730,6 +791,7 @@ class PricingDay:
             rooms=list(day.selected_rooms.all()),
             activities=list(day.day_activities.all()),
             meals=list(day.day_optionals_meal.all()),
+            included_meals=day.included_meals or "",
         )
 
 
@@ -842,8 +904,12 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
             season_name = acc_season.name if acc_season else "All Year"
 
             share_room = None    # (capacity, price, room name, meal plan) of the biggest room booked
+            day_meals = _meal_set(day.included_meals)
+            paying_all = sum(bk["adults"] + bk["children"] for bk in traveller_buckets.values())
+            non_res = traveller_buckets.get("NON_RESIDENT", {"adults": 0, "children": 0})
+            residents_only = paying_all > 0 and (non_res["adults"] + non_res["children"]) == 0
             for sr in day.rooms:
-                rate_obj = _get_room_rate(sr.room_type, acc_season)
+                rate_obj = _get_room_rate(sr.room_type, acc_season, day_meals, residents_only)
                 if not rate_obj:
                     _missing(
                         "ROOM_RATE", day_num, date_display,
@@ -873,11 +939,33 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
                     "date_display": date_display,
                     "category": "ACCOMMODATION",
                     "item_title": f"{accommodation.name} — {sr.room_type.name}",
-                    "item_description": f"{meal_plan} | {season_name} | {nights} night{'s' if nights > 1 else ''}",
+                    "item_description": f"{meal_plan} | {season_name}"
+                                        + (" | Resident price" if rate_obj.for_residents else "")
+                                        + f" | {nights} night{'s' if nights > 1 else ''}",
                     "unit_price": unit_price,
                     "quantity": qty * Decimal(str(nights)),
                     "unit_label": "room-night" if nights > 1 else "room",
                     "line_total": line_total,
+                    "sort_order": SORT_ORDER_MAP["ACCOMMODATION"],
+                })
+
+            # --- A1. LODGE LEVY (per adult and child per night, infants free) ---
+            levy = accommodation.levy_per_person_night
+            if levy and Decimal(str(levy)) > 0 and paying_all > 0:
+                levy = Decimal(str(levy))
+                levy_total = levy * Decimal(paying_all) * Decimal(str(nights))
+                sum_accommodation += levy_total
+                breakdown_items.append({
+                    "day_number": day_num,
+                    "date_display": date_display,
+                    "category": "ACCOMMODATION",
+                    "item_title": f"{accommodation.name} — {(accommodation.levy_label or '').strip() or 'Levy'}",
+                    "item_description": f"per person per night | {paying_all} guest{'s' if paying_all > 1 else ''}"
+                                        f" | {nights} night{'s' if nights > 1 else ''}",
+                    "unit_price": levy,
+                    "quantity": Decimal(paying_all * nights),
+                    "unit_label": "pax-night",
+                    "line_total": levy_total,
                     "sort_order": SORT_ORDER_MAP["ACCOMMODATION"],
                 })
 

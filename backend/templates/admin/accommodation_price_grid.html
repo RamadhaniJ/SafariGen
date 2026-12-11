@@ -33,9 +33,10 @@
 
 <div class="pg-wrap text-font-default-light dark:text-font-default-dark">
   <div class="pg-top">
-    <h1 class="text-font-important-light dark:text-font-important-dark">Room prices — {{ accommodation.name }}</h1>
+    <h1 class="text-font-important-light dark:text-font-important-dark">{% if grid.residents %}Resident room prices{% else %}Room prices{% endif %} — {{ accommodation.name }}</h1>
     <a class="pg-link" href="{% url 'admin:Accommodation_accommodation_change' accommodation.pk %}">← Back to lodge</a>
-    <a class="pg-link" href="?{% if grid.show_all_plans %}{% else %}all_plans=1{% endif %}">
+    {% if grid.residents %}<a class="pg-link" href="?">Normal prices</a>{% else %}<a class="pg-link" href="?residents=1">Resident prices</a>{% endif %}
+    <a class="pg-link" href="?{% if grid.residents %}residents=1&amp;{% endif %}{% if grid.show_all_plans %}{% else %}all_plans=1{% endif %}">
       {% if grid.show_all_plans %}Show only meal plans in use{% else %}Show all meal plans{% endif %}
     </a>
   </div>
@@ -45,6 +46,10 @@
     lodge's <em>Seasons</em> tab. The <strong>All year</strong> column is used for any night no season covers.
     Leave a box empty if that room/meal plan isn't sold then. Quotes are never priced with a guess:
     a night with no price stops the quote from being saved.
+    {% if grid.residents %}<br><strong>Resident prices</strong> are optional: they're used only when every paying traveller is a
+    resident or East African. Where a box is empty the normal price is used.{% endif %}
+    When a room has several meal plans, the quote picks the one matching the day's meals (breakfast only = BB,
+    breakfast + dinner = HB, all three = FB).
   </p>
 
   {% if errors %}
@@ -56,7 +61,7 @@
       <strong>{{ grid.missing|length }} gap{{ grid.missing|length|pluralize }} — quotes on these dates can't be saved:</strong>
       <ul>{% for m in grid.missing %}<li>{{ m }}</li>{% endfor %}</ul>
     </div>
-  {% elif grid.has_rooms %}
+  {% elif grid.has_rooms and not grid.residents %}
     <div class="pg-box ok">Every room has a price for every date of the year.</div>
   {% endif %}
 

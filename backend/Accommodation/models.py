@@ -55,6 +55,18 @@ class Accommodation(models.Model):
         )
     
 
+    # Per person per night tax/levy the lodge adds on top of its room prices (adults and children; infants free).
+    levy_per_person_night = models.DecimalField(
+        "Levy per person per night", max_digits=8, decimal_places=2, blank=True, null=True,
+        validators=[MinValueValidator(0)],
+        help_text="Added on top of room prices for each adult and child per night, e.g. a tourism levy or bed-night fee. "
+                  "Empty = none.",
+    )
+    levy_label = models.CharField(
+        "Levy name", max_length=80, blank=True, default="",
+        help_text="Shown on the quote, e.g. \"Tourism levy\".",
+    )
+
     # Child sleeping in a room with adults, when the booked rooms have no bed left for them
     # (Itinerary/pricing.py): % of one person's share of the room price (room price ÷ 2) per night.
     # Empty = not set yet: the child is free and staff see a warning. 0 = free on purpose.
@@ -244,6 +256,13 @@ class RoomRate(models.Model):
             ("BB", "Bed & Breakfast"),
             ("AI", "All Inclusive"),
         ]
+    )
+
+    # Lower price some lodges give residents / East Africans. Used only when every paying traveller
+    # is a resident or EAC member (Itinerary/pricing.py); otherwise the normal price.
+    for_residents = models.BooleanField(
+        "Resident price", default=False,
+        help_text="Price for residents / East Africans. Used only when all paying travellers are residents.",
     )
 
     price_per_night = models.DecimalField(
