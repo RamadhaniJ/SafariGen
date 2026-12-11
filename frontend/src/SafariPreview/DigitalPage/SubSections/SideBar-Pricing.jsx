@@ -3,6 +3,7 @@
 // lists, payment terms and optional extras from `quote_terms` (backend Itinerary/quote_terms.py),
 // which mixes facts from the itinerary with the company's own terms (manager menu → Quote terms).
 import { useState } from "react";
+import { approx, approxNote } from "../../currency";
 import { X, Users, Calendar, MapPin, Wallet, CheckCircle2, ListChecks, Sparkles, Receipt } from "lucide-react";
 import { toast } from "react-toastify";
 import { BTN } from "../Cinematic/cinematic";
@@ -86,11 +87,13 @@ function Overview({ ci, total, perPerson, tourLength, payment, paying, discount 
             <Wallet className="mx-auto mb-1 h-5 w-5 text-stone-400" />
             <p className="text-xs text-stone-500">Per person</p>
             <p className="text-lg font-bold text-stone-900">{usd(perPerson)}</p>
+            {approx(perPerson, ci?.company_currency) && <p className="text-[11px] text-stone-500">{approx(perPerson, ci?.company_currency)}</p>}
           </div>
           <div>
             <CheckCircle2 className="mx-auto mb-1 h-5 w-5 text-stone-400" />
             <p className="text-xs text-stone-500">Total</p>
             <p className="text-lg font-bold text-stone-900">{usd(total)}</p>
+            {approx(total, ci?.company_currency) && <p className="text-[11px] text-stone-500">{approx(total, ci?.company_currency)}</p>}
           </div>
         </div>
         {discount?.amount > 0 && (
@@ -110,7 +113,9 @@ function Overview({ ci, total, perPerson, tourLength, payment, paying, discount 
             Full payment of <strong className="text-stone-900">{usd(total)}</strong> when you confirm.
           </p>
         )}
-        <p className="mt-3 text-center text-xs text-stone-400">All prices in US dollars. Optional extras are not in the total.</p>
+        <p className="mt-3 text-center text-xs text-stone-400">
+          All prices in US dollars. Optional extras are not in the total. {approxNote(ci?.company_currency)}
+        </p>
       </section>
     </div>
   );

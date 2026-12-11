@@ -1,4 +1,5 @@
-from django.core.validators import MaxValueValidator
+from decimal import Decimal
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.core.validators import RegexValidator
 from django.db import models
 from django.contrib.auth.models import BaseUserManager, PermissionsMixin, AbstractBaseUser
@@ -137,6 +138,21 @@ class Company(models.Model):
     cancellation_terms = models.TextField(
         blank=True, default="",
         help_text="Cancellation and late-payment policy shown to guests. Empty = default text.",
+    )
+
+    # Guests also see prices in this currency, approximately ("$5,000 (≈ €4,600)"). Quotes stay in US dollars.
+    guest_currency = models.CharField(
+        "guest currency", max_length=3, blank=True, default="",
+        choices=[("", "US dollars only"), ("EUR", "Euro (EUR)"), ("GBP", "British pound (GBP)"),
+                 ("CHF", "Swiss franc (CHF)"), ("AUD", "Australian dollar (AUD)"), ("CAD", "Canadian dollar (CAD)"),
+                 ("ZAR", "South African rand (ZAR)"), ("KES", "Kenyan shilling (KES)"),
+                 ("TZS", "Tanzanian shilling (TZS)")],
+        help_text="Also show guests the price in this currency, as an approximate amount.",
+    )
+    guest_currency_rate = models.DecimalField(
+        "rate (1 USD =)", max_digits=12, decimal_places=4, null=True, blank=True,
+        validators=[MinValueValidator(Decimal("0.0001"))],
+        help_text="How much of that currency one US dollar buys, e.g. 0.92 for euros. Update it when the rate moves.",
     )
 
     # Social media links shown to guests. Leave empty to hide.

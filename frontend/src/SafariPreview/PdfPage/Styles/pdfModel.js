@@ -2,6 +2,7 @@
 // (`itinerary/preview/client/safari/data/<client>/<version>/`). The three PDF looks
 // (PdfStyled.jsx) only decide how it looks; the content is the same in all of them.
 import { dayParts, placeOf } from "../../DigitalPage/Layouts/shared";
+import { approx, approxNote } from "../../currency";
 import { activityOffset, dayRangeLabel, formatLongDate, money, nightsLabel, routeStops } from "../../DigitalPage/Cinematic/cinematic";
 
 // Used only when the print data has no `quote_terms` (backend Itinerary/quote_terms.py builds the real
@@ -218,6 +219,10 @@ export function buildPdfModel(safariData) {
     // Discount already taken off total; shown under it ("5% discount (Honeymoon) −$55")
     discount: Number(prices.discount_amount) || 0,
     discountLabel: prices.discount_label || "Discount",
+    // Company's second currency, approximate ("≈ €4,600"); empty strings when not set
+    approxTotal: approx(Number(prices.grand_total ?? ci.safari_grand_total) || 0, ci.company_currency),
+    approxPerPerson: approx(Number(prices.price_per_person ?? ci.price_per_personal) || 0, ci.company_currency),
+    approxNote: approxNote(ci.company_currency),
     mapImage: prices.map_image || "",
     route: routeStops(days),
     startCoords: dayItems[0]?.coords || "",

@@ -147,9 +147,11 @@ function Investment({ m, no, photo }) {
           <div className="py-5 pl-6">
             <Kicker>Total price</Kicker>
             <p className="mt-1 text-[40px] leading-none" style={{ fontFamily: D, fontWeight: 900, color: BRAND }}>{m.total ? usd(m.total) : "—"}</p>
+            {m.approxTotal && <p className="mt-1 text-[14px] font-semibold" style={{ color: K.muted }}>{m.approxTotal}</p>}
             {m.discount > 0 && (
               <p className="mt-2 text-[11px]" style={{ color: K.muted }}>{m.discountLabel} −{usd(m.discount)} · included</p>
             )}
+            {m.approxNote && <p className="mt-1 text-[10px]" style={{ color: K.muted }}>{m.approxNote}</p>}
           </div>
         </div>
         <div className="mt-9 grid grid-cols-2 gap-10">

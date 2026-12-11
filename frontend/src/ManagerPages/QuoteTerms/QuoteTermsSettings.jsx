@@ -8,9 +8,15 @@ import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import { CheckCircle2, Loader2, Save, Wallet, Wand2 } from "lucide-react";
 import api from "../../Apis/api";
+import { approxText } from "../../SafariPreview/currency";
 import GlobalLoader from "../../Component/Loader";
 
-const FIELDS = ["quote_included", "quote_excluded", "deposit_percent", "balance_due_days", "payment_methods", "cancellation_terms"];
+const FIELDS = ["quote_included", "quote_excluded", "deposit_percent", "balance_due_days", "payment_methods", "cancellation_terms",
+  "guest_currency", "guest_currency_rate"];
+// Second currency guests see next to US dollars (approximate). Quotes stay in US dollars.
+const CURRENCIES = [["", "US dollars only"], ["EUR", "Euro (EUR)"], ["GBP", "British pound (GBP)"], ["CHF", "Swiss franc (CHF)"],
+  ["AUD", "Australian dollar (AUD)"], ["CAD", "Canadian dollar (CAD)"], ["ZAR", "South African rand (ZAR)"],
+  ["KES", "Kenyan shilling (KES)"], ["TZS", "Tanzanian shilling (TZS)"]];
 const TABS = [
   { id: "lists", label: "Included & not included", Icon: CheckCircle2 },
   { id: "payment", label: "Payment terms", Icon: Wallet },
@@ -82,10 +88,12 @@ export default function QuoteTermsSettings() {
     const deposit = Number(form.deposit_percent);
     if (!(deposit >= 0 && deposit <= 100)) return toast.error("The deposit must be between 0 and 100%.");
     if (!(Number(form.balance_due_days) >= 0)) return toast.error("Days before arrival must be 0 or more.");
+    if (form.guest_currency && !(Number(form.guest_currency_rate) > 0))
+      return toast.error(`Type how much ${form.guest_currency} one US dollar buys.`);
     setSaving(true);
     try {
       const fd = new FormData();
-      FIELDS.forEach((f) => fd.append(f, form[f] ?? ""));
+      FIELDS.forEach((f) => fd.append(f, f === "guest_currency_rate" && !form.guest_currency ? "" : form[f] ?? ""));
       const res = await api.patch(`account/users/update/company/${company.id}/`, fd, {
         headers: { "Content-Type": "multipart/form-data" },
       });
@@ -172,6 +180,35 @@ export default function QuoteTermsSettings() {
                 Each quote shows the amounts and the date, e.g. "A deposit of {form.deposit_percent || 0}% ($1,500) is due when you confirm.
                 The balance is due by …". If the tour starts sooner than that, guests are asked to pay in full.
               </p>
+              <div className="grid gap-6 sm:grid-cols-2">
+                <label className="block">
+                  <span className="block text-sm font-semibold">Guests' currency</span>
+                  <span className="mt-0.5 block text-xs text-[#5E6352]">Also show prices in this currency, as an approximate amount.</span>
+                  <select value={form.guest_currency || ""} onChange={(e) => set("guest_currency")(e.target.value)}
+                    className="mt-2 w-full rounded-lg border border-[#DDE2CC] bg-white px-3 py-2.5 text-sm focus:border-[#50583A] focus:outline-none">
+                    {CURRENCIES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+                  </select>
+                </label>
+                {form.guest_currency && (
+                  <label className="block">
+                    <span className="block text-sm font-semibold">Exchange rate</span>
+                    <span className="mt-0.5 block text-xs text-[#5E6352]">Update it when the rate moves.</span>
+                    <div className="mt-2 flex items-center gap-2">
+                      <span className="text-sm text-[#5E6352]">1 USD =</span>
+                      <input type="number" min={0} step="0.0001" value={form.guest_currency_rate ?? ""}
+                        onChange={(e) => set("guest_currency_rate")(e.target.value)}
+                        className="w-32 rounded-lg border border-[#DDE2CC] bg-white px-3 py-2.5 text-sm focus:border-[#50583A] focus:outline-none" />
+                      <span className="text-sm text-[#5E6352]">{form.guest_currency}</span>
+                    </div>
+                  </label>
+                )}
+              </div>
+              {form.guest_currency && Number(form.guest_currency_rate) > 0 && (
+                <p className="text-xs text-[#5E6352]">
+                  Guests see e.g. "$5,000 (≈ {approxText(5000, { code: form.guest_currency, rate: Number(form.guest_currency_rate) })})".
+                  Quotes, deposits and payments stay in US dollars.
+                </p>
+              )}
               <Area label="Payment methods" hint="One per line." rows={4}
                 value={form.payment_methods} onChange={set("payment_methods")} placeholder={defaults.payment_methods} />
               <Area label="Cancellations" hint="Your cancellation and late-payment policy." rows={5}
