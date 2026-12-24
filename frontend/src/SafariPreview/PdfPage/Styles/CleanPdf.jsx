@@ -195,6 +195,37 @@ function Price({ m, no }) {
   );
 }
 
+function Alternatives({ m, no }) {
+  if (!m.alternatives.length) return null;
+  return (
+    <section className="sheet">
+      <div className="pad">
+        <SectionHead no={no} name="Options" title="Alternative stays" intro="Prefer another lodge? Tell us and we switch it. The trip total changes by the amount shown." />
+        <table className="w-full border-collapse text-left text-[11px]" style={{ color: K.text }}>
+          <thead>
+            <tr>{["Day", "Instead of", "You could stay at", "Total"].map((h, i) => (
+              <th key={h} className={`border-b-2 pb-2 ${i === 3 ? "text-right" : ""}`} style={{ borderColor: K.ink }}><Label color={K.ink}>{h}</Label></th>
+            ))}</tr>
+          </thead>
+          <tbody>
+            {m.alternatives.flatMap((d, di) => d.options.map((o, oi) => (
+              <tr key={`${d.key}-${o.name}`} className="keep" style={{ background: di % 2 ? K.soft : "transparent" }}>
+                <td className="whitespace-nowrap px-1 py-3 align-top font-bold" style={{ color: BRAND }}>{oi === 0 ? d.label : ""}</td>
+                <td className="py-3 pr-3 align-top" style={{ color: K.muted }}>{oi === 0 ? d.main : ""}</td>
+                <td className="py-3 pr-3 align-top">
+                  <span className="font-semibold" style={{ color: K.ink }}>{o.name}</span>
+                  {(o.kind || o.rooms) && <span className="block text-[10px]" style={{ color: K.muted }}>{[o.kind, o.rooms].filter(Boolean).join(" · ")}</span>}
+                </td>
+                <td className="whitespace-nowrap py-3 pr-1 text-right align-top font-bold tabular-nums" style={{ color: K.ink }}>{o.price}</td>
+              </tr>
+            )))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
 function Extras({ m, no }) {
   if (!m.extras.length) return null;
   return (
@@ -393,6 +424,7 @@ export default function CleanPdf({ m }) {
   const next = () => ++n;
   const nOverview = next(), nPrice = next();
   const nExtras = m.extras.length ? next() : null;
+  const nAlternatives = m.alternatives.length ? next() : null;
   const nRoute = next(), nDays = next(), nContact = next();
   return (
     <div className="pdf-doc" style={{ background: K.paper, color: K.text, fontFamily: I }}>
@@ -400,6 +432,7 @@ export default function CleanPdf({ m }) {
       <Overview m={m} no={nOverview} />
       <Price m={m} no={nPrice} />
       <Extras m={m} no={nExtras} />
+      <Alternatives m={m} no={nAlternatives} />
       <MapAndPlan m={m} no={nRoute} />
       {m.days.map((item, i) => (
         <Day key={item.day.id} item={item}

@@ -517,3 +517,28 @@ class CompanyPhoto(models.Model):
     def __str__(self):
         place = self.destination or self.accommodation or "cover"
         return f"{self.company} · {place} · {self.description or self.image.name}"
+
+
+class AlternativeAccommodation(models.Model):
+    """Another lodge the guest could have on this day instead (quote builder, Day by Day).
+
+    Priced like the main lodge (`compute_pricing` runs once more with this lodge and its rooms);
+    `price_difference` is what the guest's total would change by (+ costs more, − saves), kept up
+    to date every time the quote is priced. Quote totals always use the main lodge.
+    """
+    day = models.ForeignKey(MainDayByDayItinerary, on_delete=models.CASCADE, related_name="alternatives")
+    accommodation = models.ForeignKey(Accommodation, on_delete=models.CASCADE, related_name="alternative_in_days")
+    position = models.PositiveSmallIntegerField(default=0)
+    price_difference = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+
+    class Meta:
+        ordering = ["position", "id"]
+
+    def __str__(self):
+        return f"Day {self.day.day_number}: alternative {self.accommodation}"
+
+
+class AlternativeRoom(models.Model):
+    alternative = models.ForeignKey(AlternativeAccommodation, on_delete=models.CASCADE, related_name="rooms")
+    room_type = models.ForeignKey(AccommodationRoomType, on_delete=models.CASCADE, related_name="alternative_rooms")
+    quantity = models.PositiveIntegerField(default=1)

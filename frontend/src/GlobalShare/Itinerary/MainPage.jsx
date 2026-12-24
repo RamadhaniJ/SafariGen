@@ -13,6 +13,7 @@ import SmartPricingBreakdownGlobal from "../Itinerary/BreakDown/PriceBreakDown"
 import useItineraryPricingGlobal, { discountPayload } from "./Hooks/useItineraryPrice";
 import MissingPricesNotice, { scrollToMissingPrices } from "./BreakDown/MissingPricesNotice";
 import StayActivities, { activitiesOnDay, activityOffset, replaceDayActivities } from "./StayActivities";
+import AlternativeLodges, { alternativesPayload } from "./AlternativeLodges";
 
 import { 
   Plus, 
@@ -405,7 +406,8 @@ export default function ItineraryMainGlobal() {
           included_meals: d.selectedMeals || [],
           activities: mappedActivities, 
           optional_meals: mappedMeals,  
-          selected_rooms: mappedRooms   
+          selected_rooms: mappedRooms,
+          alternatives: alternativesPayload(d.alternatives),
         };
 
 
@@ -690,6 +692,13 @@ return (
                     clientId={clientId}
                     dayIndex={dayIndex}
                     onChangeSelectedData={(payload) => handleAccommodationChange(index, payload)}
+                  />
+                  <AlternativeLodges
+                    clientId={clientId}
+                    alternatives={dayConfig.alternatives || []}
+                    mainAccommodationId={dayConfig.accommodation?.accommodation_id || dayConfig.accommodation?.id}
+                    priced={(pricing.alternatives || []).filter((a) => a.day_number === dayIndex)}
+                    onChange={(list) => setDayConfigs((prev) => prev.map((c, i) => (i === index ? { ...c, alternatives: list } : c)))}
                   />
                 </div>
 

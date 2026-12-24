@@ -12,6 +12,7 @@ import buildDaysPayload from "../Helpers/buildDaysPayload";
 const DEBOUNCE_MS = 350;
 
 const EMPTY = {
+  alternatives: [],
   breakdown: [],
   subtotals: {
     parkFees: 0, concessionFees: 0, accommodationFees: 0,
@@ -91,6 +92,8 @@ function toScreenShape(data, nightsByDay) {
     missing: data.missing || [],
     // Warnings that don't stop saving (e.g. a lodge without a child price): shown in yellow.
     notes: data.notes || [],
+    // Other lodges per day and how much each changes the guest's total: [{day_number, position, accommodation_id, difference}]
+    alternatives: data.alternatives || [],
     canSave: data.can_save !== false,
   };
 }

@@ -7,7 +7,7 @@ import { motion } from "framer-motion";
 import { MapPin, ArrowDown, BedDouble } from "lucide-react";
 import { C, serif, reveal, dayId, dayRangeLabel, nightsLabel, formatLongDate, countriesWithFlags, EASE } from "../Cinematic/cinematic";
 import RouteMap from "../Cinematic/RouteMap";
-import { Chip, CoverIntro, ActivityLine, activityRows, MealsLine, LodgeSummary, dayParts, prettyTag } from "./shared";
+import { Chip, CoverIntro, ActivityLine, activityRows, MealsLine, LodgeSummary, dayParts, prettyTag, AlternativeStays } from "./shared";
 
 export default function TimelineLayout({ clientInfo, days, heroImage, nights }) {
   return (
@@ -206,6 +206,7 @@ function TimelineDay({ day }) {
                     ))}
                   </div>
                 )}
+                <AlternativeStays day={day} className="mt-5" />
               </div>
             </motion.div>
           )}

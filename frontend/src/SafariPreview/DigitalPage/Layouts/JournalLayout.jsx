@@ -7,7 +7,7 @@ import { motion } from "framer-motion";
 import { MapPin, BedDouble } from "lucide-react";
 import { C, serif, reveal, dayId, dayRangeLabel, nightsLabel, formatLongDate, countriesWithFlags } from "../Cinematic/cinematic";
 import RouteMap from "../Cinematic/RouteMap";
-import { Chip, CoverIntro, PhotoStack, ActivityLine, activityRows, MealsLine, LodgeSummary, dayParts, prettyTag } from "./shared";
+import { Chip, CoverIntro, PhotoStack, ActivityLine, activityRows, MealsLine, LodgeSummary, dayParts, prettyTag, AlternativeStays } from "./shared";
 
 export default function JournalLayout({ clientInfo, days, heroImage, nights }) {
   return (
@@ -171,6 +171,7 @@ function JournalDay({ day }) {
             <p className="mt-4 text-[15px] leading-relaxed" style={{ color: C.cream }}>{day.accommodation_description}</p>
           )}
           <PhotoStack photos={p.lodgePhotos} caption={p.acc.name} max={2} className="mt-6" />
+          <AlternativeStays day={day} className="mt-6" />
         </div>
       )}
 

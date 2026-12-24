@@ -22,7 +22,8 @@ from Activities.models import Activity, ActivityType
 from Clients.models import ClientRequestInformation
 from Destinations.models import Destination
 from Itinerary.Serializer import OptionalMealItemSerializer, SelectedRoomItemSerializer
-from Itinerary.pricing import PricingDay, compute_pricing
+from Itinerary.alternatives import alternatives_field
+from Itinerary.pricing import PricingAlternative, PricingDay, compute_pricing
 from Meal.models import MealPlan, OptionalMeal
 from Users.authentication import CustomJwtCookiesAuth
 from Users.view_auth import IsStaffOrManager
@@ -48,9 +49,12 @@ class PreviewDaySerializer(serializers.Serializer):
     nights = serializers.IntegerField(min_value=1, default=1)
     destination_id = serializers.IntegerField(required=False, allow_null=True)
     accommodation_id = serializers.IntegerField(required=False, allow_null=True)
+    # The day's meals pick the lodge's meal plan, exactly as when the quote is saved
+    included_meals = serializers.ListField(required=False, child=serializers.CharField(), default=list)
     activities = serializers.ListField(child=PreviewActivitySerializer(), required=False, default=list)
     optional_meals = serializers.ListField(child=OptionalMealItemSerializer(), required=False, default=list)
     selected_rooms = serializers.ListField(child=SelectedRoomItemSerializer(), required=False, default=list)
+    alternatives = alternatives_field()
 
 
 class PreviewTravellerSerializer(serializers.Serializer):
@@ -112,6 +116,16 @@ def build_pricing_days(days_data):
                          price=m.get("price") or 0)
             for m in d.get("optional_meals", [])
         ]
+        alternatives = []
+        for position, a in enumerate(d.get("alternatives") or []):
+            lodge = Accommodation.objects.filter(id=a["accommodation_id"]).first()
+            if lodge is None:
+                continue
+            alt_rooms = AccommodationRoomType.objects.in_bulk({r["room_type_id"] for r in a.get("selected_rooms") or []})
+            alternatives.append(PricingAlternative(lodge, [
+                SimpleNamespace(room_type=alt_rooms[r["room_type_id"]], quantity=r["quantity"])
+                for r in a.get("selected_rooms") or [] if r["room_type_id"] in alt_rooms
+                and alt_rooms[r["room_type_id"]].accommodation_id == lodge.id], position))
         days.append(PricingDay(
             day_number=d["day_number"],
             nights_number=d.get("nights", 1),
@@ -119,6 +133,7 @@ def build_pricing_days(days_data):
             accommodation=accommodations.get(d.get("accommodation_id")),
             rooms=rooms, activities=activities, meals=meals,
             included_meals=d.get("included_meals") or "",
+            alternatives=alternatives,
         ))
     return days
 
@@ -186,6 +201,9 @@ class ItineraryPricePreviewView(APIView):
             "can_save": not r.missing,
             # Warnings that don't stop saving (e.g. a lodge without a child price)
             "notes": r.notes,
+            # Other lodges offered per day and how much each would change the guest's total
+            "alternatives": [{**a, "difference": _money(a["difference"]) if a["difference"] is not None else None}
+                             for a in r.alternatives],
             "lines": [
                 {**item,
                  "unit_price": _money(item["unit_price"]),

@@ -202,6 +202,32 @@ function Extras({ m, no, photo }) {
   );
 }
 
+function Alternatives({ m, no, photo }) {
+  if (!m.alternatives.length) return null;
+  return (
+    <section className="sheet">
+      <Band no={no} kicker="Your choice" title="Alternative stays" note="Prefer another lodge? Tell us and we'll switch it. The price changes by the amount shown." photo={photo} />
+      <div className="pad space-y-6">
+        {m.alternatives.map((d) => (
+          <div key={d.key} className="keep border-t-2 pt-3" style={{ borderColor: BRAND }}>
+            <Kicker color={K.muted}>{d.label} · {d.nights} · instead of {d.main}</Kicker>
+            <div className="mt-2 grid grid-cols-2 gap-x-8 gap-y-3">
+              {d.options.map((o) => (
+                <div key={o.name}>
+                  <p className="text-[17px] leading-tight" style={{ fontFamily: D, fontWeight: 700, color: K.ink }}>{o.name}</p>
+                  {o.kind && <p className="mt-1 text-[10.5px]" style={{ color: K.muted }}>{o.kind}</p>}
+                  {o.rooms && <p className="mt-0.5 text-[10.5px]" style={{ color: K.muted }}>{o.rooms}</p>}
+                  {o.price && <p className="mt-1.5 text-[15px] italic" style={{ fontFamily: D, color: BRAND }}>{o.price} on the total</p>}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function Route({ m, no, photo }) {
   return (
     <section className="sheet">
@@ -400,6 +426,7 @@ export default function DuskPdf({ m }) {
   };
   add("price", "Price & inclusions", "The investment and the fine print");
   if (m.extras.length) add("extras", "Optional extras", "Add-ons to make it yours");
+  if (m.alternatives.length) add("alternatives", "Alternative stays", "Other lodges you could choose");
   add("route", "Your journey", "The route at a glance");
   add("days", "Day by day", "Every day in detail");
   add("hosts", "Get in touch", `About ${m.company || "us"}`);
@@ -409,6 +436,7 @@ export default function DuskPdf({ m }) {
       <ContentsLetter m={m} chapters={chapters} />
       <Investment m={m} no={nos.price} photo={pick(2)} />
       <Extras m={m} no={nos.extras} photo={pick(3)} />
+      <Alternatives m={m} no={nos.alternatives} photo={pick(5)} />
       <Route m={m} no={nos.route} photo={pick(4)} />
       <DaysOpener m={m} no={nos.days} />
       {m.days.map((item) => <Day key={item.day.id} item={item} />)}

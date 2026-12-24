@@ -534,7 +534,7 @@
 
 import math
 from Itinerary.season_match import pick_season
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import NamedTuple
 from datetime import timedelta
 from decimal import Decimal
@@ -547,6 +547,7 @@ from Itinerary.models import (
     SelectedDayRoom,
     ItineraryPricingSnapshot,
     ItineraryPricingBreakdownItem,
+    AlternativeAccommodation,
 )
 from Activities.models import Activity
 from Meal.models import OptionalMeal
@@ -812,6 +813,7 @@ class PricingDay:
     activities: list = field(default_factory=list)   # Activity-like objects
     meals: list = field(default_factory=list)        # OptionalMeal-like objects
     included_meals: object = ""                      # "Breakfast, Lunch, Dinner" or a list: picks the meal plan
+    alternatives: list = field(default_factory=list) # PricingAlternative: other lodges offered for this day
 
     @classmethod
     def from_model(cls, day):
@@ -824,7 +826,17 @@ class PricingDay:
             activities=list(day.day_activities.all()),
             meals=list(day.day_optionals_meal.all()),
             included_meals=day.included_meals or "",
+            alternatives=[PricingAlternative(a.accommodation, list(a.rooms.all()), a.position)
+                          for a in day.alternatives.all()],
         )
+
+
+@dataclass
+class PricingAlternative:
+    """Another lodge offered for a day (Itinerary.AlternativeAccommodation): lodge + its rooms."""
+    accommodation: object
+    rooms: list = field(default_factory=list)        # objects with .room_type, .quantity
+    position: int = 0
 
 
 @dataclass
@@ -852,6 +864,9 @@ class PricingResult:
     vehicle_days: int = 0                         # tour days minus beach-only days
     discount_amount: Decimal = Decimal("0.00")    # off the final price (after commission)
     discount_label: str = ""
+    # Alternative lodges: [{day_number, position, accommodation_id, name, difference}], difference =
+    # change of the guest's grand total if this lodge (and its rooms) replaced the day's lodge.
+    alternatives: list = field(default_factory=list)
 
 
 class MissingPricesError(ValueError):
@@ -879,7 +894,8 @@ def discount_for(discount_type, value, reason, total):
     return amount.quantize(Decimal("0.01")), f"{what} ({reason})" if reason else what
 
 
-def compute_pricing(client_request, days, travellers, tour_start_date, commission_percentage=0, discount=None):
+def compute_pricing(client_request, days, travellers, tour_start_date, commission_percentage=0, discount=None,
+                    with_alternatives=True):
     """discount: (type, value, reason) — see discount_for(). Taken off after commission."""
     """
     THE price calculation. Reads rates from the database, writes nothing.
@@ -1354,7 +1370,13 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
     )
 
 
+    alternatives = []
+    if with_alternatives:
+        alternatives = _price_alternatives(client_request, days, travellers, tour_start_date,
+                                           commission_percentage, discount, grand_total, missing)
+
     return PricingResult(
+        alternatives=alternatives,
         total_travellers=total_travellers,
         vehicles_needed=vehicles_needed,
         total_tour_days=total_tour_days,
@@ -1381,6 +1403,45 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
     )
 
 
+def _price_alternatives(client_request, days, travellers, tour_start_date, commission_percentage, discount,
+                        grand_total, missing):
+    """Price each alternative lodge: the whole quote again with that day's lodge and rooms swapped.
+
+    The difference of the two grand totals is what the guest's price would change by, with
+    commission, discount, concession fees, levies and child sharing exactly as for the main lodge.
+    An alternative that needs prices nobody entered adds them to `missing` (the quote can't be
+    saved until they're added or the alternative is removed).
+    """
+    out = []
+    seen = {m["message"] for m in missing}
+    plain = [replace(d, alternatives=[]) for d in days]
+    for i, day in enumerate(days):
+        for alt in day.alternatives:
+            if alt.accommodation is None:
+                continue
+            date_display = _format_date_display(tour_start_date, day.day_number, day.nights_number)
+            entry = {"day_number": day.day_number, "position": alt.position,
+                     "accommodation_id": alt.accommodation.id, "name": alt.accommodation.name, "difference": None}
+            out.append(entry)
+            if not alt.rooms:
+                missing.append({"kind": "ALTERNATIVE_ROOMS", "day_number": day.day_number, "date_display": date_display,
+                                "message": f"Alternative {alt.accommodation.name}: choose its rooms.",
+                                "fix": f"Day {day.day_number} → Alternative lodge → rooms"})
+                continue
+            variant = list(plain)
+            variant[i] = replace(plain[i], accommodation=alt.accommodation, rooms=alt.rooms)
+            r = compute_pricing(client_request, variant, travellers, tour_start_date, commission_percentage,
+                                discount=discount, with_alternatives=False)
+            extra = [m for m in r.missing if m["message"] not in seen]
+            if extra:
+                for m in extra:
+                    missing.append({**m, "kind": "ALTERNATIVE_" + m["kind"],
+                                    "message": f"Alternative for day {day.day_number}: {m['message']}"})
+                continue
+            entry["difference"] = (r.grand_total - grand_total).quantize(Decimal("0.01"))
+    return out
+
+
 def calculate_and_save_pricing_snapshot(itinerary_version, commission_percentage=0, current_user=None,
                                         regenerate_map=True):
     """
@@ -1398,6 +1459,8 @@ def calculate_and_save_pricing_snapshot(itinerary_version, commission_percentage
         "selected_rooms__room_type",
         "day_activities__activity_type",
         "day_optionals_meal__meal",
+        "alternatives__accommodation",
+        "alternatives__rooms__room_type",
     ).order_by("day_number")
 
     r = compute_pricing(
@@ -1461,6 +1524,14 @@ def calculate_and_save_pricing_snapshot(itinerary_version, commission_percentage
                 generate_and_save_safari_map(snapshot=snapshot, days_queryset=day_queryset)
             except Exception as e:
                 print(f"⚠️ Map generation failed: {e}")
+
+        # What each alternative lodge would change the guest's price by (shown on the guest page and PDF)
+        by_key = {(a["day_number"], a["position"], a["accommodation_id"]): a["difference"] for a in r.alternatives}
+        for alt in AlternativeAccommodation.objects.filter(day__version=itinerary_version).select_related("day"):
+            difference = by_key.get((alt.day.day_number, alt.position, alt.accommodation_id))
+            if alt.price_difference != difference:
+                alt.price_difference = difference
+                alt.save(update_fields=["price_difference"])
 
         client_request.safari_grand_total = grand_total
         client_request.price_per_personal = price_per_person

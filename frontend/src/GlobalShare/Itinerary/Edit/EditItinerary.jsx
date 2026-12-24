@@ -12,6 +12,7 @@ import useItineraryPricingGlobal, { discountPayload } from "../Hooks/useItinerar
 import SmartPricingBreakdownGlobal from "../BreakDown/PriceBreakDown";
 import MissingPricesNotice, { scrollToMissingPrices } from "../BreakDown/MissingPricesNotice";
 import StayActivities, { activitiesOnDay, activityOffset, replaceDayActivities } from "../StayActivities";
+import AlternativeLodges, { alternativesPayload } from "../AlternativeLodges";
 
 import {
   Plus, Utensils, Sparkles, Calendar, MapPin, Building2,
@@ -65,6 +66,7 @@ const normalizeDay = (day, idx) => {
     activities: day.activities || [],
     optionalMeals: day.optional_meals || day.optionalMeals || [],
     selectedRooms: normalizeRooms(day.selected_rooms || day.selectedRooms),
+    alternatives: (day.alternatives || []).map((a) => ({ ...a, selected_rooms: normalizeRooms(a.selected_rooms) })),
   };
 };
 
@@ -323,8 +325,10 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
         })),
         selected_rooms: (d.selectedRooms || []).map((room) => ({
           room_type_id: room.room_type_id ?? (typeof room.room_type === "object" ? room.room_type?.id : room.room_type),
-          quantity: room.quantity ?? 1,
+          // rooms from the lodge box carry `number` (they used to be saved as 1 room each)
+          quantity: Number(room.quantity ?? room.number ?? 1) || 1,
         })),
+        alternatives: alternativesPayload(d.alternatives),
       })),
       change_summary: "Updated via Edit Itinerary Form",
       commission_percentage: parseFloat(officeCommission === "custom" ? customCommission : officeCommission) || 0,
@@ -494,6 +498,13 @@ export default function ItinerariesEditingGlobal({ dataToEdit, clientId, version
                       initialAccommodation={dayConfig.accommodation}
                       initialSelectedRooms={dayConfig.selectedRooms}
                       onChangeSelectedData={(payload) => handleAccommodationChange(index, payload)}
+                    />
+                    <AlternativeLodges
+                      clientId={clientId}
+                      alternatives={dayConfig.alternatives || []}
+                      mainAccommodationId={dayConfig.accommodation?.accommodation_id || dayConfig.accommodation?.id}
+                      priced={(pricing.alternatives || []).filter((a) => a.day_number === dayConfig.dayIndex)}
+                      onChange={(list) => setDayConfigs((prev) => prev.map((c, i) => (i === index ? { ...c, alternatives: list } : c)))}
                     />
                   </div>
                   <div>

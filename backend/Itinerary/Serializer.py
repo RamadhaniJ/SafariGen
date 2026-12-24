@@ -77,6 +77,9 @@ class OptionalMealItemSerializer(serializers.Serializer):
 
 
 
+from Itinerary.alternatives import alternatives_field, save_alternatives
+
+
 class SelectedRoomItemSerializer(serializers.Serializer):
     room_type_id = serializers.IntegerField()
     quantity = serializers.IntegerField(min_value=1)
@@ -94,6 +97,7 @@ class DayItineraryItemSerializer(serializers.Serializer):
     activities = serializers.ListField(child=ActivityItemSerializer(), required=False, default = list)
     optional_meals = serializers.ListField(child=OptionalMealItemSerializer(), default=list, required=False)
     selected_rooms = serializers.ListField(child=SelectedRoomItemSerializer(), default=list, required=False)
+    alternatives = alternatives_field()   # other lodges offered for this day (Itinerary/alternatives.py)
 
 
 
@@ -248,6 +252,7 @@ class BulkItineraryCreateSerializer(serializers.Serializer):
                         room_type_id = room_data["room_type_id"],
                         quantity = room_data["quantity"]
                     )
+                save_alternatives(itinerary_day, day_data, client.client_requested.company)
 
                 for act_data  in day_data.get("activities", []):
                    
@@ -441,6 +446,7 @@ class DayByDayPreviewSerializer(serializers.ModelSerializer):
     date_display = serializers.SerializerMethodField()
     context_type = serializers.SerializerMethodField()
     day_dates = serializers.SerializerMethodField()
+    alternatives = serializers.SerializerMethodField()
 
 
     class Meta:
@@ -458,7 +464,33 @@ class DayByDayPreviewSerializer(serializers.ModelSerializer):
 
             #4.
             "included_meals", "optional_meals", "activities","selected_rooms",
+
+            #5. other lodges the guest could have instead (Itinerary/alternatives.py)
+            "alternatives",
         )
+
+    def get_alternatives(self, obj):
+        request = self.context.get("request")
+        out = []
+        for a in obj.alternatives.select_related("accommodation__destination").prefetch_related(
+                "rooms__room_type", "accommodation__accommodation_desc"):
+            lodge = a.accommodation
+            image = None
+            if lodge.featured_image:
+                image = request.build_absolute_uri(lodge.featured_image.url) if request else lodge.featured_image.url
+            desc = next(iter(lodge.accommodation_desc.all()), None)
+            out.append({
+                "name": lodge.name,
+                "tag_label": lodge.get_tag_label_display() if hasattr(lodge, "get_tag_label_display") else lodge.tag_label,
+                "park_status": lodge.park_status,
+                "destination_name": lodge.destination.name if lodge.destination else "",
+                "featured_image": image,
+                "description": desc.description if desc else "",
+                "rooms": [f"{r.quantity}× {r.room_type.name}" for r in a.rooms.all()],
+                # + costs more, − saves; None if it couldn't be priced
+                "price_difference": str(a.price_difference) if a.price_difference is not None else None,
+            })
+        return out
 
     
 
