@@ -7,10 +7,15 @@ from Activities.models import Activity, ActivityLocation, ActivityType
 
 @admin.register(ActivityType)
 class AdminActivityType(ModelAdmin):
-    list_display = ["title", "transport_label", "vehicle_fee_display"]
-    list_filter = ["involve_transport"]
-    search_fields = ["title"]
-    fields = ["title", "involve_transport", "vehicle_fee", "vehicle_fee_label"]
+    list_display = ["title", "transport_label", "vehicle_fee_display", "owner_display"]
+    list_filter = ["involve_transport", ("company", admin.EmptyFieldListFilter)]
+    search_fields = ["title", "company__name"]
+    fields = ["title", "involve_transport", "vehicle_fee", "vehicle_fee_label", "company"]
+    list_select_related = ["company"]
+
+    @display(description="Made by")
+    def owner_display(self, obj):
+        return obj.company.name if obj.company_id else "SafariGen (shared)"
 
     @display(description="Fee per vehicle")
     def vehicle_fee_display(self, obj):
@@ -25,8 +30,14 @@ class AdminActivityType(ModelAdmin):
 
 @admin.register(ActivityLocation)
 class AdminActivityLocation(ModelAdmin):
-    list_display = ["location_name", "created_at"]
-    search_fields = ["location_name"]
+    list_display = ["location_name", "owner_display", "created_at"]
+    search_fields = ["location_name", "company__name"]
+    fields = ["location_name", "company"]
+    list_select_related = ["company"]
+
+    @display(description="Made by")
+    def owner_display(self, obj):
+        return obj.company.name if obj.company_id else "SafariGen (shared)"
 
 
 @admin.register(Activity)

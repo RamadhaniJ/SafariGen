@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef, useCallback } from "react";
+import { createPortal } from "react-dom";
 import api from "../../Apis/api";
 import { toast } from "react-toastify";
 import {
@@ -214,8 +215,9 @@ export default function OptionalMealComponentGlobal({
   // ==========================================
   // 6. RENDER
   // ==========================================
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#25291E]/75 backdrop-blur-md p-4">
+  // Shown over the whole page (a portal), so the side menu never covers it
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#25291E]/75 backdrop-blur-md p-4 text-[#25291E]">
       <div className="bg-white border border-[#DDE2CC] w-full max-w-2xl shadow-[0_20px_60px_-15px_rgba(15,42,46,0.3)] overflow-hidden flex flex-col max-h-[90vh]">
 
         {/* HEADER */}
@@ -511,5 +513,5 @@ export default function OptionalMealComponentGlobal({
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #CDD3B8; }
       `}</style>
     </div>
-  );
+  , document.body);
 }

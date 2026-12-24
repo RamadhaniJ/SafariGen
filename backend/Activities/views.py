@@ -8,6 +8,7 @@ from django.db.models import Q, Case, When, Value, IntegerField
 
 
 from Activities.Serializer import ActivitiesLocationSerializer, ActivitiesTypeSerializer
+from Activities.custom import visible_to, place_suggestions
 from rest_framework.response import Response
 
 
@@ -20,7 +21,7 @@ class ListActivitiesLocationView( APIView):
         search_query = request.query_params.get("search", "").strip()
 
         if search_query:
-            activityLocation = ActivityLocation.objects.filter(
+            activityLocation = visible_to(ActivityLocation.objects, request.user).filter(
                 location_name__icontains = search_query
             ).annotate(
                 relevance = Case(
@@ -36,8 +37,11 @@ class ListActivitiesLocationView( APIView):
                 activityLocation,
                 many=True
             )
-
-            return Response(serializer.data)
+            places = [dict(p, kind="place") for p in serializer.data]
+            # Destinations and lodges with that name too (picked ones become places, Activities/custom.py)
+            known = {p["location_name"].lower() for p in places}
+            places += [p for p in place_suggestions(search_query, request) if p["location_name"].lower() not in known]
+            return Response(places)
         else:
             return Response([])
    
@@ -56,7 +60,7 @@ class ListActivitiesTypesView( APIView ):
         if search_query:
             base_query = Q(title__icontains = search_query)
 
-            activity = ActivityType.objects.filter(base_query).annotate(
+            activity = visible_to(ActivityType.objects, request.user).filter(base_query).annotate(
                 relevance = Case(
                     When(title__iexact = search_query, then=Value(1)),
 

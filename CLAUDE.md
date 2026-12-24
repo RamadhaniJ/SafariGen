@@ -180,6 +180,13 @@ Other things noticed while reading (not yet fixed):
   `GET accommodation/library/`, `POST/DELETE accommodation/favourites/<id>/`). In the quote builder's lodge box
   (`GlobalShare/Components/Accommodation.jsx`) favourites come first in search results, show as soon as the empty box
   is clicked (`?favourites=1`), and can be hearted from the list. No prices change.
+- Custom activities and places: in the quote builder's activity window, typing an activity that isn't on the list offers
+  "Create a new activity named …" (or as a transfer, from → to); the place box lists places, destinations and lodges and
+  offers "Add a new place named …" (`Activities/custom.py`, APIs `POST activities/custom/activity-type/` and
+  `custom/place/`; existing names are reused, any case). They're saved with `company` = the user's company (owned first,
+  else the first they work for): that company sees them in its searches, other companies don't; `company` empty = SafariGen's
+  shared list (Admin → activity types / places, "Made by" column). A custom activity has no fee per vehicle; its price is
+  typed on the day as usual. The activity and optional-meal windows are shown over the whole page (`createPortal`).
 - Guest opens: each time a guest opens a quote's live web page it's saved as `GuestQuoteOpen` (`Itinerary/guest_opens.py`;
   the page calls `POST /api/itinerary/guest-open/<client_request_id>/<version_id>/`). Two links to the same page:
   the guest link (plain, used in emails and "Copy guest link") is counted; the team link (`?team=1`, used by every
@@ -428,7 +435,7 @@ Deploying it: `pip install -r requirements.txt`, `python manage.py migrate`, the
 
 ```bash
 cd backend
-.venv/bin/python manage.py test backend Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Itinerary.tests_guest_opens Communication.tests_quote_email Clients.tests_request_card
+.venv/bin/python manage.py test backend Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Itinerary.tests_guest_opens Communication.tests_quote_email Clients.tests_request_card Activities.tests_custom
 ```
 
 ### Production (what the server needs)
@@ -452,5 +459,5 @@ the affected test in the same change and say why. Tests mock the Mapbox call.
 
 GitHub Actions (`.github/workflows/tests.yml`) runs on every pull request and every push
 to `main`: Django check, missing-migration check, `manage.py test backend
-Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Itinerary.tests_guest_opens Communication.tests_quote_email Clients.tests_request_card`, and a frontend `npm ci && npm run build`. When adding test
+Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Itinerary.tests_guest_opens Communication.tests_quote_email Clients.tests_request_card Activities.tests_custom`, and a frontend `npm ci && npm run build`. When adding test
 modules, add them to that command until the stray test files are removed.
