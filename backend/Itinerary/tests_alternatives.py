@@ -16,7 +16,7 @@ from Itinerary.tests import make_accommodation, make_client_request, make_day, m
 from Users.models import Company, CustomUserModel
 
 
-class AlternativeLodgeTests(TestCase):
+class AlternativeBase(TestCase):
 
     def setUp(self):
         ConfigurationData.objects.create(vehicle_rent_pricing=D("300"))
@@ -39,6 +39,21 @@ class AlternativeLodgeTests(TestCase):
         return [PricingDay(day_number=1, nights_number=2, destination=self.dest, accommodation=self.main,
                            rooms=[type("R", (), {"room_type": self.main_room, "quantity": 1})()],
                            alternatives=alternatives)]
+
+    def save(self, alternatives, accommodation=None):
+        api = APIClient()
+        api.force_authenticate(self.manager)
+        with patch("Itinerary.pricing.generate_and_save_safari_map", return_value=True):
+            return api.post("/api/itinerary/bulk/create/daybyday/", {
+                "client_id": str(self.req.id), "new_tour_length": 3, "commission_percentage": "10",
+                "days": [{"day_number": 1, "nights": 2, "destination_id": self.dest.id,
+                          "accommodation_id": (accommodation or self.main).id, "included_meals": ["Breakfast"],
+                          "selected_rooms": [{"room_type_id": self.main_room.id, "quantity": 1}],
+                          "alternatives": alternatives}],
+            }, format="json", HTTP_HOST="localhost")
+
+
+class AlternativeLodgeTests(AlternativeBase):
 
     def test_difference_includes_rooms_concession_and_commission(self):
         r = compute_pricing(self.req, self.days([
@@ -66,18 +81,6 @@ class AlternativeLodgeTests(TestCase):
         self.assertIn("ALTERNATIVE_ROOM_RATE", kinds)
         self.assertTrue(any("Alternative for day 1: No Price Camp" in m["message"] for m in r.missing))
         self.assertIsNone(r.alternatives[1]["difference"])
-
-    def save(self, alternatives, accommodation=None):
-        api = APIClient()
-        api.force_authenticate(self.manager)
-        with patch("Itinerary.pricing.generate_and_save_safari_map", return_value=True):
-            return api.post("/api/itinerary/bulk/create/daybyday/", {
-                "client_id": str(self.req.id), "new_tour_length": 3, "commission_percentage": "10",
-                "days": [{"day_number": 1, "nights": 2, "destination_id": self.dest.id,
-                          "accommodation_id": (accommodation or self.main).id, "included_meals": ["Breakfast"],
-                          "selected_rooms": [{"room_type_id": self.main_room.id, "quantity": 1}],
-                          "alternatives": alternatives}],
-            }, format="json", HTTP_HOST="localhost")
 
     def test_saving_stores_alternatives_with_their_difference(self):
         r = self.save([{"accommodation_id": self.cheap.id,
@@ -146,3 +149,35 @@ class LivePriceMealPlanTests(TestCase):
                       "selected_rooms": [{"room_type_id": room.id, "quantity": 1}]}],
         }, format="json")
         self.assertEqual(r.json()["totals"]["accommodation"], "300.00")
+
+
+class EditScreenSaveTests(AlternativeBase):
+    """The edit screen's Save (itinerary/edit/save/...): a new version with its rooms and alternatives."""
+
+    def test_edit_save_keeps_room_count_and_alternatives(self):
+        r = self.save([])
+        self.assertIn(r.status_code, (200, 201), r.content[:400])
+        old = self.req.itinerary_versions.get(is_current=True)
+        api = APIClient()
+        api.force_authenticate(self.manager)
+        with patch("Itinerary.pricing.generate_and_save_safari_map", return_value=True):
+            r = api.post(f"/api/itinerary/edit/save/itinerary/{old.id}/{self.req.id}/", {
+                "client_info": {"tour_title": "Test Safari", "tour_type": "Private", "tour_length": 3,
+                                "tour_start_date": "2027-07-12", "travellers": [{"age_category": "ADULT", "number": 2}],
+                                "rooms": [{"label": "DOUBLE", "number": 2}]},
+                "commission_percentage": "10",
+                "days": [{"day_number": 1, "nights": 2, "destination_id": self.dest.id, "accommodation_id": self.main.id,
+                          "included_meals": ["Breakfast"],
+                          "selected_rooms": [{"room_type_id": self.main_room.id, "quantity": 2}],
+                          "alternatives": [{"accommodation_id": self.cheap.id,
+                                            "selected_rooms": [{"room_type_id": self.cheap_room.id, "quantity": 2}]}]}],
+            }, format="json", HTTP_HOST="localhost")
+        self.assertIn(r.status_code, (200, 201), r.content[:600])
+        new = self.req.itinerary_versions.get(is_current=True)
+        self.assertNotEqual(new.id, old.id)
+        day = new.version_daybyday.get()
+        self.assertEqual(day.selected_rooms.get().quantity, 2)
+        alt = day.alternatives.get()
+        self.assertEqual(alt.accommodation, self.cheap)
+        # 2 rooms: (120-200) x 2 rooms x 2 nights = -320, +10% = -352
+        self.assertEqual(alt.price_difference, D("-352.00"))
