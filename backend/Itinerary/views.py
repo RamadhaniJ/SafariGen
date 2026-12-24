@@ -359,7 +359,7 @@ class QuoteContentEditView(APIView):
                 "accommodation": day.accommodation.name if day.accommodation else None,
                 "edit": {k: edit.get(k) or ([] if k.endswith("photos") else "")
                          for k in ("story", "photos", "lodge_text", "lodge_photos")},
-                **content_edits.day_library(day, request),
+                **content_edits.day_library(day, request, version.client_request.client_requested.company),
             })
         cover = (version.content_edits or {}).get("cover") or {}
         return {

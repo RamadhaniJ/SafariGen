@@ -123,7 +123,10 @@ Other things noticed while reading (not yet fixed):
   `…/quotes/preview-edit/<clientId>/<versionId>`): after saving days (create or edit) staff land here, see the
   guest page in a frame (`?embed=1`) and change, per quote, the tour title, a letter under the cover
   (`client_info.cover_intro`), the cover photo, and each day's story/photos and lodge text/photos. Photos come from
-  the library only. Stored in `ItineraryVersion.content_edits` (`Itinerary/content_edits.py`, API
+  the library, or staff upload their own ("Upload a photo" in each photo list; `Itinerary/company_photos.py`, API
+  `POST /api/itinerary/content/<version_id>/photos/`): saved as `CompanyPhoto` of the quote's company (cover,
+  destination or lodge), offered again in that company's quotes ("Yours"), never to other companies; turned upright
+  and saved as JPEG without EXIF (uploads arrive 1200 px wide from the image middleware). Admin → Company photos. Stored in `ItineraryVersion.content_edits` (`Itinerary/content_edits.py`, API
   `GET/PUT /api/itinerary/content/<version_id>/`), applied to the guest page and PDF data, and copied to the next
   version; a day's edit is ignored once that day gets another destination (lodge edits: another lodge).
 - Confirm booking (guest page buttons → `ConfirmBookingDialog.jsx` → `POST /api/itinerary/confirm-booking/<client_request_id>/<version_id>/`,
@@ -449,7 +452,7 @@ Deploying it: `pip install -r requirements.txt`, `python manage.py migrate`, the
 
 ```bash
 cd backend
-.venv/bin/python manage.py test backend Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Itinerary.tests_guest_opens Communication.tests_quote_email Clients.tests_request_card Activities.tests_custom Accommodation.tests_company_rates
+.venv/bin/python manage.py test backend Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Itinerary.tests_guest_opens Communication.tests_quote_email Clients.tests_request_card Activities.tests_custom Accommodation.tests_company_rates Itinerary.tests_company_photos
 ```
 
 ### Production (what the server needs)
@@ -473,5 +476,5 @@ the affected test in the same change and say why. Tests mock the Mapbox call.
 
 GitHub Actions (`.github/workflows/tests.yml`) runs on every pull request and every push
 to `main`: Django check, missing-migration check, `manage.py test backend
-Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Itinerary.tests_guest_opens Communication.tests_quote_email Clients.tests_request_card Activities.tests_custom Accommodation.tests_company_rates`, and a frontend `npm ci && npm run build`. When adding test
+Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Itinerary.tests_guest_opens Communication.tests_quote_email Clients.tests_request_card Activities.tests_custom Accommodation.tests_company_rates Itinerary.tests_company_photos`, and a frontend `npm ci && npm run build`. When adding test
 modules, add them to that command until the stray test files are removed.

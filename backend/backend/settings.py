@@ -360,6 +360,7 @@ UNFOLD = {
                 "items": [
                     _admin_link("Default vehicle price", "directions_car", "Configuration", "configurationdata"),
                     _admin_link("Quote cover photos", "photo_library", "Configuration", "herosectionimages"),
+                    _admin_link("Company photos", "add_photo_alternate", "Itinerary", "companyphoto"),
                     _admin_link("Email templates", "mail", "Communication", "emailtemplate"),
                 ],
             },

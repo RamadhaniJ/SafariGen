@@ -25,7 +25,8 @@ quote builder's step 3 "Preview & Edit". The changes are stored on the version i
 Hidden lines are matched by their text, so a line worked out from the itinerary that later
 changes (e.g. more nights) shows again. Applied in Itinerary/quote_terms.py.
 
-Photos are stored as file names from the library (never outside links). An empty or missing
+Photos are stored as file names from the library (never outside links). The library includes
+the photos the quote's company uploaded itself (`CompanyPhoto`, Itinerary/company_photos.py). An empty or missing
 value means "automatic". Edits are copied to the next version when the quote is edited again.
 """
 from django.core.files.storage import default_storage
@@ -50,19 +51,31 @@ def _photo(request, field, label=""):
     return {"path": field.name, "url": _url(request, field.name), "label": label}
 
 
-def day_library(day, request=None):
-    """Texts and photos staff can choose from for one day."""
+def own_photo(request, photo):
+    """A photo the company uploaded itself, marked so the picker can show "Your photos"."""
+    return {**_photo(request, photo.image, photo.description or "Your photo"), "own": True}
+
+
+def _company_of(version):
+    return version.client_request.client_requested.company
+
+
+def day_library(day, request=None, company=None):
+    """Texts and photos staff can choose from for one day (the company's own photos first)."""
+    from Itinerary.company_photos import company_photos_for
     dest, lodge = day.destination, day.accommodation
     lib = {
         "story_options": [], "photo_options": [],
         "lodge_text_options": [], "lodge_photo_options": [],
     }
     if dest:
+        lib["photo_options"] += [own_photo(request, p) for p in company_photos_for(company, "DESTINATION", destination=dest)]
         if dest.featured_img:
             lib["photo_options"].append(_photo(request, dest.featured_img, "Main photo"))
         lib["photo_options"] += [_photo(request, i.images) for i in dest.destination_images.all() if i.images]
         lib["story_options"] = [d.content for d in dest.destination_desc.all() if d.content]
     if lodge:
+        lib["lodge_photo_options"] += [own_photo(request, p) for p in company_photos_for(company, "LODGE", accommodation=lodge)]
         if lodge.featured_image:
             lib["lodge_photo_options"].append(_photo(request, lodge.featured_image, "Main photo"))
         lib["lodge_photo_options"] += [
@@ -74,11 +87,15 @@ def day_library(day, request=None):
 
 
 def cover_library(version, request=None):
-    """Cover photo choices: the quote cover photos, then photos of the trip's destinations."""
-    photos = [_photo(request, h.image, h.image_tag or "Cover photo") for h in HeroSectionImages.objects.all() if h.image]
+    """Cover photo choices: the company's own cover photos, the quote cover photos, then photos
+    of the trip's destinations."""
+    from Itinerary.company_photos import company_photos_for
+    company = _company_of(version)
+    photos = [own_photo(request, p) for p in company_photos_for(company, "COVER")]
+    photos += [_photo(request, h.image, h.image_tag or "Cover photo") for h in HeroSectionImages.objects.all() if h.image]
     seen = {p["path"] for p in photos}
     for day in version.version_daybyday.select_related("destination").order_by("day_number"):
-        for p in day_library(day, request)["photo_options"]:
+        for p in day_library(day, request, company)["photo_options"]:
             if p["path"] not in seen:
                 seen.add(p["path"])
                 photos.append({**p, "label": day.destination.name if day.destination else p["label"]})
@@ -190,6 +207,7 @@ def clean_edits(version, payload):
         cover["photo"] = photo
 
     days_out = {}
+    company = _company_of(version)
     days = {d.day_number: d for d in version.version_daybyday.select_related("destination", "accommodation")}
     for key, edit in (payload.get("days") or {}).items():
         try:
@@ -197,7 +215,7 @@ def clean_edits(version, payload):
         except (ValueError, KeyError):
             raise serializers.ValidationError({"days": f"Day {key} isn't part of this quote."})
         edit = edit or {}
-        lib = day_library(day)
+        lib = day_library(day, company=company)
         label = f"days.{key}"
         cleaned = {
             "destination_id": str(day.destination_id) if day.destination_id else "",
