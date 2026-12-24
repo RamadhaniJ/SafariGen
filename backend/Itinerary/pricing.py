@@ -604,11 +604,30 @@ def _get_vehicles_needed(total_travellers):
     return max(1, math.ceil(total_travellers / 6))
 
 
-def _determine_accommodation_season(accommodation, tour_date):
+def _determine_accommodation_season(accommodation, tour_date, company=None):
     # Year-aware: a season dated for the tour's year wins over an every-year one (Itinerary/season_match.py).
+    # company=None: SafariGen's seasons; a company: only that company's own (contract) seasons for the lodge.
     if not tour_date or not accommodation:
         return None
-    return pick_season(AccommodationSeason.objects.filter(accommodation=accommodation), tour_date)
+    return pick_season(AccommodationSeason.objects.filter(accommodation=accommodation, company=company), tour_date)
+
+
+def _quote_company(client_request):
+    return getattr(getattr(client_request, "client_requested", None), "company", None)
+
+
+def _room_rate_for(room_type, accommodation, day_date, meals, residents, company):
+    """The room's price for the night, and whether it's the company's own.
+    1. The quote's company's own rates for this lodge (its contract seasons, then its all-year rate).
+    2. Else SafariGen's rates (SafariGen's seasons) — also for rooms or seasons the company didn't type.
+    Returns (rate or None, season used for SafariGen's lookup, is_company_rate)."""
+    acc_season = _determine_accommodation_season(accommodation, day_date)
+    if company is not None:
+        co_season = _determine_accommodation_season(accommodation, day_date, company)
+        rate = _get_room_rate(room_type, co_season, meals, residents, company=company)
+        if rate:
+            return rate, acc_season, True
+    return _get_room_rate(room_type, acc_season, meals, residents), acc_season, False
 
 
 def _determine_destination_season(destination, tour_date):
@@ -660,12 +679,13 @@ def _pick_plan(rates, meals):
     return next(iter(plans.values())), False
 
 
-def _get_room_rate(room_type, season, meals=frozenset(), residents=False):
+def _get_room_rate(room_type, season, meals=frozenset(), residents=False, company=None):
     """The room's price for this night: this season's price, else the all-year price, else None (missing).
     With several meal plans, the one matching the day's meals (_pick_plan). Resident prices are tried
     first when every paying traveller is a resident (`residents`), falling back to the normal price.
     (It used to take *any* rate, e.g. a January BB price for a July full-board night.)"""
-    rates = list(RoomRate.objects.filter(room_type=room_type))
+    # company=None: SafariGen's rates only; a company: only that company's own rates
+    rates = list(RoomRate.objects.filter(room_type=room_type, company=company))
     groups = []
     if season:
         if residents:
@@ -934,6 +954,7 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
         # --- A. ACCOMMODATION ---
         if accommodation:
             acc_season = _determine_accommodation_season(accommodation, day_date)
+            quote_company = _quote_company(client_request)
             season_name = acc_season.name if acc_season else "All Year"
 
             share_room = None    # (capacity, price, room name, meal plan) of the biggest room booked
@@ -942,14 +963,17 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
             non_res = traveller_buckets.get("NON_RESIDENT", {"adults": 0, "children": 0})
             residents_only = paying_all > 0 and (non_res["adults"] + non_res["children"]) == 0
             for sr in day.rooms:
-                rate_obj = _get_room_rate(sr.room_type, acc_season, day_meals, residents_only)
+                rate_obj, acc_season, company_rate = _room_rate_for(
+                    sr.room_type, accommodation, day_date, day_meals, residents_only, quote_company)
                 if not rate_obj:
                     _missing(
                         "ROOM_RATE", day_num, date_display,
                         f"{accommodation.name} — {sr.room_type.name}: no price for {date_display}"
                         + (f" ({acc_season.name})" if acc_season else " (no season covers this date)")
                         + " and no all-year price.",
-                        f"Admin → Lodges & hotels → {accommodation.name} → Room types → prices",
+                        (f"Accommodations → {accommodation.name} → Your rates" if accommodation.company_id
+                         else f"Admin → Lodges & hotels → {accommodation.name} → Room types → prices, "
+                              f"or your own rate in Accommodations → {accommodation.name} → Your rates"),
                     )
                     continue
                 # Name the season whose price was actually used.
@@ -974,6 +998,7 @@ def compute_pricing(client_request, days, travellers, tour_start_date, commissio
                     "item_title": f"{accommodation.name} — {sr.room_type.name}",
                     "item_description": f"{meal_plan} | {season_name}"
                                         + (" | Resident price" if rate_obj.for_residents else "")
+                                        + (" | Your company rate" if company_rate else "")
                                         + f" | {nights} night{'s' if nights > 1 else ''}",
                     "unit_price": unit_price,
                     "quantity": qty * Decimal(str(nights)),

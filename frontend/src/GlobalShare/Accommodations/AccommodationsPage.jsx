@@ -5,7 +5,8 @@
 // team-favourites/<company>/<id>/ (Accommodation/favourites.py).
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
-import { BedDouble, Building2, Heart, Loader2, MapPin, Search, SlidersHorizontal, TreePine, Users, X } from "lucide-react";
+import { BedDouble, Building2, Heart, Loader2, MapPin, Plus, ReceiptText, Search, SlidersHorizontal, TreePine, Users, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import api from "../../Apis/api";
 
 const SORTS = [
@@ -51,8 +52,10 @@ function CheckList({ title, items, selected, onToggle, limit = 6 }) {
   );
 }
 
-function LodgeCard({ lodge, onToggle, team, onToggleTeam }) {
+function LodgeCard({ lodge, onToggle, team, onToggleTeam, onRates }) {
   const isTeam = !!team && lodge.team_companies.includes(team.id);
+  const isOwn = !!team && lodge.owner_company === team.id;
+  const hasRates = !!team && (lodge.rate_companies || []).includes(team.id);
   return (
     <article className={`flex flex-col overflow-hidden rounded-xl border bg-white transition-colors sm:flex-row ${
       lodge.is_favourite || isTeam ? "border-[#50583A]/40 ring-1 ring-[#50583A]/15" : "border-[#DDE2CC]"}`}>
@@ -76,6 +79,12 @@ function LodgeCard({ lodge, onToggle, team, onToggleTeam }) {
                 <span className="inline-flex items-center gap-1 font-medium text-[#1E5A3B]"><TreePine className="h-3.5 w-3.5" />Inside the park</span>
               )}
             </p>
+            {(isOwn || hasRates) && (
+              <p className="mt-1.5 flex flex-wrap gap-1.5">
+                {isOwn && <span className="rounded bg-[#E5EBCF] px-1.5 py-0.5 text-[11px] font-semibold text-[#3C4330]">Your company&apos;s lodge</span>}
+                {hasRates && !isOwn && <span className="rounded bg-[#FFF1D6] px-1.5 py-0.5 text-[11px] font-semibold text-[#7A5A12]">Your own rates</span>}
+              </p>
+            )}
           </div>
           <div className="flex shrink-0 flex-col items-end gap-1.5">
           <button
@@ -110,6 +119,14 @@ function LodgeCard({ lodge, onToggle, team, onToggleTeam }) {
           </div>
         </div>
         {lodge.description && <p className="line-clamp-2 text-sm text-[#5E6352]">{lodge.description}</p>}
+        {team && (
+          <div>
+            <button onClick={() => onRates(lodge)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDE2CC] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#3A3F31] hover:border-[#50583A]/50 hover:bg-[#F4F6EC]">
+              <ReceiptText className="h-3.5 w-3.5" /> {isOwn ? "Rates & details" : hasRates ? "Your rates" : "Add your own rates"}
+            </button>
+          </div>
+        )}
         {lodge.room_types.length > 0 && (
           <p className="mt-auto flex flex-wrap items-center gap-1.5 pt-1 text-xs text-[#5E6352]">
             <BedDouble className="h-3.5 w-3.5" />
@@ -134,6 +151,7 @@ export default function AccommodationsPage() {
   const [insideOnly, setInsideOnly] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [companies, setCompanies] = useState([]);
+  const navigate = useNavigate();
   const [teamId, setTeamId] = useState(null);
 
   useEffect(() => {
@@ -147,6 +165,7 @@ export default function AccommodationsPage() {
       .catch(() => { setRows([]); toast.error("Couldn't load the accommodations."); });
   }, []);
   const team = companies.find((c) => c.id === teamId) || null;
+  const openRates = (lodge) => navigate(`${lodge.id}/rates?company=${team.id}`);
   const inTeam = (r) => !!team && r.team_companies.includes(team.id);
 
   const toggleTeam = async (lodge) => {
@@ -230,7 +249,15 @@ export default function AccommodationsPage() {
     <div className="min-h-screen bg-[#F4F6EC] px-5 pb-10 pt-20 text-[#25291E] sm:px-6 md:pt-6 lg:p-10">
       <div className="mx-auto max-w-6xl space-y-6">
         <header>
+          <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-bold tracking-tight lg:text-3xl">Accommodations</h1>
+          {team && (
+            <button onClick={() => navigate(`new?company=${team.id}`)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#50583A] px-3.5 py-2 text-sm font-semibold text-white hover:bg-[#434A30]">
+              <Plus className="h-4 w-4" /> Add your own lodge
+            </button>
+          )}
+          </div>
           <p className="mt-1 max-w-2xl text-sm text-[#5E6352]">
             Heart the lodges and hotels you use most. Your favourites come first when you pick a lodge for a quote,
             and show as soon as you click the lodge box.
@@ -326,7 +353,7 @@ export default function AccommodationsPage() {
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    {shown.map((l) => <LodgeCard key={l.id} lodge={l} onToggle={toggleFavourite} team={team} onToggleTeam={toggleTeam} />)}
+                    {shown.map((l) => <LodgeCard key={l.id} lodge={l} onToggle={toggleFavourite} team={team} onToggleTeam={toggleTeam} onRates={openRates} />)}
                   </div>
                 )}
               </>

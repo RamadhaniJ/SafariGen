@@ -589,7 +589,7 @@ export default function AccommodationComponentGlobal({
                                             >
                                                 {(selectedAccommodation.available_room_rates || []).map((room) => (
                                                     <option key={room.room_type_id} value={room.room_type_id}>
-                                                        {room.room_name} (${room.price_per_night}/night — {room.meal_plan})
+                                                        {room.room_name} (${room.price_per_night}/night — {room.meal_plan}{room.company_rate ? " · your rate" : ""})
                                                     </option>
                                                 ))}
                                             </select>

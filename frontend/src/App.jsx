@@ -81,6 +81,8 @@ import RequestCardSettings from './ManagerPages/RequestCard/RequestCardSettings'
 import QuoteTermsSettings from './ManagerPages/QuoteTerms/QuoteTermsSettings';
 import WebsiteRequestsPage from './GlobalShare/WebsiteRequests/WebsiteRequestsPage';
 import AccommodationsPage from './GlobalShare/Accommodations/AccommodationsPage';
+import LodgeFormPage from './GlobalShare/Accommodations/LodgeFormPage';
+import LodgeRatesPage from './GlobalShare/Accommodations/LodgeRatesPage';
 import MainManagerSettingPage from './ManagerPages/Settings/MainSettings';
 
 
@@ -204,7 +206,7 @@ function App() {
                <Route path='website-card/' element={<RequestCardSettings/>} />
                <Route path='quote-terms/' element={<QuoteTermsSettings/>} />
                <Route path='website-requests/' element={<WebsiteRequestsPage base="/dashboard/manager"/>} />
-               <Route path='accommodations/' element={<AccommodationsPage/>} />
+               <Route path='accommodations/' element={<AccommodationsPage/>} /> <Route path='accommodations/new' element={<LodgeFormPage/>} /> <Route path='accommodations/:lodgeId/edit' element={<LodgeFormPage/>} /> <Route path='accommodations/:lodgeId/rates' element={<LodgeRatesPage/>} />
       
                {/* clients  */}
                <Route path='clients/list/' element={<ClientListGlobal/>} />
@@ -238,7 +240,7 @@ function App() {
             <Route path='profile/' element={<StaffProfilePage/>} />
             <Route path='settings/' element={<MainStaffSettingPage/>} />
             <Route path='website-requests/' element={<WebsiteRequestsPage base="/staff/dashboard"/>} />
-            <Route path='accommodations/' element={<AccommodationsPage/>} />
+            <Route path='accommodations/' element={<AccommodationsPage/>} /> <Route path='accommodations/new' element={<LodgeFormPage/>} /> <Route path='accommodations/:lodgeId/edit' element={<LodgeFormPage/>} /> <Route path='accommodations/:lodgeId/rates' element={<LodgeRatesPage/>} />
 
 
             {/* clients  */}

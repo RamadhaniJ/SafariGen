@@ -52,7 +52,9 @@ def place_suggestions(query, request, limit=6):
     out = []
     for d in Destination.objects.filter(name__icontains=query).order_by("name")[:limit]:
         out.append({"id": None, "location_name": d.name, "kind": "destination", "detail": d.destination_type or ""})
-    for a in Accommodation.objects.filter(name__icontains=query).select_related("destination").order_by("name")[:limit]:
+    from Accommodation.favourites import visible_lodges
+    lodges = visible_lodges(Accommodation.objects.filter(name__icontains=query), request.user)
+    for a in lodges.select_related("destination").order_by("name")[:limit]:
         out.append({"id": None, "location_name": a.name, "kind": "lodge",
                     "detail": a.destination.name if a.destination else ""})
     return out

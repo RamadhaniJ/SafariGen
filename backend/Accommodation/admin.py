@@ -74,10 +74,15 @@ class AccommodationImagesInline(TabularInline):
 
 @admin.register(Accommodation)
 class AdminAccommodation(ModelAdmin):
-    list_display = ["name", "destination", "type_label", "location_label", "rates_count", "sponsored", "bulk_upload_link"]
+    list_display = ["name", "destination", "type_label", "location_label", "rates_count", "made_by", "sponsored", "bulk_upload_link"]
     readonly_fields = ["price_grid_button"]
-    list_filter = ["tag_label", "park_status", "is_sponsored", "destination"]
+    list_filter = ["tag_label", "park_status", "is_sponsored", ("company", admin.EmptyFieldListFilter), "destination"]
     search_fields = ["name", "destination__name"]
+
+    @display(description="Made by")
+    def made_by(self, obj):
+        # A company's own lodge (added in the app, Accommodation/company_rates.py) or SafariGen's shared list
+        return obj.company.name if obj.company_id else "SafariGen"
     list_select_related = ["destination"]
     inlines = [RoomTypeInline, SeasonInline, DescriptionInline, AccommodationImagesInline]
     fieldsets = [
@@ -209,9 +214,9 @@ class AdminAccommodation(ModelAdmin):
 
 @admin.register(RoomRate)
 class AdminAccommodationRoomRate(ModelAdmin):
-    list_display = ["lodge", "room_type", "season_label", "meal_plan", "price_per_night"]
+    list_display = ["lodge", "room_type", "season_label", "meal_plan", "price_per_night", "company"]
     list_editable = ["price_per_night"]
-    list_filter = ["room_type__accommodation", "meal_plan"]
+    list_filter = [("company", admin.EmptyFieldListFilter), "room_type__accommodation", "meal_plan"]
     search_fields = ["room_type__name", "room_type__accommodation__name"]
     list_select_related = ["room_type__accommodation", "season"]
     autocomplete_fields = ["room_type", "season"]
