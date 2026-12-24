@@ -489,3 +489,31 @@ class GuestQuoteOpen(models.Model):
 
     def __str__(self):
         return f"{self.version_id} opened {self.opened_at:%Y-%m-%d %H:%M}"
+
+
+class CompanyPhoto(models.Model):
+    """A photo a company uploaded itself in Preview & Edit (Itinerary/company_photos.py).
+
+    Only that company sees it: it joins the photo choices of the cover, of the destination
+    (`destination`) or of the lodge (`accommodation`) in the company's quotes.
+    SafariGen's own library (destination / lodge / cover photos) is not changed.
+    """
+    KIND_CHOICES = [("COVER", "Cover photo"), ("DESTINATION", "Destination photo"), ("LODGE", "Lodge photo")]
+
+    company = models.ForeignKey("Users.Company", on_delete=models.CASCADE, related_name="photos")
+    kind = models.CharField(max_length=12, choices=KIND_CHOICES)
+    destination = models.ForeignKey(Destination, null=True, blank=True, on_delete=models.CASCADE, related_name="company_photos")
+    accommodation = models.ForeignKey(Accommodation, null=True, blank=True, on_delete=models.CASCADE, related_name="company_photos")
+    image = models.ImageField(upload_to="CompanyPhotos")
+    description = models.CharField(max_length=200, blank=True)
+    uploaded_by = models.ForeignKey(CustomUserModel, null=True, blank=True, on_delete=models.SET_NULL, related_name="uploaded_photos")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "company photo"
+        verbose_name_plural = "company photos"
+
+    def __str__(self):
+        place = self.destination or self.accommodation or "cover"
+        return f"{self.company} · {place} · {self.description or self.image.name}"

@@ -3,14 +3,16 @@
 // section scrolls the page there and opens its editor on the right: the cover (title,
 // letter to the guest, cover photo), a day (story text, photos, lodge text and photos) or
 // "Included & not included" (hide or add lines for this quote only, e.g. flights).
-// Texts can be typed or taken from the library; photos come from the library only.
+// Texts can be typed or taken from the library. Photos come from the library, or staff upload
+// their own (`itinerary/content/<version_id>/photos/`, Itinerary/company_photos.py): saved to the
+// company's own library, so its other quotes can use them too; other companies never see them.
 // Saved per quote on the backend (`itinerary/content/<version_id>/`); empty = automatic.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import {
   ArrowLeft, ExternalLink, Check, Loader2, Image as ImageIcon, BookOpen, BedDouble,
-  RotateCcw, Send, Sparkles, X, ListChecks, CircleCheck, CircleX,
+  RotateCcw, Send, Sparkles, X, ListChecks, CircleCheck, CircleX, Upload,
 } from "lucide-react";
 import api from "../../../Apis/api";
 
@@ -41,6 +43,11 @@ export default function PreviewEditPage() {
     }
   }, [versionId]);
   useEffect(() => { load(); }, [load]);
+
+  // A photo staff just uploaded joins the choices straight away (the server lists it from now on)
+  const addPhoto = (photo, dayNumber, key) => setData((d) => (dayNumber == null
+    ? { ...d, cover_photo_options: [photo, ...d.cover_photo_options] }
+    : { ...d, days: d.days.map((x) => (x.day_number === dayNumber ? { ...x, [key]: [photo, ...x[key]] } : x)) }));
 
   const dirty = useMemo(() => data && draft && JSON.stringify(toDraft(data)) !== JSON.stringify(draft), [data, draft]);
 
@@ -176,7 +183,7 @@ export default function PreviewEditPage() {
 
           <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
             {section === "cover" ? (
-              <CoverEditor data={data} draft={draft} setDraft={setDraft} />
+              <CoverEditor data={data} draft={draft} setDraft={setDraft} versionId={versionId} addPhoto={addPhoto} />
             ) : section === "terms" ? (
               <TermsEditor
                 data={data.terms}
@@ -187,6 +194,8 @@ export default function PreviewEditPage() {
               <DayEditor
                 day={day}
                 edit={draft.days[day.day_number]}
+                versionId={versionId}
+                addPhoto={addPhoto}
                 onChange={(e) => setDraft((d) => ({ ...d, days: { ...d.days, [day.day_number]: e } }))}
               />
             ) : null}
@@ -232,7 +241,7 @@ export default function PreviewEditPage() {
 // Editors
 // ---------------------------------------------------------------------------
 
-function CoverEditor({ data, draft, setDraft }) {
+function CoverEditor({ data, draft, setDraft, versionId, addPhoto }) {
   const set = (patch) => setDraft((d) => ({ ...d, ...patch }));
   const setCover = (patch) => setDraft((d) => ({ ...d, cover: { ...d.cover, ...patch } }));
   return (
@@ -261,13 +270,14 @@ function CoverEditor({ data, draft, setDraft }) {
           value={draft.cover.photo ? [draft.cover.photo] : []}
           single
           onChange={(v) => setCover({ photo: v[0] || "" })}
+          upload={{ versionId, kind: "cover", portrait: true, onUploaded: (p) => addPhoto(p, null) }}
         />
       </Field>
     </>
   );
 }
 
-function DayEditor({ day, edit, onChange }) {
+function DayEditor({ day, edit, onChange, versionId, addPhoto }) {
   const e = edit || emptyEdit();
   const set = (patch) => onChange({ ...e, ...patch });
   return (
@@ -284,7 +294,12 @@ function DayEditor({ day, edit, onChange }) {
         />
       </Field>
       <Field label="Photos" hint="Tick photos in the order you want them. The first is the big one. None ticked = automatic.">
-        <PhotoPicker options={day.photo_options} value={e.photos} onChange={(v) => set({ photos: v })} />
+        <PhotoPicker
+          options={day.photo_options}
+          value={e.photos}
+          onChange={(v) => set({ photos: v })}
+          upload={day.destination ? { versionId, kind: "day", dayNumber: day.day_number, onUploaded: (p) => addPhoto(p, day.day_number, "photo_options") } : null}
+        />
       </Field>
 
       {day.accommodation && (
@@ -301,7 +316,12 @@ function DayEditor({ day, edit, onChange }) {
             />
           </Field>
           <Field label="Lodge photos" hint="The first is the main lodge photo.">
-            <PhotoPicker options={day.lodge_photo_options} value={e.lodge_photos} onChange={(v) => set({ lodge_photos: v })} />
+            <PhotoPicker
+              options={day.lodge_photo_options}
+              value={e.lodge_photos}
+              onChange={(v) => set({ lodge_photos: v })}
+              upload={{ versionId, kind: "lodge", dayNumber: day.day_number, onUploaded: (p) => addPhoto(p, day.day_number, "lodge_photo_options") }}
+            />
           </Field>
         </>
       )}
@@ -419,52 +439,155 @@ function TextChoices({ options, onPick }) {
   );
 }
 
-/** Photo grid. Ticked photos show their order number. `single` allows one. */
-function PhotoPicker({ options, value, onChange, single = false }) {
-  if (!options?.length) {
-    return (
-      <p className="flex items-center gap-2 text-xs italic text-[#5E6352]">
-        <ImageIcon className="h-4 w-4" /> No photos in the library yet.
-      </p>
-    );
-  }
+/** Photo grid. Ticked photos show their order number. `single` allows one.
+ *  `upload` (optional) adds an "Upload a photo" tile; the new photo is ticked straight away. */
+function PhotoPicker({ options, value, onChange, single = false, upload = null }) {
+  const [onlyOwn, setOnlyOwn] = useState(false);
   const toggle = (path) => {
     if (single) return onChange(value[0] === path ? [] : [path]);
     onChange(value.includes(path) ? value.filter((p) => p !== path) : [...value, path].slice(0, 8));
   };
+  const own = (options || []).filter((p) => p.own);
+  const shown = onlyOwn ? own : options || [];
   return (
     <>
-      {value.length > 0 && (
-        <button type="button" onClick={() => onChange([])} className="mb-2 inline-flex items-center gap-1 text-xs font-semibold text-[#5E6352] hover:text-[#25291E]">
-          <X className="h-3.5 w-3.5" /> Clear (automatic)
-        </button>
-      )}
-      <div className="grid grid-cols-3 gap-2">
-        {options.map((p) => {
-          const n = value.indexOf(p.path);
-          return (
-            <button
-              key={p.path}
-              type="button"
-              onClick={() => toggle(p.path)}
-              title={p.label || ""}
-              className={`relative aspect-[4/3] overflow-hidden rounded-sm border-2 transition ${
-                n >= 0 ? "border-[#50583A]" : "border-transparent hover:border-[#DDE2CC]"
-              }`}
-            >
-              <img src={p.url} alt={p.label || ""} loading="lazy" className="h-full w-full object-cover" />
-              {n >= 0 && (
-                <span className="absolute right-1 top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#50583A] px-1 text-[11px] font-bold text-white">
-                  {single ? <Check className="h-3 w-3" strokeWidth={3} /> : n + 1}
-                </span>
-              )}
-              {p.label && (
-                <span className="absolute bottom-0 left-0 right-0 truncate bg-black/55 px-1 py-0.5 text-[10px] text-white">{p.label}</span>
-              )}
-            </button>
-          );
-        })}
+      <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+        {value.length > 0 && (
+          <button type="button" onClick={() => onChange([])} className="inline-flex items-center gap-1 text-xs font-semibold text-[#5E6352] hover:text-[#25291E]">
+            <X className="h-3.5 w-3.5" /> Clear (automatic)
+          </button>
+        )}
+        {own.length > 0 && (
+          <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-[#5E6352]">
+            <input type="checkbox" checked={onlyOwn} onChange={(e) => setOnlyOwn(e.target.checked)} className="accent-[#50583A]" />
+            Show only your photos ({own.length})
+          </label>
+        )}
       </div>
+      {upload && <PhotoUpload {...upload} onDone={(p) => { upload.onUploaded(p); toggle(p.path); }} />}
+      {!shown.length ? (
+        !upload && (
+          <p className="flex items-center gap-2 text-xs italic text-[#5E6352]">
+            <ImageIcon className="h-4 w-4" /> No photos in the library yet.
+          </p>
+        )
+      ) : (
+        <div className="mt-2 grid grid-cols-3 gap-2">
+          {shown.map((p) => {
+            const n = value.indexOf(p.path);
+            return (
+              <button
+                key={p.path}
+                type="button"
+                onClick={() => toggle(p.path)}
+                title={p.label || ""}
+                className={`relative aspect-[4/3] overflow-hidden rounded-sm border-2 transition ${
+                  n >= 0 ? "border-[#50583A]" : "border-transparent hover:border-[#DDE2CC]"
+                }`}
+              >
+                <img src={p.url} alt={p.label || ""} loading="lazy" className="h-full w-full object-cover" />
+                {p.own && (
+                  <span className="absolute left-1 top-1 rounded-sm bg-[#E5EBCF] px-1 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[#3C4330]">Yours</span>
+                )}
+                {n >= 0 && (
+                  <span className="absolute right-1 top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#50583A] px-1 text-[11px] font-bold text-white">
+                    {single ? <Check className="h-3 w-3" strokeWidth={3} /> : n + 1}
+                  </span>
+                )}
+                {p.label && (
+                  <span className="absolute bottom-0 left-0 right-0 truncate bg-black/55 px-1 py-0.5 text-[10px] text-white">{p.label}</span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </>
+  );
+}
+
+const MAX_UPLOAD = 10 * 1024 * 1024;
+
+/** "Upload a photo": pick a picture, add a short description, save it to the company's library. */
+function PhotoUpload({ versionId, kind, dayNumber, portrait = false, onDone }) {
+  const input = useRef(null);
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState("");
+  const [description, setDescription] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview]);
+
+  const choose = (f) => {
+    if (!f) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return toast.error("Use a JPG, PNG or WebP picture.");
+    if (f.size > MAX_UPLOAD) return toast.error("Use a picture under 10 MB.");
+    setFile(f);
+    setPreview(URL.createObjectURL(f));
+    setDescription("");
+  };
+  const reset = () => { setFile(null); setPreview(""); setDescription(""); if (input.current) input.current.value = ""; };
+  const save = async () => {
+    setBusy(true);
+    try {
+      const form = new FormData();
+      form.append("image", file);
+      form.append("kind", kind);
+      if (dayNumber != null) form.append("day_number", dayNumber);
+      form.append("description", description.trim());
+      const r = await api.post(`itinerary/content/${versionId}/photos/`, form);
+      onDone(r.data.photo);
+      toast.success("Photo added and ticked. Save to show it to the guest.");
+      reset();
+    } catch (e) {
+      toast.error(e.response?.data?.detail || "Couldn't upload this photo.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (file) {
+    return (
+      <div className="rounded-sm border border-[#DDE2CC] bg-[#F7F8F1] p-3">
+        <img src={preview} alt="" className={`w-full rounded-sm object-cover ${portrait ? "max-h-72 object-contain bg-white" : "aspect-[4/3]"}`} />
+        <label className="mt-3 block text-xs font-semibold text-[#3C4330]">Description</label>
+        <input
+          value={description}
+          maxLength={200}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="e.g. Elephants by the river"
+          className="mt-1 w-full rounded-sm border border-[#DDE2CC] bg-white px-3 py-2 text-sm focus:border-[#50583A] focus:outline-none"
+        />
+        <div className="mt-3 flex items-center gap-3">
+          <button type="button" disabled={busy} onClick={save}
+            className="inline-flex items-center gap-1.5 rounded-sm bg-[#50583A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#3C4330] disabled:opacity-60">
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />} Save photo
+          </button>
+          <button type="button" disabled={busy} onClick={reset} className="text-sm font-semibold text-[#5E6352] hover:underline">Cancel</button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => input.current?.click()}
+        onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => { e.preventDefault(); setDragging(false); choose(e.dataTransfer.files?.[0]); }}
+        className={`flex w-full flex-col items-center gap-1 rounded-sm border border-dashed px-3 py-4 text-center transition ${
+          dragging ? "border-[#50583A] bg-[#E5EBCF]" : "border-[#B9C29A] hover:bg-[#F7F8F1]"
+        }`}
+      >
+        <Upload className="h-5 w-5 text-[#50583A]" />
+        <span className="text-sm font-semibold text-[#25291E]">Upload a photo</span>
+        <span className="text-[11px] text-[#5E6352]">
+          Drop it here or click. JPG, PNG or WebP, at least 1200 px on the long side, up to 10 MB.
+          Saved in your company's photos for its other quotes. Only use photos you own or may use.
+        </span>
+      </button>
+      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => choose(e.target.files?.[0])} />
     </>
   );
 }

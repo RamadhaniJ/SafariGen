@@ -10,6 +10,7 @@ from Itinerary.models import (
     ItineraryPricingSnapshot,
     ItineraryPricingBreakdownItem,
     ItineraryVersion,
+    CompanyPhoto,
 )
 
 STATUS_COLOURS = {
@@ -164,3 +165,21 @@ class AdminSelectedDayRoom(ModelAdmin):
 class AdminPricingBreakdown(ModelAdmin):
     list_display = ["snapshot", "day_number", "category", "item_title", "line_total"]
     list_filter = ["category"]
+
+
+@admin.register(CompanyPhoto)
+class CompanyPhotoAdmin(ModelAdmin):
+    """Photos companies uploaded in Preview & Edit; only that company's quotes offer them."""
+    list_display = ["thumb", "company", "kind", "place", "description", "uploaded_by", "created_at"]
+    list_filter = ["kind", "company"]
+    search_fields = ["description", "company__name", "destination__name", "accommodation__name"]
+    autocomplete_fields = []
+    readonly_fields = ["created_at"]
+
+    @display(description="Photo")
+    def thumb(self, obj):
+        return format_html('<img src="{}" style="height:48px;border-radius:4px">', obj.image.url) if obj.image else "-"
+
+    @display(description="For")
+    def place(self, obj):
+        return obj.destination or obj.accommodation or "Cover"
