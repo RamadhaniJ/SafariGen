@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from Destinations.models import Destination
 from Itinerary.models import MainDayByDayItinerary
@@ -17,6 +18,12 @@ class ActivityLocation(models.Model):
                                  max_length=200,
                                  help_text="Can be 'hotel', 'destination', air ports','City'. eg: Kilimanjaro Airport (JRO), Mt. Meru Hotel, Seronera Airstrip "
                                  )
+    # Empty = SafariGen's shared list (everyone sees it). Set = made by that company's staff in the quote
+    # builder ("Create a new activity …", Activities/custom.py); only that company sees it.
+    company = models.ForeignKey("Users.Company", on_delete=models.CASCADE, null=True, blank=True,
+                                related_name="custom_activity_places", help_text="Empty = shared with every company.")
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                   related_name="+")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -50,6 +57,12 @@ class ActivityType(models.Model):
         "Fee name", max_length=80, blank=True, default="",
         help_text="Shown on the quote, e.g. \"Crater service fee\".",
     )
+    # Empty = SafariGen's shared list (everyone sees it). Set = made by that company's staff in the quote
+    # builder ("Create a new activity …", Activities/custom.py); only that company sees it.
+    company = models.ForeignKey("Users.Company", on_delete=models.CASCADE, null=True, blank=True,
+                                related_name="custom_activity_types", help_text="Empty = shared with every company.")
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                   related_name="+")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

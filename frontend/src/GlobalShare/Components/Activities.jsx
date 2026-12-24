@@ -1,9 +1,10 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { createPortal } from "react-dom";
 import api from "../../Apis/api";
 import { toast } from "react-toastify";
 import {
   Search, X, Plus, Trash2, MapPin, Bus, ChevronDown,
-  Check, Sparkles, Pencil, XCircle
+  Check, Sparkles, Pencil, XCircle, PlusCircle, Building2, Mountain, Loader2
 } from "lucide-react";
 
 export default function ActivitiesComponentGlobal({
@@ -105,6 +106,7 @@ export default function ActivitiesComponentGlobal({
       });
       setActivityTypesData(resp.data || []);
       setIsTypesDropdownOpen(true);
+      setTypesSearchedFor(query.trim());
     } catch (error) {
           const errorMsg = error.response?.data;
           if (errorMsg?.detail){
@@ -176,6 +178,89 @@ export default function ActivitiesComponentGlobal({
   // ==========================================
   // 3. SELECTION HANDLERS
   // ==========================================
+  // ==========================================
+  // CUSTOM ACTIVITIES AND PLACES (Activities/custom.py): made for the company when not on the list
+  // ==========================================
+  const [typesSearchedFor, setTypesSearchedFor] = useState("");
+  const [isCreating, setIsCreating] = useState(false);
+
+  const showError = (error, fallback) => {
+    const data = error.response?.data;
+    const first = data?.detail || (data && typeof data === "object" ? Object.values(data).flat()[0] : null);
+    toast.error(first ? String(first) : fallback);
+  };
+
+  const createActivityType = async (involveTransport) => {
+    const title = activityTypeQuery.trim();
+    if (title.length < 2 || isCreating) return;
+    setIsCreating(true);
+    try {
+      const resp = await api.post("activities/custom/activity-type/", { title, involve_transport: involveTransport });
+      handleSelectType(resp.data);
+      toast.success(resp.status === 201 ? `"${resp.data.title}" added to your company's activities.` : `"${resp.data.title}" was already on the list.`);
+    } catch (error) {
+      showError(error, "Couldn't create the activity.");
+    } finally {
+      setIsCreating(false);
+    }
+  };
+
+  // A destination or lodge from the place search (no id yet), or a new name: becomes a place first
+  const pickPlace = async (locItem, fieldName) => {
+    if (locItem.id) return handleSelectLocation(locItem, fieldName);
+    setIsCreating(true);
+    try {
+      const resp = await api.post("activities/custom/place/", { location_name: locItem.location_name });
+      handleSelectLocation(resp.data, fieldName);
+    } catch (error) {
+      showError(error, "Couldn't add the place.");
+    } finally {
+      setIsCreating(false);
+    }
+  };
+
+  const placeQueryOf = (fieldName) =>
+    ({ main: mainLocationQuery, start: startLocQuery, via: viaLocQuery, end: endLocQuery })[fieldName] || "";
+
+  const PLACE_ICONS = { destination: Mountain, lodge: Building2, place: MapPin };
+  const PLACE_KIND = { destination: "Destination", lodge: "Lodge", place: "Place" };
+
+  const placeList = (fieldName, maxH = "max-h-56") => {
+    if (activeLocField !== fieldName || isLocLoading) return null;
+    const typed = placeQueryOf(fieldName).trim();
+    const exact = locationResults.some((l) => l.location_name.toLowerCase() === typed.toLowerCase());
+    if (!locationResults.length && typed.length < 2) return null;
+    return (
+      <div className={`absolute z-20 left-0 right-0 mt-1.5 bg-white border border-[#DDE2CC] shadow-lg ${maxH} overflow-y-auto divide-y divide-[#DDE2CC]/60`}>
+        {locationResults.map((loc) => {
+          const Icon = PLACE_ICONS[loc.kind] || MapPin;
+          return (
+            <div key={`${loc.kind}-${loc.id ?? loc.location_name}`} onClick={() => pickPlace(loc, fieldName)}
+              className="p-2.5 text-sm hover:bg-[#E5EBCF] cursor-pointer flex items-center gap-2.5">
+              <Icon className="w-4 h-4 shrink-0 text-[#5E6352]" />
+              <span className="min-w-0">
+                <span className="block truncate">{loc.location_name}</span>
+                {loc.kind && loc.kind !== "place" && (
+                  <span className="block text-[11px] text-[#5E6352]">{PLACE_KIND[loc.kind]}{loc.detail ? ` · ${loc.detail}` : ""}</span>
+                )}
+              </span>
+            </div>
+          );
+        })}
+        {typed.length >= 2 && !exact && (
+          <div onClick={() => pickPlace({ id: null, location_name: typed }, fieldName)}
+            className="p-2.5 text-sm cursor-pointer flex items-center gap-2.5 bg-[#F4F6EC] hover:bg-[#E5EBCF]">
+            <PlusCircle className="w-4 h-4 shrink-0 text-[#50583A]" />
+            <span className="min-w-0">
+              <span className="block text-[11px] text-[#5E6352]">Add a new place named:</span>
+              <span className="block truncate font-bold text-[#3C4330]">{typed}</span>
+            </span>
+          </div>
+        )}
+      </div>
+    );
+  };
+
   const handleSelectType = (item) => {
     setSelectedActivityType(item);
     setActivityTypeQuery(item.title);
@@ -317,8 +402,9 @@ export default function ActivitiesComponentGlobal({
   // ==========================================
   // 5. RENDER
   // ==========================================
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#25291E]/75 backdrop-blur-md animate-in fade-in duration-200">
+  // Shown over the whole page (a portal), so the side menu never covers it
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#25291E]/75 backdrop-blur-md animate-in fade-in duration-200 text-[#25291E]">
       <div className="bg-white border border-[#DDE2CC] w-full max-w-3xl overflow-hidden shadow-[0_20px_60px_-15px_rgba(15,42,46,0.3)] flex flex-col max-h-[90vh]">
 
         {/* HEADER */}
@@ -395,22 +481,45 @@ export default function ActivitiesComponentGlobal({
                 Searching activities...
               </div>
             )}
-            {isTypesDropdownOpen && activityTypesData.length > 0 && (
-              <div className="absolute z-30 left-0 right-0 mt-1.5 bg-white border border-[#DDE2CC] shadow-lg max-h-48 overflow-y-auto divide-y divide-[#DDE2CC]/60">
+            {isTypesDropdownOpen && !selectedActivityType && !isTypesLoading && activityTypeQuery.trim().length >= 2
+              && typesSearchedFor === activityTypeQuery.trim() && (
+              <div className="absolute z-30 left-0 right-0 mt-1.5 bg-white border border-[#DDE2CC] shadow-lg max-h-64 overflow-y-auto divide-y divide-[#DDE2CC]/60">
                 {activityTypesData.map((item) => (
                   <div
                     key={item.id}
                     onClick={() => handleSelectType(item)}
-                    className="p-3 cursor-pointer text-sm hover:bg-[#E5EBCF] flex items-center justify-between"
+                    className="p-3 cursor-pointer text-sm hover:bg-[#E5EBCF] flex items-center justify-between gap-2"
                   >
                     <span className="font-semibold">{item.title}</span>
+                    <span className="flex items-center gap-1.5 shrink-0">
+                    {item.is_custom && (
+                      <span className="text-[10px] font-semibold text-[#5E6352] bg-[#F4F6EC] px-1.5 py-0.5 border border-[#DDE2CC]">Your company</span>
+                    )}
                     {item.involve_transport && (
                       <span className="text-[10px] font-bold uppercase tracking-widest bg-[#E2EEF4] text-[#1D4E68] px-2 py-0.5 border border-[#1D4E68]/20 flex items-center gap-1">
                         <Bus className="w-3 h-3" /> Transport
                       </span>
                     )}
+                    </span>
                   </div>
                 ))}
+                {!activityTypesData.some((t) => t.title.toLowerCase() === activityTypeQuery.trim().toLowerCase()) && (
+                  <>
+                    <button type="button" disabled={isCreating} onClick={() => createActivityType(false)}
+                      className="w-full text-left p-3 flex items-center gap-2.5 bg-[#F4F6EC] hover:bg-[#E5EBCF] disabled:opacity-60">
+                      {isCreating ? <Loader2 className="w-5 h-5 shrink-0 animate-spin text-[#50583A]" /> : <PlusCircle className="w-5 h-5 shrink-0 text-[#50583A]" />}
+                      <span className="min-w-0">
+                        <span className="block text-[11px] text-[#5E6352]">Create a new activity named:</span>
+                        <span className="block truncate text-sm font-bold text-[#3C4330]">{activityTypeQuery.trim()}</span>
+                      </span>
+                    </button>
+                    <button type="button" disabled={isCreating} onClick={() => createActivityType(true)}
+                      className="w-full text-left px-3 py-2 flex items-center gap-2.5 text-xs text-[#1D4E68] hover:bg-[#E2EEF4] disabled:opacity-60">
+                      <Bus className="w-4 h-4 shrink-0" /> …or as a transfer (from → to)
+                    </button>
+                    <p className="px-3 py-2 text-[11px] text-[#5E6352]">Saved for your company only. Set its price on the day as usual.</p>
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -437,19 +546,7 @@ export default function ActivitiesComponentGlobal({
                       onChange={(e) => handleLocationInputChange(e.target.value, field)}
                       className="w-full bg-white border border-[#DDE2CC] px-3 py-2 text-sm focus:outline-none focus:border-[#50583A]"
                     />
-                    {activeLocField === field && locationResults.length > 0 && (
-                      <div className="absolute z-20 left-0 right-0 mt-1.5 bg-white border border-[#DDE2CC] shadow-lg max-h-36 overflow-y-auto">
-                        {locationResults.map((loc) => (
-                          <div
-                            key={loc.id}
-                            onClick={() => handleSelectLocation(loc, field)}
-                            className="p-2.5 text-sm hover:bg-[#E5EBCF] cursor-pointer"
-                          >
-                            {loc.location_name}
-                          </div>
-                        ))}
-                      </div>
-                    )}
+                    {placeList(field, "max-h-48")}
                   </div>
                 ))}
               </div>
@@ -499,25 +596,13 @@ export default function ActivitiesComponentGlobal({
                 <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5E6352] pointer-events-none" />
                 <input
                   type="text"
-                  placeholder="e.g. Ngorongoro Crater Floor, Seronera Airstrip..."
+                  placeholder="Place, destination or lodge, e.g. Ngorongoro Crater Floor"
                   value={mainLocationQuery}
                   onChange={(e) => handleLocationInputChange(e.target.value, "main")}
                   className="w-full bg-white border border-[#DDE2CC] pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:border-[#50583A]"
                 />
               </div>
-              {activeLocField === "main" && locationResults.length > 0 && (
-                <div className="absolute z-20 left-0 right-0 mt-1.5 bg-white border border-[#DDE2CC] shadow-lg max-h-40 overflow-y-auto">
-                  {locationResults.map((loc) => (
-                    <div
-                      key={loc.id}
-                      onClick={() => handleSelectLocation(loc, "main")}
-                      className="p-2.5 text-sm hover:bg-[#E5EBCF] cursor-pointer"
-                    >
-                      {loc.location_name}
-                    </div>
-                  ))}
-                </div>
-              )}
+              {placeList("main")}
             </div>
           )}
 
@@ -742,5 +827,5 @@ export default function ActivitiesComponentGlobal({
         `}</style>
       </div>
     </div>
-  );
+  , document.body);
 }

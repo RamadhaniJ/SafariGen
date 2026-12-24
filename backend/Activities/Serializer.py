@@ -10,8 +10,15 @@ class ActivitiesTypeSerializer(serializers.ModelSerializer):
         fields = (
             "id",
             "title",
-            "involve_transport"
-        ) 
+            "involve_transport",
+            "is_custom",
+        )
+
+    # Made by the company's own staff (not SafariGen's shared list)
+    is_custom = serializers.SerializerMethodField()
+
+    def get_is_custom(self, obj):
+        return obj.company_id is not None
 
 # 1. LIST ACTIVITIES LOCATION TO PERFORM LIVE SEARCH 
 class ActivitiesLocationSerializer(serializers.ModelSerializer):
