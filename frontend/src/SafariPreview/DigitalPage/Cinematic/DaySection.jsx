@@ -4,7 +4,7 @@ import {
   MapPin, Plus, BedDouble, Utensils, CalendarDays, ArrowRight,
 } from "lucide-react";
 import { C, serif, reveal, dayId, dayRangeLabel, nightsLabel, splitMeals, firstPhoto, money, activityOffset } from "./cinematic";
-import { activityRows, dayParts } from "../Layouts/shared";
+import { activityRows, dayParts, AlternativeStays } from "../Layouts/shared";
 
 const PER_LABEL = { "Per Personal": "per person", "Per Group": "per group", "Per Vehicle": "per vehicle" };
 
@@ -260,6 +260,7 @@ function StayCard({ day }) {
             ))}
           </div>
         )}
+        <AlternativeStays day={day} className="mt-6" />
       </div>
     </motion.div>
   );

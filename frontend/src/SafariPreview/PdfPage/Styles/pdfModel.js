@@ -1,7 +1,7 @@
 // Everything the guest PDF shows, worked out once from the print API data
 // (`itinerary/preview/client/safari/data/<client>/<version>/`). The three PDF looks
 // (PdfStyled.jsx) only decide how it looks; the content is the same in all of them.
-import { dayParts, placeOf } from "../../DigitalPage/Layouts/shared";
+import { dayParts, placeOf, prettyTag, alternativePrice } from "../../DigitalPage/Layouts/shared";
 import { approx, approxNote } from "../../currency";
 import { activityOffset, dayRangeLabel, formatLongDate, money, nightsLabel, routeStops } from "../../DigitalPage/Cinematic/cinematic";
 
@@ -236,6 +236,19 @@ export function buildPdfModel(safariData) {
     year: startIso ? Number(startIso.slice(0, 4)) : null,
     days: dayItems,
     extras,
+    // Other lodges per day (Itinerary/alternatives.py), with the change to the trip total
+    alternatives: dayItems.filter((x) => x.day.alternatives?.length).map((x) => ({
+      key: x.day.id,
+      label: x.label,
+      nights: x.nights,
+      main: x.parts.acc?.name || "",
+      options: x.day.alternatives.map((a) => ({
+        name: a.name,
+        kind: [prettyTag(a.tag_label), a.destination_name].filter(Boolean).join(" · "),
+        rooms: (a.rooms || []).join(", "),
+        price: alternativePrice(a.price_difference),
+      })),
+    })),
     // From the quote and the company's Quote terms (Itinerary/quote_terms.py)
     included: it.quote_terms?.included?.length ? it.quote_terms.included : INCLUDED,
     excluded: it.quote_terms?.excluded?.length ? it.quote_terms.excluded : EXCLUDED,

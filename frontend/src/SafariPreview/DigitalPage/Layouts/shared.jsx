@@ -231,3 +231,46 @@ export function LodgeSummary({ days, id = "stays", heading }) {
     </section>
   );
 }
+
+/** What an alternative lodge does to the guest's price: "+ $550" / "Saves $176" / "Same price". */
+export function alternativePrice(value) {
+  if (value === null || value === undefined || value === "") return "";
+  const n = Number(value);
+  if (!n) return "Same price";
+  return n > 0 ? `+ ${money(n)}` : `Saves ${money(-n)}`;
+}
+
+/** Other lodges the guest could have instead of this day's (Itinerary/alternatives.py), with the
+ *  change to the trip's total. Used by all three layouts under the day's lodge. */
+export function AlternativeStays({ day, className = "" }) {
+  const list = day.alternatives || [];
+  if (!list.length) return null;
+  return (
+    <div className={className}>
+      <p className="text-[11px] font-bold uppercase tracking-[0.18em]" style={{ color: C.muted }}>
+        Prefer another lodge? You could also stay at
+      </p>
+      <ul className="mt-3 space-y-2">
+        {list.map((a) => (
+          <li key={a.name} className="flex items-center gap-3 rounded-sm border p-2.5" style={{ borderColor: C.line }}>
+            {a.featured_image && (
+              <img src={a.featured_image} alt={a.name} loading="lazy" className="h-14 w-20 shrink-0 rounded-sm object-cover" />
+            )}
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[15px] font-semibold" style={{ color: C.strong }}>{a.name}</p>
+              <p className="truncate text-xs" style={{ color: C.muted }}>
+                {[prettyTag(a.tag_label), a.destination_name, a.rooms?.join(", ")].filter(Boolean).join(" · ")}
+              </p>
+            </div>
+            {alternativePrice(a.price_difference) && (
+              <span className="shrink-0 text-right text-sm font-semibold" style={{ color: C.strong }}>
+                {alternativePrice(a.price_difference)}
+                <span className="block text-[10px] font-normal" style={{ color: C.muted }}>on the trip total</span>
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

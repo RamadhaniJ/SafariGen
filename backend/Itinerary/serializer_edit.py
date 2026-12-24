@@ -9,6 +9,7 @@ from Itinerary.models import (
          
            )
 from Itinerary.Serializer import DayItineraryItemSerializer
+from Itinerary.alternatives import save_alternatives
 from django.db import transaction
 from django.utils import timezone
 import math
@@ -139,6 +140,7 @@ class DayByDayItinenaryDataForEditSerialzier(serializers.ModelSerializer):
     activities = ActivitiesDataForEditSerializer(source="day_activities", many=True, read_only=True)
     optional_meals = OptionalMealForEditSerializer(source="day_optionals_meal", many=True, read_only=True)
     selected_rooms = SelectedDayRoomForEditSerializer(many=True, read_only=True)  
+    alternatives = serializers.SerializerMethodField()
 
     destination_name = serializers.CharField(source="destination.name", read_only=True, allow_null=True)
     accommodation_name = serializers.CharField(source="accommodation.name", read_only=True, allow_null=True)
@@ -157,7 +159,14 @@ class DayByDayItinenaryDataForEditSerialzier(serializers.ModelSerializer):
             "selected_rooms",
             "optional_meals",
             "activities",
+            "alternatives",
         )
+
+    def get_alternatives(self, day):
+        return [{"accommodation_id": a.accommodation_id, "accommodation_name": a.accommodation.name,
+                 "selected_rooms": [{"room_type_id": r.room_type_id, "room_type_name": r.room_type.name,
+                                     "number": r.quantity} for r in a.rooms.all()]}
+                for a in day.alternatives.select_related("accommodation").prefetch_related("rooms__room_type")]
 
 
 class ItineraryPricingSnapshotSerializer(serializers.ModelSerializer):
@@ -516,6 +525,7 @@ class EditItinerarySerializer(serializers.Serializer):
                         room_type_id=room_data['room_type_id'],
                         quantity=room_data['quantity']
                     )
+                save_alternatives(itinerary_day, day_data, version.client_request.client_requested.company)
                 
                 # Save Activities
                 for act_data in day_data.get('activities', []):

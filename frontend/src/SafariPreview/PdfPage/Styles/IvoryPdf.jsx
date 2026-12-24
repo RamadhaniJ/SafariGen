@@ -185,6 +185,36 @@ function Account({ m, no }) {
   );
 }
 
+function Alternatives({ m, no }) {
+  if (!m.alternatives.length) return null;
+  return (
+    <section className="sheet">
+      <div className="pad">
+        <ChapterHead no={no} title="Alternative stays" note="Should you prefer another lodge, tell us and we shall arrange it. The total changes by the amount shown." />
+        <div className="space-y-7">
+          {m.alternatives.map((d) => (
+            <div key={d.key} className="keep">
+              <p className="text-[16px] italic" style={{ fontFamily: C, fontWeight: 600, color: K.ink }}>
+                <span style={{ color: BRAND }}>{d.label}.</span> In place of {d.main}
+              </p>
+              <div className="mt-2 space-y-2.5">
+                {d.options.map((o) => (
+                  <div key={o.name}>
+                    <Leader size={13.5} left={o.name} right={o.price} />
+                    {(o.kind || o.rooms) && (
+                      <p className="mt-0.5 text-[11px] italic" style={{ fontFamily: G, color: K.muted }}>{[o.kind, o.rooms].filter(Boolean).join(" · ")}</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Conditions({ m, no }) {
   return (
     <section className="sheet" data-fit="conditions">
@@ -381,6 +411,7 @@ export default function IvoryPdf({ m }) {
   const add = (title, note) => { chapters.push({ no: chapters.length + 1, title, note }); return chapters.length; };
   const nAccount = add("The account", "price and inclusions");
   const nConditions = add("Conditions", m.extras.length ? "terms and excursions" : "terms of booking");
+  const nAlternatives = m.alternatives.length ? add("Alternative stays", "other lodges to choose") : null;
   const nRoute = add("The route", "the journey at a glance");
   const nDays = add("Day by day", "each day in detail");
   const nThanks = add("With compliments", "how to reach us");
@@ -390,6 +421,7 @@ export default function IvoryPdf({ m }) {
       <Letter m={m} chapters={chapters} />
       <Account m={m} no={nAccount} />
       <Conditions m={m} no={nConditions} />
+      <Alternatives m={m} no={nAlternatives} />
       <Route m={m} no={nRoute} />
       {m.days.map((item, i) => (
         <Day key={item.day.id} item={item}

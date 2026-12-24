@@ -1,6 +1,7 @@
 // Turns the builder screen's day rows into the "days" list the backend expects.
 // Used for the live price preview (and matches what Save sends), so the price
 // on screen is calculated from exactly the same data that gets saved.
+import { alternativesPayload } from "../AlternativeLodges";
 
 const idOf = (value, ...keys) => {
   if (value === null || value === undefined || value === "") return null;
@@ -48,6 +49,7 @@ export default function buildDaysPayload(dayConfigs = []) {
         room_type_id: room.room_type_id ?? idOf(room.room_type) ?? room.id,
         quantity: Number(room.quantity ?? room.number ?? 1) || 1,
       })).filter((r) => r.room_type_id),
+      alternatives: alternativesPayload(d.alternatives),
     };
   });
 }

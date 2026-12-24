@@ -114,7 +114,7 @@ Other things noticed while reading (not yet fixed):
   Sections marked `data-fit` (each day, price page …) are measured before printing (`fitSheets()` in `common.jsx`):
   if one is a little too tall, its `data-fit-drop` extra photo is hidden, then it is shrunk to fit (CSS zoom, min 0.8). `?style=&primary=&secondary=` previews other looks.
   Included/not included and terms come from `quote_terms` (see Quote terms below; `pdfModel.js` keeps fallbacks). The old `PdfPage/PdfSections/*` are unused.
-  Bump `PDF_CACHE_VERSION` after changing the PDF design (now 9).
+  Bump `PDF_CACHE_VERSION` after changing the PDF design (now 10).
   Style design shows each style as the company's latest quote in a small frame: `GET
   /api/itinerary/style-sample/<company_id>/` finds the quote, and the guest page accepts
   `?style=&primary=&secondary=&embed=1` to show other styles/colours without saving (`embed=1`
@@ -223,6 +223,18 @@ Other things noticed while reading (not yet fixed):
   `POST …/preview/` (the HTML), `POST communications/send-email/quote/<client_request_id>/<version_id>/`. Sent from
   `DEFAULT_FROM_EMAIL` shown with the company's name; replies go to the sender. The `EmailTemplate` rows in the admin are
   no longer used by the app (the old rich-text editor dropped their links and layout). `Emails/RichEditor.jsx` is unused.
+- Alternative lodges: up to two other lodges per day, each with its own rooms, picked under the day's lodge in the
+  quote builder and edit screens (`GlobalShare/Itinerary/AlternativeLodges.jsx`, "Add an alternative lodge"). Stored as
+  `AlternativeAccommodation` + `AlternativeRoom` (`Itinerary/alternatives.py` checks and saves them: not the day's own
+  lodge, SafariGen's or the quote's company's lodge, rooms of that lodge). They don't change the quote's price: the engine
+  (`_price_alternatives` in `pricing.py`) prices the whole quote again with that day's lodge and rooms swapped and saves the
+  difference of the grand total (commission and discount included) as `price_difference`; missing rates of an alternative
+  block saving like any other ("Alternative for day 3: …"). The live price returns `alternatives` per day. Guests see them
+  under the day's lodge ("Prefer another lodge? You could also stay at", `AlternativeStays` in `Layouts/shared.jsx`, with
+  "+ $550" / "Saves $176" on the trip total) and on an "Alternative stays" page in each PDF style (`m.alternatives` in
+  `pdfModel.js`). Fixed with it: the live price ignored the day's meals when choosing the lodge's meal plan
+  (`included_meals` in `price_preview.py`), and the edit screen saved every room as quantity 1 (it sent `quantity` but
+  rooms carry `number`); quotes edited before the fix may have too few rooms.
 - Logging out doesn't clear the sign-in cookies (`delete_cookie` without
   `samesite="None"`/`secure`), so a stale session keeps showing "Session Ended".
 - Rendering a PDF is slow and uneven (17–108 s locally, 8–9 MB files), mostly
@@ -454,7 +466,7 @@ Deploying it: `pip install -r requirements.txt`, `python manage.py migrate`, the
 
 ```bash
 cd backend
-.venv/bin/python manage.py test backend Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Itinerary.tests_guest_opens Communication.tests_quote_email Clients.tests_request_card Activities.tests_custom Accommodation.tests_company_rates Itinerary.tests_company_photos
+.venv/bin/python manage.py test backend Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Itinerary.tests_guest_opens Communication.tests_quote_email Clients.tests_request_card Activities.tests_custom Accommodation.tests_company_rates Itinerary.tests_company_photos Itinerary.tests_alternatives
 ```
 
 ### Production (what the server needs)
@@ -478,5 +490,5 @@ the affected test in the same change and say why. Tests mock the Mapbox call.
 
 GitHub Actions (`.github/workflows/tests.yml`) runs on every pull request and every push
 to `main`: Django check, missing-migration check, `manage.py test backend
-Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Itinerary.tests_guest_opens Communication.tests_quote_email Clients.tests_request_card Activities.tests_custom Accommodation.tests_company_rates Itinerary.tests_company_photos`, and a frontend `npm ci && npm run build`. When adding test
+Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Itinerary.tests_guest_opens Communication.tests_quote_email Clients.tests_request_card Activities.tests_custom Accommodation.tests_company_rates Itinerary.tests_company_photos Itinerary.tests_alternatives`, and a frontend `npm ci && npm run build`. When adding test
 modules, add them to that command until the stray test files are removed.
