@@ -88,8 +88,18 @@ export default function LogInPage() {
         password,
       });
 
-      toast.success(resp.data.message);
       const user = await refreshAuth();
+
+      // SafariGen's own admin accounts have no company screens in the app: they use the admin site (/admin/).
+      // Before, they saw "Welcome Back" and were sent back to this page without a word.
+      if (user && user.role !== "MANAGER" && user.role !== "STAFF") {
+        try { await api.post("account/users/logout", {}, { _skipInterceptor: true }); } catch { /* ignore */ }
+        await refreshAuth();
+        toast.info("This is a SafariGen admin account. Open the admin site at /admin/, or sign in with a manager or staff account to build quotes.",
+          { autoClose: 12000 });
+        return;
+      }
+      toast.success(resp.data.message);
 
       if (user?.role === "MANAGER") {
         navigate("/dashboard/manager", { replace: true });
