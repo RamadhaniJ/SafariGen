@@ -53,7 +53,7 @@ def _photo(request, field, label=""):
 
 def own_photo(request, photo):
     """A photo the company uploaded itself, marked so the picker can show "Your photos"."""
-    return {**_photo(request, photo.image, photo.description or "Your photo"), "own": True}
+    return {**_photo(request, photo.image, photo.description or "Your photo"), "own": True, "id": photo.id}
 
 
 def _company_of(version):

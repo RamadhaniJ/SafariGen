@@ -105,3 +105,45 @@ class CompanyPhotoTests(PdfCacheTestBase):
         with patch("Itinerary.views.schedule_warm"):
             r = api.put(f"/api/itinerary/content/{v2.id}/", {"days": {"1": {"photos": [path]}}}, format="json")
         self.assertEqual(r.status_code, 400)
+
+    # --- Deleting -------------------------------------------------------------
+    def test_unused_photo_is_deleted_with_its_file(self):
+        photo = self.upload(kind="day", day_number=1).json()["photo"]
+        stored = CompanyPhoto.objects.get()
+        file_path = stored.image.path
+        r = self.api.delete(f"/api/itinerary/company-photos/{photo['id']}/")
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertFalse(CompanyPhoto.objects.exists())
+        import os
+        self.assertFalse(os.path.exists(file_path))
+
+    def test_used_photo_asks_first_then_leaves_the_quote(self):
+        photo = self.upload(kind="day", day_number=1).json()["photo"]
+        cover = self.upload(kind="cover").json()["photo"]
+        with patch("Itinerary.views.schedule_warm"):
+            self.api.put(self.url, {"cover": {"photo": cover["path"], "intro": "Dear Ann"},
+                                    "days": {"1": {"photos": [photo["path"]], "story": "Ours."}}},
+                         format="json")
+        r = self.api.delete(f"/api/itinerary/company-photos/{photo['id']}/")
+        self.assertEqual(r.status_code, 409)
+        self.assertEqual(r.json()["quotes_using"], 1)
+        self.assertTrue(CompanyPhoto.objects.filter(id=photo["id"]).exists())
+
+        with patch("Itinerary.pdf_cache.schedule_warm"):
+            r = self.api.delete(f"/api/itinerary/company-photos/{photo['id']}/?confirm=1")
+            self.assertEqual(r.status_code, 200, r.content)
+            self.api.delete(f"/api/itinerary/company-photos/{cover['id']}/?confirm=1")
+        self.version.refresh_from_db()
+        self.assertEqual(self.version.content_edits["days"]["1"]["photos"], [])
+        self.assertEqual(self.version.content_edits["days"]["1"]["story"], "Ours.")
+        self.assertEqual(self.version.content_edits["cover"], {"intro": "Dear Ann", "photo": ""})
+
+    def test_other_companies_cannot_delete(self):
+        photo = self.upload(kind="day", day_number=1).json()["photo"]
+        other = CustomUserModel.objects.create_user(
+            email="x@photo.test", password="x-Strong-pass-123", full_name="X", role="STAFF", is_active=True)
+        other.companies.add(Company.objects.create(name="Else Ltd"))
+        api = APIClient()
+        api.force_authenticate(other)
+        self.assertEqual(api.delete(f"/api/itinerary/company-photos/{photo['id']}/?confirm=1").status_code, 404)
+        self.assertTrue(CompanyPhoto.objects.exists())

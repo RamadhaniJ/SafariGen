@@ -16,7 +16,7 @@ from Itinerary.view_itinerary_edit import (
                                            SaveEditedItineraryView 
                                            )
 from Itinerary.pdf_view import generate_safari_pdf
-from Itinerary.company_photos import QuotePhotoUploadView
+from Itinerary.company_photos import CompanyPhotoDeleteView, QuotePhotoUploadView
 from Itinerary.price_preview import ItineraryPricePreviewView
 from Itinerary.pricing_pdf import generate_pricing_pdf
 
@@ -45,6 +45,7 @@ urlpatterns = [
     #================LIST========ITINERARY===============
     path("content/<uuid:version_id>/", QuoteContentEditView.as_view(), name="quote_content_edit"),
     path("content/<uuid:version_id>/photos/", QuotePhotoUploadView.as_view(), name="quote_photo_upload"),
+    path("company-photos/<int:pk>/", CompanyPhotoDeleteView.as_view(), name="company_photo_delete"),
     path("style-sample/<uuid:company_id>/", CompanyStyleSampleView.as_view(), name="company_style_sample"),
     path("guest-open/<uuid:client_id>/<uuid:version_id>/", GuestOpenView.as_view(), name="guest_open"),
     path("list/itinerary/quotes/", ListItineraryWithVersionView.as_view(), name="list_itinerary_to_staff"),
