@@ -127,10 +127,10 @@ class FavouriteAccommodationTests(TestCase):
     def test_heart_and_unheart(self):
         self.assertEqual(self.api.post(f"/api/accommodation/favourites/{self.bravo.id}/").json()["is_favourite"], True)
         self.api.post(f"/api/accommodation/favourites/{self.bravo.id}/")          # twice is fine
-        lib = {x["name"]: x["is_favourite"] for x in self.api.get("/api/accommodation/library/").json()}
+        lib = {x["name"]: x["is_favourite"] for x in self.api.get("/api/accommodation/library/").json()["lodges"]}
         self.assertEqual(lib, {"Serengeti Alpha Lodge": False, "Serengeti Bravo Lodge": True, "Tarangire Camp": False})
         self.api.delete(f"/api/accommodation/favourites/{self.bravo.id}/")
-        self.assertFalse(any(x["is_favourite"] for x in self.api.get("/api/accommodation/library/").json()))
+        self.assertFalse(any(x["is_favourite"] for x in self.api.get("/api/accommodation/library/").json()["lodges"]))
 
     def test_favourites_first_in_search(self):
         self.assertEqual(self.search(search="Serengeti"), [("Serengeti Alpha Lodge", False), ("Serengeti Bravo Lodge", False)])
@@ -152,3 +152,50 @@ class FavouriteAccommodationTests(TestCase):
     def test_sign_in_needed(self):
         from rest_framework.test import APIClient
         self.assertIn(APIClient().get("/api/accommodation/library/").status_code, (401, 403))
+
+
+class TeamFavouriteAccommodationTests(TestCase):
+    """Team favourites: a manager picks lodges for the whole company; staff see them first too."""
+
+    def setUp(self):
+        from rest_framework.test import APIClient
+        from Users.models import Company
+        mk_user = lambda email, role: CustomUserModel.objects.create_user(
+            email=email, password="x-Strong-pass-1", full_name=email, role=role, is_active=True, status="Active")
+        self.manager, self.staff, self.outsider = mk_user("m@x.test", "MANAGER"), mk_user("s@x.test", "STAFF"), mk_user("o@x.test", "MANAGER")
+        self.company = Company.objects.create(owner=self.manager, name="Trails", email="t@x.test")
+        self.staff.companies.add(self.company)
+        Company.objects.create(owner=self.outsider, name="Rival", email="r@x.test")
+        mk = lambda name: Accommodation.objects.create(name=name, tag_label="Lodge", park_status="OutsidePark", featured_image="x.jpg")
+        self.alpha, self.bravo = mk("Serengeti Alpha Lodge"), mk("Serengeti Bravo Lodge")
+        self.clients = {}
+        for u in (self.manager, self.staff, self.outsider):
+            c = APIClient(); c.force_authenticate(u); self.clients[u.email] = c
+        self.url = f"/api/accommodation/team-favourites/{self.company.id}/{self.bravo.id}/"
+
+    def search(self, who, **params):
+        r = self.clients[who].get("/api/accommodation/searching/accommodations/", params)
+        return [(x["name"], x["favourite_kind"]) for x in r.json()]
+
+    def test_manager_sets_staff_sees_first(self):
+        self.assertEqual(self.clients["m@x.test"].post(self.url).status_code, 200)
+        self.assertEqual(self.search("s@x.test", search="Serengeti"), [("Serengeti Bravo Lodge", "team"), ("Serengeti Alpha Lodge", "")])
+        self.assertEqual(self.search("s@x.test", favourites="1"), [("Serengeti Bravo Lodge", "team")])
+        self.assertEqual(self.search("o@x.test", favourites="1"), [])                       # other company
+        lib = self.clients["s@x.test"].get("/api/accommodation/library/").json()
+        self.assertEqual(lib["companies"], [{"id": str(self.company.id), "name": "Trails", "can_edit": False}])
+        self.assertEqual({x["name"]: x["team_companies"] for x in lib["lodges"]},
+                         {"Serengeti Alpha Lodge": [], "Serengeti Bravo Lodge": [str(self.company.id)]})
+
+    def test_mine_and_team_together(self):
+        self.clients["m@x.test"].post(self.url)
+        self.clients["s@x.test"].post(f"/api/accommodation/favourites/{self.bravo.id}/")
+        self.clients["s@x.test"].post(f"/api/accommodation/favourites/{self.alpha.id}/")
+        self.assertEqual(self.search("s@x.test", favourites="1"), [("Serengeti Alpha Lodge", "mine"), ("Serengeti Bravo Lodge", "both")])
+
+    def test_only_the_company_manager_can_change(self):
+        self.assertEqual(self.clients["s@x.test"].post(self.url).status_code, 403)          # staff
+        self.assertEqual(self.clients["o@x.test"].post(self.url).status_code, 403)          # other company's manager
+        self.clients["m@x.test"].post(self.url)
+        self.assertEqual(self.clients["m@x.test"].delete(self.url).status_code, 200)
+        self.assertEqual(self.search("s@x.test", favourites="1"), [])

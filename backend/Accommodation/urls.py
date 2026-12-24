@@ -1,6 +1,6 @@
 from django.urls import path
 from Accommodation.views import LiveSearchAccommodationView
-from Accommodation.favourites import AccommodationLibraryView, FavouriteAccommodationView
+from Accommodation.favourites import AccommodationLibraryView, FavouriteAccommodationView, TeamFavouriteAccommodationView
 
 
 urlpatterns = [
@@ -8,4 +8,5 @@ urlpatterns = [
     # Accommodations page and favourites (Accommodation/favourites.py)
     path("library/", AccommodationLibraryView.as_view(), name="accommodation_library"),
     path("favourites/<int:pk>/", FavouriteAccommodationView.as_view(), name="favourite_accommodation"),
+    path("team-favourites/<uuid:company_id>/<int:pk>/", TeamFavouriteAccommodationView.as_view(), name="team_favourite_accommodation"),
 ]
