@@ -110,7 +110,7 @@ export default function LodgeFormPage() {
       if (editing) {
         const q = r.data.quotes;
         toast.success(q?.repriced ? `Saved. ${q.repriced} open quote${q.repriced > 1 ? "s" : ""} re-priced.` : "Saved.");
-        navigate(base);
+        navigate(`${base}?tab=own`);
       } else {
         toast.success(`${r.data.name} added. Now type its rates.`);
         navigate(`${base}${r.data.id}/rates?company=${companyId}`);
@@ -129,7 +129,7 @@ export default function LodgeFormPage() {
     try {
       await api.delete(`accommodation/company/${companyId}/lodges/${lodgeId}/`);
       toast.success(`${form.name} deleted.`);
-      navigate(base);
+      navigate(`${base}?tab=own`);
     } catch (err) {
       toast.error(err.response?.data?.detail || "Couldn't delete the lodge.");
     }
@@ -140,7 +140,7 @@ export default function LodgeFormPage() {
   return (
     <div className="min-h-screen bg-[#F4F6EC] px-5 pb-10 pt-20 text-[#25291E] sm:px-6 md:pt-6 lg:p-10">
       <form onSubmit={save} className="mx-auto max-w-3xl space-y-6">
-        <button type="button" onClick={() => navigate(base)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#50583A] hover:underline">
+        <button type="button" onClick={() => navigate(`${base}?tab=own`)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#50583A] hover:underline">
           <ArrowLeft className="h-4 w-4" /> Accommodations
         </button>
         <header>

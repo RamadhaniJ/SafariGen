@@ -144,7 +144,7 @@ function LodgeCard({ lodge, onToggle, team, onToggleTeam, onRates }) {
 export default function AccommodationsPage() {
   const [rows, setRows] = useState(null);
   const [query, setQuery] = useState("");
-  const [tab, setTab] = useState("all");
+  const [tab, setTab] = useState(() => new URLSearchParams(window.location.search).get("tab") || "all");
   const [sort, setSort] = useState("default");
   const [types, setTypes] = useState(new Set());
   const [places, setPlaces] = useState(new Set());
@@ -201,13 +201,16 @@ export default function AccommodationsPage() {
   const all = rows || [];
   const favCount = all.filter((r) => r.is_favourite).length;
   const teamCount = all.filter(inTeam).length;
+  // The company's own lodges (added with "Add your own lodge", Accommodation/company_rates.py)
+  const isCompanyLodge = (r) => !!team && r.owner_company === team.id;
+  const ownCount = all.filter(isCompanyLodge).length;
   const typeItems = useMemo(() => countBy(all, (r) => r.type), [rows]);
   const placeItems = useMemo(() => countBy(all, (r) => r.destination_name), [rows]);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     let list = all.filter((r) =>
-      (tab === "all" || (tab === "fav" && r.is_favourite) || (tab === "team" && inTeam(r)))
+      (tab === "all" || (tab === "fav" && r.is_favourite) || (tab === "team" && inTeam(r)) || (tab === "own" && isCompanyLodge(r)))
       && (!q || r.name.toLowerCase().includes(q) || (r.destination_name || "").toLowerCase().includes(q))
       && (!types.size || types.has(r.type))
       && (!places.size || places.has(r.destination_name))
@@ -291,14 +294,15 @@ export default function AccommodationsPage() {
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DDE2CC]">
-              <nav className="flex gap-1" aria-label="Show">
-                {[["all", "All", "All accommodations", all.length], ["fav", "Mine", "My favourites", favCount],
-                  ...(team ? [["team", "Team", "Team favourites", teamCount]] : [])].map(([k, short, label, n]) => (
+              <nav className="-mb-px flex max-w-full gap-1 overflow-x-auto" aria-label="Show">
+                {[["all", "All", "All", all.length], ["fav", "Mine", "My favourites", favCount],
+                  ...(team ? [["team", "Team", "Team favourites", teamCount], ["own", "Ours", "Company lodges", ownCount]] : [])].map(([k, short, label, n]) => (
                   <button key={k} onClick={() => setTab(k)} aria-current={tab === k}
-                    className={`-mb-px inline-flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-semibold ${
+                    className={`-mb-px inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-semibold ${
                       tab === k ? "border-[#50583A] text-[#25291E]" : "border-transparent text-[#5E6352] hover:text-[#25291E]"}`}>
                     {k === "fav" && <Heart className={`h-4 w-4 ${tab === k ? "fill-[#50583A] text-[#50583A]" : ""}`} />}
                     {k === "team" && <Users className={`h-4 w-4 ${tab === k ? "text-[#1D4E68]" : ""}`} />}
+                    {k === "own" && <Building2 className={`h-4 w-4 ${tab === k ? "text-[#50583A]" : ""}`} />}
                     <span className="sm:hidden">{short}</span><span className="hidden sm:inline">{label}</span>
                     <span className="rounded-full bg-white px-1.5 text-[11px] font-medium text-[#5E6352] ring-1 ring-[#DDE2CC]">{n}</span>
                   </button>
@@ -344,12 +348,14 @@ export default function AccommodationsPage() {
                   <div className="rounded-xl border border-[#DDE2CC] bg-white p-10 text-center text-sm text-[#5E6352]">
                     <Heart className="mx-auto mb-2 h-7 w-7 text-[#9A9F8C]" />
                     {tab === "fav" && favCount === 0
-                      ? "No favourites yet. Open All accommodations and tap \u201cAdd to favourites\u201d on the lodges you use most."
+                      ? "No favourites yet. Open the All tab and tap \u201cAdd to favourites\u201d on the lodges you use most."
                       : tab === "team" && teamCount === 0
                         ? (team?.can_edit
-                          ? "No team favourites yet. Open All accommodations and tap \u201cAdd for the team\u201d."
+                          ? "No team favourites yet. Open the All tab and tap \u201cAdd for the team\u201d."
                           : "Your manager hasn't picked team favourites yet.")
-                        : "Nothing matches. Try another search or clear the filters."}
+                        : tab === "own" && ownCount === 0
+                          ? `${team?.name || "Your company"} hasn't added its own lodges yet. Use \u201cAdd your own lodge\u201d for one SafariGen doesn't have.`
+                          : "Nothing matches. Try another search or clear the filters."}
                   </div>
                 ) : (
                   <div className="space-y-3">
