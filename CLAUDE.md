@@ -126,7 +126,9 @@ Other things noticed while reading (not yet fixed):
   the library, or staff upload their own ("Upload a photo" in each photo list; `Itinerary/company_photos.py`, API
   `POST /api/itinerary/content/<version_id>/photos/`): saved as `CompanyPhoto` of the quote's company (cover,
   destination or lodge), offered again in that company's quotes ("Yours"), never to other companies; turned upright
-  and saved as JPEG without EXIF (uploads arrive 1200 px wide from the image middleware). Admin → Company photos. Stored in `ItineraryVersion.content_edits` (`Itinerary/content_edits.py`, API
+  and saved as JPEG without EXIF (uploads arrive 1200 px wide from the image middleware). Admin → Company photos; the bin on a "Yours"
+  photo deletes it (`DELETE /api/itinerary/company-photos/<id>/`, any member of that company; 409 with the count when
+  quotes use it, `?confirm=1` takes it out of them too, they fall back to their other photos or automatic). Stored in `ItineraryVersion.content_edits` (`Itinerary/content_edits.py`, API
   `GET/PUT /api/itinerary/content/<version_id>/`), applied to the guest page and PDF data, and copied to the next
   version; a day's edit is ignored once that day gets another destination (lodge edits: another lodge).
 - Confirm booking (guest page buttons → `ConfirmBookingDialog.jsx` → `POST /api/itinerary/confirm-booking/<client_request_id>/<version_id>/`,

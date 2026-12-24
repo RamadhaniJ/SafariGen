@@ -6,6 +6,7 @@ day_number for day/lodge, description). The photo is saved as a `CompanyPhoto` o
 company, so it is offered again in that company's other quotes (same destination / lodge, or any
 cover) and never to other companies. Pictures are turned upright, shrunk to at most 2400 px and
 saved as JPEG, so guest pages and PDFs stay light. Picking it is still done in the editor.
+DELETE itinerary/company-photos/<id>/ removes one (see CompanyPhotoDeleteView).
 """
 import io
 import uuid
@@ -112,3 +113,69 @@ class QuotePhotoUploadView(APIView):
         photo.image.save(f"{uuid.uuid4().hex}.jpg", ContentFile(data), save=True)
         from Itinerary.content_edits import own_photo
         return Response({"photo": own_photo(request, photo)}, status=status.HTTP_201_CREATED)
+
+
+def _without(edits, path):
+    """content_edits with `path` taken out of the cover and every day's photo lists."""
+    edits = dict(edits or {})
+    changed = False
+    cover = dict(edits.get("cover") or {})
+    if cover.get("photo") == path:
+        cover["photo"] = ""
+        changed = True
+        if cover.get("intro"):
+            edits["cover"] = cover
+        else:
+            edits.pop("cover", None)
+    days = {}
+    for key, day in (edits.get("days") or {}).items():
+        day = dict(day)
+        for field in ("photos", "lodge_photos"):
+            if path in (day.get(field) or []):
+                day[field] = [p for p in day[field] if p != path]
+                changed = True
+        if any(day.get(k) for k in ("story", "photos", "lodge_text", "lodge_photos")):
+            days[key] = day
+    if "days" in edits:
+        if days:
+            edits["days"] = days
+        else:
+            edits.pop("days")
+    return edits, changed
+
+
+def versions_using(photo):
+    """The company's quote versions whose Preview & Edit choices use this photo."""
+    path = photo.image.name
+    versions = ItineraryVersion.objects.filter(
+        client_request__client_requested__company=photo.company).exclude(content_edits={})
+    return [v for v in versions if _without(v.content_edits, path)[1]]
+
+
+class CompanyPhotoDeleteView(APIView):
+    """DELETE itinerary/company-photos/<id>/ : any manager or staff member of the photo's company.
+
+    If quotes use the photo the server answers 409 with how many; send `?confirm=1` to take it
+    out of those quotes too (they fall back to their other chosen photos, or automatic) and delete it.
+    """
+    authentication_classes = [CustomJwtCookiesAuth]
+    permission_classes = [IsAuthenticated, IsStaffOrManager]
+
+    def delete(self, request, pk):
+        photo = CompanyPhoto.objects.filter(pk=pk, company__in=request.user.companies.all()).first()
+        if photo is None:
+            raise NotFound("Photo not found.")
+        using = versions_using(photo)
+        if using and request.query_params.get("confirm") != "1":
+            n = len(using)
+            return Response({"detail": f"This photo is used in {n} quote{'s' if n != 1 else ''}.", "quotes_using": n},
+                            status=status.HTTP_409_CONFLICT)
+        from Itinerary.pdf_cache import schedule_warm
+        path = photo.image.name
+        for version in using:
+            version.content_edits = _without(version.content_edits, path)[0]
+            version.save()  # updated_at changes, so its saved PDF is rebuilt
+            schedule_warm(version.id)
+        photo.image.delete(save=False)
+        photo.delete()
+        return Response({"deleted": path, "quotes_changed": len(using)})

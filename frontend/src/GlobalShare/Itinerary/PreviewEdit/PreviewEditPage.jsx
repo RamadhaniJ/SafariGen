@@ -12,7 +12,7 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import {
   ArrowLeft, ExternalLink, Check, Loader2, Image as ImageIcon, BookOpen, BedDouble,
-  RotateCcw, Send, Sparkles, X, ListChecks, CircleCheck, CircleX, Upload,
+  RotateCcw, Send, Sparkles, X, ListChecks, CircleCheck, CircleX, Upload, Trash2,
 } from "lucide-react";
 import api from "../../../Apis/api";
 
@@ -48,6 +48,46 @@ export default function PreviewEditPage() {
   const addPhoto = (photo, dayNumber, key) => setData((d) => (dayNumber == null
     ? { ...d, cover_photo_options: [photo, ...d.cover_photo_options] }
     : { ...d, days: d.days.map((x) => (x.day_number === dayNumber ? { ...x, [key]: [photo, ...x[key]] } : x)) }));
+
+  // Delete one of the company's own photos (asks first when quotes use it). The server also takes it
+  // out of every quote that chose it, this one included, so it is dropped here from the choices, the
+  // saved edits and the draft.
+  const removePhoto = async (photo) => {
+    if (!window.confirm(`Delete "${photo.label || "this photo"}" from your company's photos?`)) return;
+    const url = `itinerary/company-photos/${photo.id}/`;
+    let r;
+    try {
+      r = await api.delete(url);
+    } catch (e) {
+      if (e.response?.status !== 409) return toast.error(e.response?.data?.detail || "Couldn't delete this photo.");
+      if (!window.confirm(`${e.response.data.detail} Delete it anyway? Those quotes will use their other photos instead.`)) return;
+      try {
+        r = await api.delete(`${url}?confirm=1`);
+      } catch (e2) {
+        return toast.error(e2.response?.data?.detail || "Couldn't delete this photo.");
+      }
+    }
+    const gone = photo.path;
+    const stripEdit = (e) => e && ({ ...e, photos: (e.photos || []).filter((q) => q !== gone), lodge_photos: (e.lodge_photos || []).filter((q) => q !== gone) });
+    setData((d) => ({
+      ...d,
+      cover: { ...d.cover, photo: d.cover.photo === gone ? "" : d.cover.photo },
+      cover_photo_options: d.cover_photo_options.filter((q) => q.path !== gone),
+      days: d.days.map((x) => ({
+        ...x,
+        edit: stripEdit(x.edit),
+        photo_options: x.photo_options.filter((q) => q.path !== gone),
+        lodge_photo_options: x.lodge_photo_options.filter((q) => q.path !== gone),
+      })),
+    }));
+    setDraft((d) => ({
+      ...d,
+      cover: { ...d.cover, photo: d.cover.photo === gone ? "" : d.cover.photo },
+      days: Object.fromEntries(Object.entries(d.days).map(([k, e]) => [k, stripEdit(e)])),
+    }));
+    if (r.data.quotes_changed) setFrameKey((k) => k + 1);
+    toast.success(r.data.quotes_changed ? `Photo deleted and taken out of ${r.data.quotes_changed} quote(s).` : "Photo deleted.");
+  };
 
   const dirty = useMemo(() => data && draft && JSON.stringify(toDraft(data)) !== JSON.stringify(draft), [data, draft]);
 
@@ -183,7 +223,7 @@ export default function PreviewEditPage() {
 
           <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
             {section === "cover" ? (
-              <CoverEditor data={data} draft={draft} setDraft={setDraft} versionId={versionId} addPhoto={addPhoto} />
+              <CoverEditor data={data} draft={draft} setDraft={setDraft} versionId={versionId} addPhoto={addPhoto} removePhoto={removePhoto} />
             ) : section === "terms" ? (
               <TermsEditor
                 data={data.terms}
@@ -196,6 +236,7 @@ export default function PreviewEditPage() {
                 edit={draft.days[day.day_number]}
                 versionId={versionId}
                 addPhoto={addPhoto}
+                removePhoto={removePhoto}
                 onChange={(e) => setDraft((d) => ({ ...d, days: { ...d.days, [day.day_number]: e } }))}
               />
             ) : null}
@@ -241,7 +282,7 @@ export default function PreviewEditPage() {
 // Editors
 // ---------------------------------------------------------------------------
 
-function CoverEditor({ data, draft, setDraft, versionId, addPhoto }) {
+function CoverEditor({ data, draft, setDraft, versionId, addPhoto, removePhoto }) {
   const set = (patch) => setDraft((d) => ({ ...d, ...patch }));
   const setCover = (patch) => setDraft((d) => ({ ...d, cover: { ...d.cover, ...patch } }));
   return (
@@ -271,13 +312,14 @@ function CoverEditor({ data, draft, setDraft, versionId, addPhoto }) {
           single
           onChange={(v) => setCover({ photo: v[0] || "" })}
           upload={{ versionId, kind: "cover", portrait: true, onUploaded: (p) => addPhoto(p, null) }}
+          onDelete={removePhoto}
         />
       </Field>
     </>
   );
 }
 
-function DayEditor({ day, edit, onChange, versionId, addPhoto }) {
+function DayEditor({ day, edit, onChange, versionId, addPhoto, removePhoto }) {
   const e = edit || emptyEdit();
   const set = (patch) => onChange({ ...e, ...patch });
   return (
@@ -298,6 +340,7 @@ function DayEditor({ day, edit, onChange, versionId, addPhoto }) {
           options={day.photo_options}
           value={e.photos}
           onChange={(v) => set({ photos: v })}
+          onDelete={removePhoto}
           upload={day.destination ? { versionId, kind: "day", dayNumber: day.day_number, onUploaded: (p) => addPhoto(p, day.day_number, "photo_options") } : null}
         />
       </Field>
@@ -320,6 +363,7 @@ function DayEditor({ day, edit, onChange, versionId, addPhoto }) {
               options={day.lodge_photo_options}
               value={e.lodge_photos}
               onChange={(v) => set({ lodge_photos: v })}
+              onDelete={removePhoto}
               upload={{ versionId, kind: "lodge", dayNumber: day.day_number, onUploaded: (p) => addPhoto(p, day.day_number, "lodge_photo_options") }}
             />
           </Field>
@@ -440,8 +484,9 @@ function TextChoices({ options, onPick }) {
 }
 
 /** Photo grid. Ticked photos show their order number. `single` allows one.
- *  `upload` (optional) adds an "Upload a photo" tile; the new photo is ticked straight away. */
-function PhotoPicker({ options, value, onChange, single = false, upload = null }) {
+ *  `upload` (optional) adds an "Upload a photo" tile; the new photo is ticked straight away.
+ *  `onDelete` (optional) puts a bin on the company's own photos ("Yours"). */
+function PhotoPicker({ options, value, onChange, single = false, upload = null, onDelete = null }) {
   const [onlyOwn, setOnlyOwn] = useState(false);
   const toggle = (path) => {
     if (single) return onChange(value[0] === path ? [] : [path]);
@@ -476,12 +521,12 @@ function PhotoPicker({ options, value, onChange, single = false, upload = null }
           {shown.map((p) => {
             const n = value.indexOf(p.path);
             return (
+              <div key={p.path} className="group relative">
               <button
-                key={p.path}
                 type="button"
                 onClick={() => toggle(p.path)}
                 title={p.label || ""}
-                className={`relative aspect-[4/3] overflow-hidden rounded-sm border-2 transition ${
+                className={`relative block aspect-[4/3] w-full overflow-hidden rounded-sm border-2 transition ${
                   n >= 0 ? "border-[#50583A]" : "border-transparent hover:border-[#DDE2CC]"
                 }`}
               >
@@ -498,6 +543,18 @@ function PhotoPicker({ options, value, onChange, single = false, upload = null }
                   <span className="absolute bottom-0 left-0 right-0 truncate bg-black/55 px-1 py-0.5 text-[10px] text-white">{p.label}</span>
                 )}
               </button>
+              {p.own && onDelete && p.id && (
+                <button
+                  type="button"
+                  onClick={() => onDelete(p)}
+                  title="Delete this photo"
+                  aria-label={`Delete ${p.label || "photo"}`}
+                  className="absolute bottom-5 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[#8A2E22] shadow hover:bg-white"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              )}
+              </div>
             );
           })}
         </div>
