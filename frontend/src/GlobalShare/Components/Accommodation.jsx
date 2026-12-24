@@ -10,7 +10,8 @@ import {
     DollarSign,
     ShieldAlert,
     Check, 
-    Building2
+    Building2,
+    Heart
 } from "lucide-react";
 import api from "../../Apis/api";
 import { toast } from "react-toastify";
@@ -47,6 +48,40 @@ export default function AccommodationComponentGlobal({
         return null;
     });
 
+    // Nothing typed yet: the user's favourite lodges (Accommodations page → heart), shown when the box is clicked
+    const [showingFavourites, setShowingFavourites] = useState(false);
+
+    const loadFavourites = async () => {
+        setIsAccLoading(true);
+        try {
+            const resp = await api.get(`accommodation/searching/accommodations/`, {
+                params: { client_id: clientId || "", favourites: "1" },
+            });
+            const results = resp.data || [];
+            setAccommodationData(results);
+            setShowingFavourites(true);
+            setIsDropdownOpen(true);
+        } catch {
+            // no favourites list: typing still searches
+        } finally {
+            setIsAccLoading(false);
+        }
+    };
+
+    // Heart / unheart a lodge from the list
+    const toggleFavourite = async (event, item) => {
+        event.stopPropagation();
+        const next = !item.is_favourite;
+        setAccommodationData((list) => list.map((x) => (x.id === item.id ? { ...x, is_favourite: next } : x)));
+        try {
+            if (next) await api.post(`accommodation/favourites/${item.id}/`);
+            else await api.delete(`accommodation/favourites/${item.id}/`);
+        } catch {
+            setAccommodationData((list) => list.map((x) => (x.id === item.id ? { ...x, is_favourite: !next } : x)));
+            toast.error("Couldn't update your favourites.");
+        }
+    };
+
     const dropdownWrapperRef = useRef(null);
     const justSelectedRef = useRef(false);
 
@@ -70,6 +105,7 @@ export default function AccommodationComponentGlobal({
             });
             const results = resp.data || [];
             setAccommodationData(results);
+            setShowingFavourites(false);
             setIsDropdownOpen(results.length > 0);
         } catch (error) {
             const errorMsg = error.response?.data;
@@ -351,7 +387,9 @@ export default function AccommodationComponentGlobal({
                                  }
                         }}
                         onFocus={() => {
-                            if ( !confirmedData && accommodationData.length > 0) setIsDropdownOpen(true);
+                            if (confirmedData) return;
+                            if (!accommodationQuery.trim()) loadFavourites();
+                            else if (accommodationData.length > 0) setIsDropdownOpen(true);
                         }}
                     />
 
@@ -381,8 +419,18 @@ export default function AccommodationComponentGlobal({
                 </div>
 
                 {/* SEARCH RESULTS DROPDOWN */}
+                {isDropdownOpen && showingFavourites && !accommodationQuery.trim() && accommodationData.length === 0 && (
+                    <div className="absolute z-40 left-0 right-0 mt-2 bg-white border border-[#DDE2CC] p-3 text-[11px] text-[#5E6352] shadow-[0_12px_32px_-8px_rgba(15,42,46,0.18)]">
+                        Type to search. Tip: heart the lodges you use most in <strong className="text-[#3C4330]">Accommodations</strong> and they appear here straight away.
+                    </div>
+                )}
                 {isDropdownOpen && accommodationData.length > 0 && (
                     <div className="absolute z-40 left-0 right-0 mt-2 bg-white border border-[#DDE2CC] shadow-[0_12px_32px_-8px_rgba(15,42,46,0.18)] max-h-64 overflow-y-auto divide-y divide-[#DDE2CC]/60 custom-scrollbar animate-in fade-in slide-in-from-top-2 duration-200">
+                        {showingFavourites && !accommodationQuery.trim() && (
+                            <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-[#5E6352] bg-[#F4F6EC] flex items-center gap-1.5">
+                                <Heart className="w-3 h-3 fill-[#50583A] text-[#50583A]" /> Your favourites · or type to search all
+                            </div>
+                        )}
                         {accommodationData.map((item) => (
                             <div
                                 key={item.id}
@@ -422,6 +470,15 @@ export default function AccommodationComponentGlobal({
                                         </span>
                                     </div>
                                 </div>
+                                <button
+                                    type="button"
+                                    onClick={(e) => toggleFavourite(e, item)}
+                                    aria-label={item.is_favourite ? `Remove ${item.name} from favourites` : `Add ${item.name} to favourites`}
+                                    title={item.is_favourite ? "In your favourites" : "Add to favourites"}
+                                    className="shrink-0 p-1.5 rounded-full hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#50583A]"
+                                >
+                                    <Heart className={`w-4 h-4 ${item.is_favourite ? "fill-[#50583A] text-[#50583A]" : "text-[#9A9F8C]"}`} />
+                                </button>
                             </div>
                         ))}
                     </div>

@@ -3,6 +3,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import {
   Globe,
   Inbox,
+  BedDouble,
   LayoutDashboard,
   UserCircle,
   Compass,
@@ -37,6 +38,7 @@ export default function ManagerSideBar() {
       { name: "Create Quote", path: "/dashboard/manager/quote/create/gate/", icon: MessageCircle },
       { name: "Clients", path: "/dashboard/manager/clients/list/", icon: User2 },
       { name: "Website requests", path: "/dashboard/manager/website-requests", icon: Inbox },
+      { name: "Accommodations", path: "/dashboard/manager/accommodations", icon: BedDouble },
     ] },
     { title: "Quote settings", items: [
       { name: "Style design", path: "/dashboard/manager/style-design", icon: LayoutTemplate },

@@ -174,6 +174,12 @@ Other things noticed while reading (not yet fixed):
   `client_info.company_currency` = {code, rate} only when both are set; `frontend/src/SafariPreview/currency.js`
   (`approx`, `approxNote`) shows "≈ €4,600" under the total and per-person price in Price details and the PDF, with a
   note that it's approximate. Quotes, deposits and payments stay in US dollars; no prices change.
+- Favourite accommodations: each manager or staff member hearts lodges on the Accommodations page (menu → Sales →
+  Accommodations, `GlobalShare/Accommodations/AccommodationsPage.jsx`: search, type/location/inside-park filters, "My
+  favourites" tab). Stored per user as `FavouriteAccommodation` (`Accommodation/favourites.py`; APIs
+  `GET accommodation/library/`, `POST/DELETE accommodation/favourites/<id>/`). In the quote builder's lodge box
+  (`GlobalShare/Components/Accommodation.jsx`) favourites come first in search results, show as soon as the empty box
+  is clicked (`?favourites=1`), and can be hearted from the list. No prices change.
 - Guest opens: each time a guest opens a quote's live web page it's saved as `GuestQuoteOpen` (`Itinerary/guest_opens.py`;
   the page calls `POST /api/itinerary/guest-open/<client_request_id>/<version_id>/`). Two links to the same page:
   the guest link (plain, used in emails and "Copy guest link") is counted; the team link (`?team=1`, used by every
