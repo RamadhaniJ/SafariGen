@@ -184,6 +184,15 @@ Other things noticed while reading (not yet fixed):
   favourites" tab; `CompanyFavouriteAccommodation`, API `POST/DELETE accommodation/team-favourites/<company_id>/<id>/`, only
   managers of that company). Staff see them marked "Team favourite"; in the builder they come first with "Team" next to them,
   together with the user's own (`favourite_kind` mine/team/both). The heart in the builder only changes the user's own list.
+- Company lodges and company rates (menu → Accommodations, managers and staff; `Accommodation/company_rates.py`,
+  `LodgeFormPage.jsx`, `LodgeRatesPage.jsx`): "Add your own lodge" for one SafariGen doesn't have, and "Add your own rates"
+  on any lodge (the company's contract seasons, extra rooms, a price grid room × meal plan × season, normal/resident).
+  `company` on `Accommodation`, `AccommodationSeason`, `AccommodationRoomType`, `RoomRate` (empty = SafariGen's shared data):
+  only that company sees them and only its quotes use them. Pricing (`_room_rate_for` in `Itinerary/pricing.py`): the
+  quote's company's own rate first (its seasons, then its all-year rate), else SafariGen's rate and seasons, also for rooms
+  or seasons the company didn't type ("| Your company rate" in the breakdown). Saving re-prices the company's open quotes
+  using the lodge (not ACCEPTED/REJECTED/ARCHIVED). A lodge or room used in a quote can't be deleted. The admin price grid and
+  "Made by" columns show SafariGen's rows only / who made each. APIs `accommodation/company/<company>/lodges/[<id>/[rates/]]`.
 - Custom activities and places: in the quote builder's activity window, typing an activity that isn't on the list offers
   "Create a new activity named …" (or as a transfer, from → to); the place box lists places, destinations and lodges and
   offers "Add a new place named …" (`Activities/custom.py`, APIs `POST activities/custom/activity-type/` and
@@ -439,7 +448,7 @@ Deploying it: `pip install -r requirements.txt`, `python manage.py migrate`, the
 
 ```bash
 cd backend
-.venv/bin/python manage.py test backend Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Itinerary.tests_guest_opens Communication.tests_quote_email Clients.tests_request_card Activities.tests_custom
+.venv/bin/python manage.py test backend Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Itinerary.tests_guest_opens Communication.tests_quote_email Clients.tests_request_card Activities.tests_custom Accommodation.tests_company_rates
 ```
 
 ### Production (what the server needs)
@@ -463,5 +472,5 @@ the affected test in the same change and say why. Tests mock the Mapbox call.
 
 GitHub Actions (`.github/workflows/tests.yml`) runs on every pull request and every push
 to `main`: Django check, missing-migration check, `manage.py test backend
-Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Itinerary.tests_guest_opens Communication.tests_quote_email Clients.tests_request_card Activities.tests_custom`, and a frontend `npm ci && npm run build`. When adding test
+Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Itinerary.tests_guest_opens Communication.tests_quote_email Clients.tests_request_card Activities.tests_custom Accommodation.tests_company_rates`, and a frontend `npm ci && npm run build`. When adding test
 modules, add them to that command until the stray test files are removed.

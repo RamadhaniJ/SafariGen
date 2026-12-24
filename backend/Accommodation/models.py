@@ -116,6 +116,12 @@ class Accommodation(models.Model):
 
     featured_image = models.ImageField(upload_to="accommodation/")
 
+    # Empty = SafariGen's shared data. Set = typed by that company's managers/staff (Accommodation/company_rates.py):
+    # only that company sees it and only its quotes use it. A company's own lodge (not in SafariGen's list).
+    company = models.ForeignKey("Users.Company", on_delete=models.CASCADE, null=True, blank=True,
+                                related_name="own_accommodations", help_text="Empty = SafariGen's shared data.")
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                   related_name="+")
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -155,6 +161,10 @@ class AccommodationSeason(models.Model):
         on_delete=models.CASCADE,
         related_name="seasons"
     ) 
+    # Empty = SafariGen's shared data. Set = typed by that company's managers/staff (Accommodation/company_rates.py):
+    # only that company sees it and only its quotes use it. A company's contract seasons; its rates use them.
+    company = models.ForeignKey("Users.Company", on_delete=models.CASCADE, null=True, blank=True,
+                                related_name="accommodation_seasons", help_text="Empty = SafariGen's shared data.")
 
     name = models.CharField(
         max_length=100,
@@ -202,7 +212,10 @@ class AccommodationRoomType(models.Model):
         on_delete=models.CASCADE,
         related_name="room_type"
     ) 
-    
+    # Empty = SafariGen's shared data. Set = typed by that company's managers/staff (Accommodation/company_rates.py):
+    # only that company sees it and only its quotes use it. A room the company added (e.g. a contract room name).
+    company = models.ForeignKey("Users.Company", on_delete=models.CASCADE, null=True, blank=True,
+                                related_name="accommodation_room_types", help_text="Empty = SafariGen's shared data.")
 
     name = models.CharField(
         max_length=100,
@@ -248,6 +261,10 @@ class RoomRate(models.Model):
         null=True,
         help_text="Left empty if the price is for whole year"
     )
+    # Empty = SafariGen's shared data. Set = typed by that company's managers/staff (Accommodation/company_rates.py):
+    # only that company sees it and only its quotes use it. A company's own rate: its quotes use it before SafariGen's.
+    company = models.ForeignKey("Users.Company", on_delete=models.CASCADE, null=True, blank=True,
+                                related_name="room_rates", help_text="Empty = SafariGen's shared data.")
 
     meal_plan = models.CharField(
         max_length=50,

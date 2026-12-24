@@ -74,12 +74,17 @@ class AccommodationSerializer(serializers.ModelSerializer):
             return None
 
 
-    def _determine_season(self, accommodation, tour_date):
+    def _determine_season(self, accommodation, tour_date, company=None):
         # Same year-aware matching as the pricing engine (Itinerary/season_match.py).
+        # company=None: SafariGen's seasons; a company: its own contract seasons.
         from Itinerary.season_match import pick_season
         if not tour_date:
             return None
-        return pick_season(AccommodationSeason.objects.filter(accommodation=accommodation), tour_date)
+        return pick_season(AccommodationSeason.objects.filter(accommodation=accommodation, company=company), tour_date)
+
+    def _quote_company(self):
+        client_req = self._get_client_request()
+        return getattr(getattr(client_req, "client_requested", None), "company", None) if client_req else None
 
 
     def get_calculated_concesion_fee(self, obj):
@@ -180,19 +185,29 @@ class AccommodationSerializer(serializers.ModelSerializer):
         tour_date = client_req.tour_start_date if client_req else None
 
         active_season = self._determine_season(obj, tour_date=tour_date)
+        # The quote's company: its own rooms and rates count too, and come first (Itinerary/pricing.py _room_rate_for)
+        company = self._quote_company()
+        company_season = self._determine_season(obj, tour_date, company) if company else None
 
+        from django.db.models import Q
         room_types = AccommodationRoomType.objects.filter(
-            accommodation = obj
+            Q(company__isnull=True) | Q(company=company) if company else Q(company__isnull=True),
+            accommodation = obj,
             ).prefetch_related("rates")
+
+        def pick(rates_qs, season):
+            if season:
+                return rates_qs.filter(season=season).first() or rates_qs.filter(season__isnull=True).first()
+            return rates_qs.filter(season__isnull=True).first() or rates_qs.first()
 
         result = []
         for room in room_types:
             rates_qs = room.rates.filter(for_residents=False)   # hint only; the quote picks the real price
-
-            if active_season:
-                matched_rate = rates_qs.filter(season = active_season).first() or rates_qs.filter(season__isnull=True).first()
-            else:
-                matched_rate = rates_qs.filter(season__isnull = True).first() or rates_qs.first()
+            matched_rate = None
+            if company:
+                matched_rate = pick(rates_qs.filter(company=company), company_season)
+            if not matched_rate:
+                matched_rate = pick(rates_qs.filter(company__isnull=True), active_season)
 
 
             if matched_rate:
@@ -203,7 +218,8 @@ class AccommodationSerializer(serializers.ModelSerializer):
                         "capacity": room.capacity,
                         "meal_plan": matched_rate.meal_plan,
                         "price_per_night": float(matched_rate.price_per_night),
-                        "active_season": active_season.name if active_season else "All Year Round"
+                        "active_season": (matched_rate.season.name if matched_rate.season_id else "All Year Round"),
+                        "company_rate": matched_rate.company_id is not None,
                     }
                 )
 

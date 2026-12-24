@@ -22,7 +22,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from Accommodation.models import Accommodation, CompanyFavouriteAccommodation, FavouriteAccommodation
+from Accommodation.models import Accommodation, CompanyFavouriteAccommodation, FavouriteAccommodation, RoomRate
 from Users.authentication import CustomJwtCookiesAuth
 from Users.models import Company, CustomUserModel
 from Users.view_auth import IsStaffOrManager
@@ -37,6 +37,11 @@ def managed_companies(user):
     if user.role != CustomUserModel.UserRoles.MANAGER:
         return Company.objects.none()
     return companies_of(user)
+
+
+def visible_lodges(queryset, user):
+    """SafariGen's shared lodges plus the ones the user's companies added (Accommodation/company_rates.py)."""
+    return queryset.filter(Q(company__isnull=True) | Q(company__in=companies_of(user)))
 
 
 def with_favourites(queryset, user):
@@ -74,9 +79,14 @@ class AccommodationLibraryView(_Base):
         for company_id, lodge_id in CompanyFavouriteAccommodation.objects.filter(
                 company__in=companies).values_list("company_id", "accommodation_id"):
             team.setdefault(lodge_id, []).append(str(company_id))
+        # Lodges with the company's own rates (Accommodation/company_rates.py)
+        rated = {}
+        for company_id, lodge_id in RoomRate.objects.filter(company__in=companies).values_list(
+                "company_id", "room_type__accommodation_id").distinct():
+            rated.setdefault(lodge_id, []).append(str(company_id))
 
         lodges = (
-            with_favourites(Accommodation.objects.all(), request.user)
+            with_favourites(visible_lodges(Accommodation.objects.all(), request.user), request.user)
             .select_related("destination")
             .prefetch_related("room_type", "accommodation_desc")
             .order_by("name")
@@ -98,6 +108,8 @@ class AccommodationLibraryView(_Base):
                 "description": _short(desc.description) if desc else "",
                 "is_favourite": a.is_mine,
                 "team_companies": team.get(a.id, []),      # companies that have it as a team favourite
+                "owner_company": str(a.company_id) if a.company_id else None,   # a company's own lodge
+                "rate_companies": sorted(set(rated.get(a.id, []))),             # companies with their own rates
             })
         return Response({
             "lodges": rows,

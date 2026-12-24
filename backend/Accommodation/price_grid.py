@@ -84,10 +84,10 @@ def build_grid(accommodation, show_all_plans=False, posted=None, residents=False
     """posted: submitted values to show again when saving failed.
     residents: show the resident prices (RoomRate.for_residents) instead of the normal ones. They're optional,
     so gaps are only listed for the normal prices."""
-    seasons = sorted(AccommodationSeason.objects.filter(accommodation=accommodation),
+    seasons = sorted(AccommodationSeason.objects.filter(accommodation=accommodation, company__isnull=True),
                      key=lambda s: (s.year or 0, s.start_month, s.start_day))
-    room_types = list(accommodation.room_type.all().order_by("id"))
-    rates = list(RoomRate.objects.filter(room_type__accommodation=accommodation, for_residents=residents))
+    room_types = list(accommodation.room_type.filter(company__isnull=True).order_by("id"))
+    rates = list(RoomRate.objects.filter(room_type__accommodation=accommodation, for_residents=residents, company__isnull=True))
 
     by_cell = {}
     for r in rates:
@@ -136,7 +136,7 @@ def build_grid(accommodation, show_all_plans=False, posted=None, residents=False
 def save_grid(accommodation, post, residents=False):
     """Apply submitted cells. Returns (errors, counts). Saves nothing if any cell is invalid."""
     room_ids = set(accommodation.room_type.values_list("id", flat=True))
-    season_ids = set(AccommodationSeason.objects.filter(accommodation=accommodation).values_list("id", flat=True))
+    season_ids = set(AccommodationSeason.objects.filter(accommodation=accommodation, company__isnull=True).values_list("id", flat=True))
     plan_codes = {c for c, _ in MEAL_PLANS}
 
     cells, errors = [], []
@@ -172,7 +172,7 @@ def save_grid(accommodation, post, residents=False):
     with transaction.atomic():
         for rt_id, plan, season_id, price in cells:
             existing = RoomRate.objects.filter(room_type_id=rt_id, meal_plan=plan, season_id=season_id,
-                                               for_residents=residents).first()
+                                               for_residents=residents, company__isnull=True).first()
             if price is None:
                 if existing:
                     existing.delete()
