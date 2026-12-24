@@ -9,6 +9,7 @@ from Users.view_auth import IsStaffOrManager
 from Users.authentication import CustomJwtCookiesAuth
 from Accommodation.Serializer import AccommodationSerializer
 from Accommodation.models import Accommodation
+from Accommodation.favourites import with_favourites
 from django.db.models import Q, Case,Value, When, IntegerField
  
 
@@ -25,6 +26,14 @@ class LiveSearchAccommodationView( APIView ):
         search_query =  request.query_params.get("search","").strip()
 
         queryset = Accommodation.objects.select_related("destination").prefetch_related("seasons","room_type__rates").all()
+        # The user's favourite lodges come first (Accommodation/favourites.py)
+        queryset = with_favourites(queryset, request.user)
+
+        # Nothing typed yet: ?favourites=1 lists only the user's favourites (shown when the lodge box is clicked)
+        if not search_query and request.query_params.get("favourites") == "1":
+            queryset = queryset.filter(is_favourite=True)
+        elif not search_query:
+            return Response([])
 
 
         if search_query:
@@ -47,7 +56,11 @@ class LiveSearchAccommodationView( APIView ):
             )
  
 
+        if not search_query:
+            queryset = queryset.annotate(relevance=Value(5, output_field=IntegerField()))
+
         queryset = queryset.order_by(
+            "-is_favourite",
             "relevance",
             "name"
         )

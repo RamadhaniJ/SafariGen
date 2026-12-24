@@ -102,3 +102,53 @@ class SeasonYearGapTests(TestCase):
         c = S(name="Low", start_day=1, start_month=7, end_day=31, end_month=12)
         self.assertEqual(uncovered_by_year([a, b, c], today=date(2026, 12, 11)), [])
 
+
+
+class FavouriteAccommodationTests(TestCase):
+    """Each user's favourite lodges: hearted on the Accommodations page, first in the builder's lodge search."""
+
+    def setUp(self):
+        from rest_framework.test import APIClient
+        self.me = CustomUserModel.objects.create_user(email="me@x.test", password="x-Strong-pass-1", full_name="Me",
+                                                      role="STAFF", is_active=True, status="Active")
+        self.other = CustomUserModel.objects.create_user(email="o@x.test", password="x-Strong-pass-1", full_name="O",
+                                                         role="STAFF", is_active=True, status="Active")
+        mk = lambda name: Accommodation.objects.create(name=name, tag_label="Lodge", park_status="OutsidePark",
+                                                       featured_image="x.jpg")
+        self.alpha, self.bravo, self.camp = mk("Serengeti Alpha Lodge"), mk("Serengeti Bravo Lodge"), mk("Tarangire Camp")
+        self.api = APIClient()
+        self.api.force_authenticate(self.me)
+
+    def search(self, **params):
+        r = self.api.get("/api/accommodation/searching/accommodations/", params)
+        self.assertEqual(r.status_code, 200, r.content)
+        return [(x["name"], x["is_favourite"]) for x in r.json()]
+
+    def test_heart_and_unheart(self):
+        self.assertEqual(self.api.post(f"/api/accommodation/favourites/{self.bravo.id}/").json()["is_favourite"], True)
+        self.api.post(f"/api/accommodation/favourites/{self.bravo.id}/")          # twice is fine
+        lib = {x["name"]: x["is_favourite"] for x in self.api.get("/api/accommodation/library/").json()}
+        self.assertEqual(lib, {"Serengeti Alpha Lodge": False, "Serengeti Bravo Lodge": True, "Tarangire Camp": False})
+        self.api.delete(f"/api/accommodation/favourites/{self.bravo.id}/")
+        self.assertFalse(any(x["is_favourite"] for x in self.api.get("/api/accommodation/library/").json()))
+
+    def test_favourites_first_in_search(self):
+        self.assertEqual(self.search(search="Serengeti"), [("Serengeti Alpha Lodge", False), ("Serengeti Bravo Lodge", False)])
+        self.api.post(f"/api/accommodation/favourites/{self.bravo.id}/")
+        self.assertEqual(self.search(search="Serengeti"), [("Serengeti Bravo Lodge", True), ("Serengeti Alpha Lodge", False)])
+
+    def test_favourites_before_typing(self):
+        self.assertEqual(self.search(favourites="1"), [])
+        self.api.post(f"/api/accommodation/favourites/{self.camp.id}/")
+        self.assertEqual(self.search(favourites="1"), [("Tarangire Camp", True)])
+        self.assertEqual(self.search(), [])                                    # nothing typed, no favourites asked
+
+    def test_favourites_are_per_user(self):
+        self.api.post(f"/api/accommodation/favourites/{self.camp.id}/")
+        other = __import__("rest_framework.test", fromlist=["APIClient"]).APIClient()
+        other.force_authenticate(self.other)
+        self.assertEqual(other.get("/api/accommodation/searching/accommodations/", {"favourites": "1"}).json(), [])
+
+    def test_sign_in_needed(self):
+        from rest_framework.test import APIClient
+        self.assertIn(APIClient().get("/api/accommodation/library/").status_code, (401, 403))

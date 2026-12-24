@@ -20,6 +20,11 @@ class AccommodationSerializer(serializers.ModelSerializer):
     destination_name = serializers.ReadOnlyField(source="destination.name", required=False)
 
     featured_image = serializers.SerializerMethodField(required=False)
+    # Annotated by the lodge search for the signed-in user (Accommodation/favourites.py)
+    is_favourite = serializers.SerializerMethodField()
+
+    def get_is_favourite(self, obj):
+        return bool(getattr(obj, "is_favourite", False))
 
     class Meta:
         model = Accommodation
@@ -37,7 +42,8 @@ class AccommodationSerializer(serializers.ModelSerializer):
 
             "calculated_concesion_fee",
             "available_room_rates",
-            "default_client_rooms"
+            "default_client_rooms",
+            "is_favourite",
         )
 
     def get_featured_image(self, obj):

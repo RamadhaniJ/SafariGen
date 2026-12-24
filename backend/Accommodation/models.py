@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
 from uuid6 import uuid7
@@ -323,3 +324,19 @@ class AccommodationImages(models.Model):
     def __str__(self):
         return f"Images for {self.accommodation.name}"
 
+
+
+# A manager's or staff member's favourite lodges (Accommodations page → heart).
+# They come first in the quote builder's lodge search (Accommodation/favourites.py).
+class FavouriteAccommodation(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="favourite_accommodations")
+    accommodation = models.ForeignKey(Accommodation, on_delete=models.CASCADE, related_name="favourited_by")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "favourite lodge"
+        verbose_name_plural = "favourite lodges"
+        constraints = [models.UniqueConstraint(fields=["user", "accommodation"], name="unique_favourite_accommodation")]
+
+    def __str__(self):
+        return f"{self.user} ♥ {self.accommodation.name}"
