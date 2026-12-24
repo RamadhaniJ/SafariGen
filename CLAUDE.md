@@ -180,6 +180,10 @@ Other things noticed while reading (not yet fixed):
   `GET accommodation/library/`, `POST/DELETE accommodation/favourites/<id>/`). In the quote builder's lodge box
   (`GlobalShare/Components/Accommodation.jsx`) favourites come first in search results, show as soon as the empty box
   is clicked (`?favourites=1`), and can be hearted from the list. No prices change.
+  Team favourites: a manager of a company picks lodges for everyone in it ("Add for the team" on the same page, "Team
+  favourites" tab; `CompanyFavouriteAccommodation`, API `POST/DELETE accommodation/team-favourites/<company_id>/<id>/`, only
+  managers of that company). Staff see them marked "Team favourite"; in the builder they come first with "Team" next to them,
+  together with the user's own (`favourite_kind` mine/team/both). The heart in the builder only changes the user's own list.
 - Custom activities and places: in the quote builder's activity window, typing an activity that isn't on the list offers
   "Create a new activity named …" (or as a transfer, from → to); the place box lists places, destinations and lodges and
   offers "Add a new place named …" (`Activities/custom.py`, APIs `POST activities/custom/activity-type/` and

@@ -1,9 +1,11 @@
 // Accommodations: every lodge in SafariGen, with search and filters. Managers and staff heart the ones they use
 // most; their favourites come first when picking a lodge in the quote builder (and show before typing).
-// Backend: GET accommodation/library/, POST/DELETE accommodation/favourites/<id>/ (Accommodation/favourites.py).
+// Team favourites: a manager picks lodges for the whole company; everyone in it sees them first too.
+// Backend: GET accommodation/library/, POST/DELETE accommodation/favourites/<id>/ and
+// team-favourites/<company>/<id>/ (Accommodation/favourites.py).
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
-import { BedDouble, Building2, Heart, Loader2, MapPin, Search, SlidersHorizontal, TreePine, X } from "lucide-react";
+import { BedDouble, Building2, Heart, Loader2, MapPin, Search, SlidersHorizontal, TreePine, Users, X } from "lucide-react";
 import api from "../../Apis/api";
 
 const SORTS = [
@@ -49,10 +51,11 @@ function CheckList({ title, items, selected, onToggle, limit = 6 }) {
   );
 }
 
-function LodgeCard({ lodge, onToggle }) {
+function LodgeCard({ lodge, onToggle, team, onToggleTeam }) {
+  const isTeam = !!team && lodge.team_companies.includes(team.id);
   return (
     <article className={`flex flex-col overflow-hidden rounded-xl border bg-white transition-colors sm:flex-row ${
-      lodge.is_favourite ? "border-[#50583A]/40 ring-1 ring-[#50583A]/15" : "border-[#DDE2CC]"}`}>
+      lodge.is_favourite || isTeam ? "border-[#50583A]/40 ring-1 ring-[#50583A]/15" : "border-[#DDE2CC]"}`}>
       <div className="relative h-40 shrink-0 bg-[#F4F6EC] sm:h-auto sm:w-48">
         {lodge.featured_image ? (
           <img src={lodge.featured_image} alt="" loading="lazy" className="h-full w-full object-cover" />
@@ -74,6 +77,7 @@ function LodgeCard({ lodge, onToggle }) {
               )}
             </p>
           </div>
+          <div className="flex shrink-0 flex-col items-end gap-1.5">
           <button
             onClick={() => onToggle(lodge)}
             aria-pressed={lodge.is_favourite}
@@ -85,6 +89,25 @@ function LodgeCard({ lodge, onToggle }) {
             <Heart className={`h-3.5 w-3.5 ${lodge.is_favourite ? "fill-white" : ""}`} />
             {lodge.is_favourite ? "Favourite" : "Add to favourites"}
           </button>
+          {team && (team.can_edit ? (
+            <button
+              onClick={() => onToggleTeam(lodge)}
+              aria-pressed={isTeam}
+              title={`Team favourites are shown first to everyone at ${team.name}`}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                isTeam
+                  ? "border-[#1D4E68] bg-[#1D4E68] text-white hover:bg-[#173F55]"
+                  : "border-[#DDE2CC] bg-white text-[#3A3F31] hover:border-[#1D4E68]/50 hover:bg-[#E2EEF4]"}`}
+            >
+              <Users className="h-3.5 w-3.5" />
+              {isTeam ? "Team favourite" : "Add for the team"}
+            </button>
+          ) : isTeam && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E2EEF4] px-3 py-1 text-xs font-semibold text-[#1D4E68]">
+              <Users className="h-3.5 w-3.5" /> Team favourite
+            </span>
+          ))}
+          </div>
         </div>
         {lodge.description && <p className="line-clamp-2 text-sm text-[#5E6352]">{lodge.description}</p>}
         {lodge.room_types.length > 0 && (
@@ -110,12 +133,36 @@ export default function AccommodationsPage() {
   const [places, setPlaces] = useState(new Set());
   const [insideOnly, setInsideOnly] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [companies, setCompanies] = useState([]);
+  const [teamId, setTeamId] = useState(null);
 
   useEffect(() => {
     api.get("accommodation/library/")
-      .then((r) => setRows(r.data || []))
+      .then((r) => {
+        setRows(r.data?.lodges || []);
+        const list = r.data?.companies || [];
+        setCompanies(list);
+        setTeamId((list.find((c) => c.can_edit) || list[0])?.id || null);
+      })
       .catch(() => { setRows([]); toast.error("Couldn't load the accommodations."); });
   }, []);
+  const team = companies.find((c) => c.id === teamId) || null;
+  const inTeam = (r) => !!team && r.team_companies.includes(team.id);
+
+  const toggleTeam = async (lodge) => {
+    if (!team?.can_edit) return;
+    const next = !inTeam(lodge);
+    const flip = (on) => setRows((list) => list.map((x) => (x.id !== lodge.id ? x : {
+      ...x, team_companies: on ? [...x.team_companies, team.id] : x.team_companies.filter((c) => c !== team.id) })));
+    flip(next);
+    try {
+      if (next) await api.post(`accommodation/team-favourites/${team.id}/${lodge.id}/`);
+      else await api.delete(`accommodation/team-favourites/${team.id}/${lodge.id}/`);
+    } catch {
+      flip(!next);
+      toast.error("Couldn't update the team favourites. Please try again.");
+    }
+  };
 
   const toggleIn = (setter) => (value) =>
     setter((s) => { const n = new Set(s); n.has(value) ? n.delete(value) : n.add(value); return n; });
@@ -134,13 +181,14 @@ export default function AccommodationsPage() {
 
   const all = rows || [];
   const favCount = all.filter((r) => r.is_favourite).length;
+  const teamCount = all.filter(inTeam).length;
   const typeItems = useMemo(() => countBy(all, (r) => r.type), [rows]);
   const placeItems = useMemo(() => countBy(all, (r) => r.destination_name), [rows]);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     let list = all.filter((r) =>
-      (tab === "all" || r.is_favourite)
+      (tab === "all" || (tab === "fav" && r.is_favourite) || (tab === "team" && inTeam(r)))
       && (!q || r.name.toLowerCase().includes(q) || (r.destination_name || "").toLowerCase().includes(q))
       && (!types.size || types.has(r.type))
       && (!places.size || places.has(r.destination_name))
@@ -148,9 +196,9 @@ export default function AccommodationsPage() {
     const byName = (a, b) => a.name.localeCompare(b.name);
     if (sort === "name") list = [...list].sort(byName);
     else if (sort === "place") list = [...list].sort((a, b) => (a.destination_name || "~").localeCompare(b.destination_name || "~") || byName(a, b));
-    else list = [...list].sort((a, b) => (b.is_favourite - a.is_favourite) || byName(a, b));
+    else list = [...list].sort((a, b) => ((b.is_favourite || inTeam(b)) - (a.is_favourite || inTeam(a))) || byName(a, b));
     return list;
-  }, [rows, query, tab, sort, types, places, insideOnly]);
+  }, [rows, query, tab, sort, types, places, insideOnly, teamId]);
 
   const chips = [
     ...[...types].map((t) => ["type", t]),
@@ -186,7 +234,19 @@ export default function AccommodationsPage() {
           <p className="mt-1 max-w-2xl text-sm text-[#5E6352]">
             Heart the lodges and hotels you use most. Your favourites come first when you pick a lodge for a quote,
             and show as soon as you click the lodge box.
+            {team?.can_edit
+              ? " As a manager you can also add lodges for the team: everyone at your company sees those first."
+              : team ? " Team favourites are picked by your manager for everyone at your company." : ""}
           </p>
+          {companies.length > 1 && (
+            <label className="mt-3 inline-flex items-center gap-2 text-sm text-[#5E6352]">
+              Team list for
+              <select value={teamId || ""} onChange={(e) => setTeamId(e.target.value)}
+                className="rounded-lg border border-[#DDE2CC] bg-white px-2.5 py-1.5 text-sm text-[#25291E] focus:border-[#50583A] focus:outline-none">
+                {companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </label>
+          )}
         </header>
 
         <div className="grid gap-6 lg:grid-cols-[15rem_1fr]">
@@ -205,11 +265,13 @@ export default function AccommodationsPage() {
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DDE2CC]">
               <nav className="flex gap-1" aria-label="Show">
-                {[["all", "All", "All accommodations", all.length], ["fav", "Favourites", "My favourites", favCount]].map(([k, short, label, n]) => (
+                {[["all", "All", "All accommodations", all.length], ["fav", "Mine", "My favourites", favCount],
+                  ...(team ? [["team", "Team", "Team favourites", teamCount]] : [])].map(([k, short, label, n]) => (
                   <button key={k} onClick={() => setTab(k)} aria-current={tab === k}
                     className={`-mb-px inline-flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-semibold ${
                       tab === k ? "border-[#50583A] text-[#25291E]" : "border-transparent text-[#5E6352] hover:text-[#25291E]"}`}>
                     {k === "fav" && <Heart className={`h-4 w-4 ${tab === k ? "fill-[#50583A] text-[#50583A]" : ""}`} />}
+                    {k === "team" && <Users className={`h-4 w-4 ${tab === k ? "text-[#1D4E68]" : ""}`} />}
                     <span className="sm:hidden">{short}</span><span className="hidden sm:inline">{label}</span>
                     <span className="rounded-full bg-white px-1.5 text-[11px] font-medium text-[#5E6352] ring-1 ring-[#DDE2CC]">{n}</span>
                   </button>
@@ -256,11 +318,15 @@ export default function AccommodationsPage() {
                     <Heart className="mx-auto mb-2 h-7 w-7 text-[#9A9F8C]" />
                     {tab === "fav" && favCount === 0
                       ? "No favourites yet. Open All accommodations and tap \u201cAdd to favourites\u201d on the lodges you use most."
-                      : "Nothing matches. Try another search or clear the filters."}
+                      : tab === "team" && teamCount === 0
+                        ? (team?.can_edit
+                          ? "No team favourites yet. Open All accommodations and tap \u201cAdd for the team\u201d."
+                          : "Your manager hasn't picked team favourites yet.")
+                        : "Nothing matches. Try another search or clear the filters."}
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    {shown.map((l) => <LodgeCard key={l.id} lodge={l} onToggle={toggleFavourite} />)}
+                    {shown.map((l) => <LodgeCard key={l.id} lodge={l} onToggle={toggleFavourite} team={team} onToggleTeam={toggleTeam} />)}
                   </div>
                 )}
               </>

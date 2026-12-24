@@ -22,9 +22,15 @@ class AccommodationSerializer(serializers.ModelSerializer):
     featured_image = serializers.SerializerMethodField(required=False)
     # Annotated by the lodge search for the signed-in user (Accommodation/favourites.py)
     is_favourite = serializers.SerializerMethodField()
+    # "mine", "team" or "both" (team = picked by a manager for the user's company), "" when not a favourite
+    favourite_kind = serializers.SerializerMethodField()
 
     def get_is_favourite(self, obj):
         return bool(getattr(obj, "is_favourite", False))
+
+    def get_favourite_kind(self, obj):
+        mine, team = bool(getattr(obj, "is_mine", False)), bool(getattr(obj, "is_team", False))
+        return "both" if mine and team else "mine" if mine else "team" if team else ""
 
     class Meta:
         model = Accommodation
@@ -44,6 +50,7 @@ class AccommodationSerializer(serializers.ModelSerializer):
             "available_room_rates",
             "default_client_rooms",
             "is_favourite",
+            "favourite_kind",
         )
 
     def get_featured_image(self, obj):

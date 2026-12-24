@@ -11,7 +11,8 @@ import {
     ShieldAlert,
     Check, 
     Building2,
-    Heart
+    Heart,
+    Users
 } from "lucide-react";
 import api from "../../Apis/api";
 import { toast } from "react-toastify";
@@ -68,16 +69,20 @@ export default function AccommodationComponentGlobal({
         }
     };
 
-    // Heart / unheart a lodge from the list
+    // Heart / unheart a lodge from the list (my favourites; team favourites are set by a manager on the Accommodations page)
+    const isMine = (item) => ["mine", "both"].includes(item.favourite_kind);
+    const isTeamPick = (item) => ["team", "both"].includes(item.favourite_kind);
+    const kindAfter = (item, mine) => (mine ? (isTeamPick(item) ? "both" : "mine") : (isTeamPick(item) ? "team" : ""));
     const toggleFavourite = async (event, item) => {
         event.stopPropagation();
-        const next = !item.is_favourite;
-        setAccommodationData((list) => list.map((x) => (x.id === item.id ? { ...x, is_favourite: next } : x)));
+        const next = !isMine(item);
+        const setMine = (mine) => setAccommodationData((list) => list.map((x) => (x.id === item.id ? { ...x, favourite_kind: kindAfter(x, mine) } : x)));
+        setMine(next);
         try {
             if (next) await api.post(`accommodation/favourites/${item.id}/`);
             else await api.delete(`accommodation/favourites/${item.id}/`);
         } catch {
-            setAccommodationData((list) => list.map((x) => (x.id === item.id ? { ...x, is_favourite: !next } : x)));
+            setMine(!next);
             toast.error("Couldn't update your favourites.");
         }
     };
@@ -428,7 +433,7 @@ export default function AccommodationComponentGlobal({
                     <div className="absolute z-40 left-0 right-0 mt-2 bg-white border border-[#DDE2CC] shadow-[0_12px_32px_-8px_rgba(15,42,46,0.18)] max-h-64 overflow-y-auto divide-y divide-[#DDE2CC]/60 custom-scrollbar animate-in fade-in slide-in-from-top-2 duration-200">
                         {showingFavourites && !accommodationQuery.trim() && (
                             <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-[#5E6352] bg-[#F4F6EC] flex items-center gap-1.5">
-                                <Heart className="w-3 h-3 fill-[#50583A] text-[#50583A]" /> Your favourites · or type to search all
+                                <Heart className="w-3 h-3 fill-[#50583A] text-[#50583A]" /> Your & team favourites · or type to search all
                             </div>
                         )}
                         {accommodationData.map((item) => (
@@ -452,6 +457,11 @@ export default function AccommodationComponentGlobal({
                                     <div className="flex flex-col gap-1 min-w-0">
                                         <span className="font-bold text-[#25291E] flex items-center gap-2 truncate">
                                             <span className="truncate">{item.name}</span>
+                                            {isTeamPick(item) && (
+                                                <span title="Picked by your manager for the team" className="shrink-0 inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest bg-[#E2EEF4] text-[#1D4E68] px-1.5 py-0.5">
+                                                    <Users className="w-2.5 h-2.5" /> Team
+                                                </span>
+                                            )}
                                         </span>
                                         <span className="text-[11px] text-[#5E6352] flex items-center gap-1.5 truncate">
                                             <span className="font-medium">{item.tag_label || "Hotel"}</span>
@@ -473,11 +483,11 @@ export default function AccommodationComponentGlobal({
                                 <button
                                     type="button"
                                     onClick={(e) => toggleFavourite(e, item)}
-                                    aria-label={item.is_favourite ? `Remove ${item.name} from favourites` : `Add ${item.name} to favourites`}
-                                    title={item.is_favourite ? "In your favourites" : "Add to favourites"}
+                                    aria-label={isMine(item) ? `Remove ${item.name} from favourites` : `Add ${item.name} to favourites`}
+                                    title={isMine(item) ? "In your favourites" : "Add to your favourites"}
                                     className="shrink-0 p-1.5 rounded-full hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#50583A]"
                                 >
-                                    <Heart className={`w-4 h-4 ${item.is_favourite ? "fill-[#50583A] text-[#50583A]" : "text-[#9A9F8C]"}`} />
+                                    <Heart className={`w-4 h-4 ${isMine(item) ? "fill-[#50583A] text-[#50583A]" : "text-[#9A9F8C]"}`} />
                                 </button>
                             </div>
                         ))}

@@ -340,3 +340,20 @@ class FavouriteAccommodation(models.Model):
 
     def __str__(self):
         return f"{self.user} ♥ {self.accommodation.name}"
+
+
+# Team favourites: lodges a manager picks for the whole company (Accommodations page → "Team favourite").
+# Everyone in the company sees them first in the quote builder's lodge search, with their own favourites.
+class CompanyFavouriteAccommodation(models.Model):
+    company = models.ForeignKey("Users.Company", on_delete=models.CASCADE, related_name="favourite_accommodations")
+    accommodation = models.ForeignKey(Accommodation, on_delete=models.CASCADE, related_name="team_favourited_by")
+    added_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "team favourite lodge"
+        verbose_name_plural = "team favourite lodges"
+        constraints = [models.UniqueConstraint(fields=["company", "accommodation"], name="unique_company_favourite_accommodation")]
+
+    def __str__(self):
+        return f"{self.company} ♥ {self.accommodation.name}"
