@@ -525,7 +525,7 @@ class EditItinerarySerializer(serializers.Serializer):
                         room_type_id=room_data['room_type_id'],
                         quantity=room_data['quantity']
                     )
-                save_alternatives(itinerary_day, day_data, version.client_request.client_requested.company)
+                save_alternatives(itinerary_day, day_data, client_request.client_requested.company)
                 
                 # Save Activities
                 for act_data in day_data.get('activities', []):
