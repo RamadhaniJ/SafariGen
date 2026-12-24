@@ -185,7 +185,8 @@ Other things noticed while reading (not yet fixed):
   managers of that company). Staff see them marked "Team favourite"; in the builder they come first with "Team" next to them,
   together with the user's own (`favourite_kind` mine/team/both). The heart in the builder only changes the user's own list.
 - Company lodges and company rates (menu → Accommodations, managers and staff; `Accommodation/company_rates.py`,
-  `LodgeFormPage.jsx`, `LodgeRatesPage.jsx`): "Add your own lodge" for one SafariGen doesn't have, and "Add your own rates"
+  `LodgeFormPage.jsx`, `LodgeRatesPage.jsx`): "Add your own lodge" for one SafariGen doesn't have (listed in the
+  "Company lodges" tab, `?tab=own`), and "Add your own rates"
   on any lodge (the company's contract seasons, extra rooms, a price grid room × meal plan × season, normal/resident).
   `company` on `Accommodation`, `AccommodationSeason`, `AccommodationRoomType`, `RoomRate` (empty = SafariGen's shared data):
   only that company sees them and only its quotes use them. Pricing (`_room_rate_for` in `Itinerary/pricing.py`): the

@@ -121,7 +121,7 @@ export default function LodgeRatesPage() {
   return (
     <div className="min-h-screen bg-[#F4F6EC] px-5 pb-10 pt-20 text-[#25291E] sm:px-6 md:pt-6 lg:p-10">
       <div className="mx-auto max-w-6xl space-y-6">
-        <button type="button" onClick={() => navigate(base)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#50583A] hover:underline">
+        <button type="button" onClick={() => navigate(own ? `${base}?tab=own` : base)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#50583A] hover:underline">
           <ArrowLeft className="h-4 w-4" /> Accommodations
         </button>
         <header className="flex flex-wrap items-start justify-between gap-4">
