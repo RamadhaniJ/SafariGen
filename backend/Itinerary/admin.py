@@ -4,7 +4,7 @@ from django.utils.html import format_html
 from unfold.admin import ModelAdmin, TabularInline
 from unfold.decorators import action, display
 
-from Itinerary.models import (
+from Itinerary.models import (CompanyContent, 
     MainDayByDayItinerary,
     SelectedDayRoom,
     ItineraryPricingSnapshot,
@@ -182,4 +182,22 @@ class CompanyPhotoAdmin(ModelAdmin):
 
     @display(description="For")
     def place(self, obj):
-        return obj.destination or obj.accommodation or "Cover"
+        return obj.destination or obj.accommodation or obj.activity_type or "Cover"
+
+
+@admin.register(CompanyContent)
+class CompanyContentAdmin(ModelAdmin):
+    """Companies' Content Library (menu → Content library in the app): used in that company's quotes."""
+    list_display = ["item", "kind", "company", "has_text", "photo_count", "video_url", "archived", "updated_by", "updated_at"]
+    list_filter = ["kind", "archived", "company"]
+    search_fields = ["company__name", "destination__name", "accommodation__name", "activity_type__title", "description"]
+    raw_id_fields = ["destination", "accommodation", "activity_type", "cover_photo"]
+    readonly_fields = ["created_at", "updated_at"]
+
+    @display(description="Description", boolean=True)
+    def has_text(self, obj):
+        return bool(obj.description.strip())
+
+    @display(description="Photos")
+    def photo_count(self, obj):
+        return len(obj.photos or [])

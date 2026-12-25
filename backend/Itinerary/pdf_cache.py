@@ -102,6 +102,14 @@ def fingerprint(version) -> str:
         agg = model.objects.filter(**{field: ids}).aggregate(m=Max("updated_at"), n=Max("id"))
         parts += [_stamp(agg["m"]), str(agg["n"])]
 
+    # The company's Content Library and its photos (Itinerary/content_library.py)
+    if company is not None:
+        from Itinerary.models import CompanyContent, CompanyPhoto
+        agg = CompanyContent.objects.filter(company=company).aggregate(m=Max("updated_at"), n=Max("id"))
+        parts += [_stamp(agg["m"]), str(agg["n"]),
+                  str(CompanyContent.objects.filter(company=company).count()),
+                  str(CompanyPhoto.objects.filter(company=company).aggregate(n=Max("id"))["n"])]
+
     return hashlib.sha256("|".join(parts).encode()).hexdigest()[:20]
 
 

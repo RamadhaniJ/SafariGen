@@ -70,7 +70,8 @@ function momentsOfList(list) {
   for (const a of list) {
     const key = MOMENT_ORDER.includes(a.moment) ? a.moment : "";
     if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push({ id: a.id, name: a.activity_type_name, place: placeOf(a) });
+    // note: the company's own text for the activity (Content Library), shown small under its name
+    groups.get(key).push({ id: a.id, name: a.activity_type_name, place: placeOf(a), note: a.library?.description || "" });
   }
   return [...groups.entries()]
     .sort((x, y) => (MOMENT_ORDER.indexOf(x[0]) + 10) % 10 - (MOMENT_ORDER.indexOf(y[0]) + 10) % 10)
@@ -154,6 +155,11 @@ export function buildPdfModel(safariData) {
       moments: momentsOf(d, parts),
       coords: coords(parts.dest.latitude, parts.dest.longitude),
       lodgeText: paragraphs(d.accommodation_description),
+      // Content Library videos: a PDF can't play them, so each style prints a "Watch the video" link.
+      videos: [
+        d.destination_video && { label: parts.dest.name || "this destination", url: d.destination_video },
+        d.accommodation_video && { label: parts.acc?.name || "your lodge", url: d.accommodation_video },
+      ].filter(Boolean),
       quote: firstSentence(parts.story[0]),
     };
   });

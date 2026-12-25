@@ -17,6 +17,8 @@ from Itinerary.view_itinerary_edit import (
                                            )
 from Itinerary.pdf_view import generate_safari_pdf
 from Itinerary.company_photos import CompanyPhotoDeleteView, QuotePhotoUploadView
+from Itinerary.content_library import (ContentLibraryCompaniesView, ContentLibraryItemView, ContentLibraryListView, ContentLibraryPhotoView,
+                                       ContentLibrarySearchView)
 from Itinerary.price_preview import ItineraryPricePreviewView
 from Itinerary.pricing_pdf import generate_pricing_pdf
 
@@ -46,6 +48,12 @@ urlpatterns = [
     path("content/<uuid:version_id>/", QuoteContentEditView.as_view(), name="quote_content_edit"),
     path("content/<uuid:version_id>/photos/", QuotePhotoUploadView.as_view(), name="quote_photo_upload"),
     path("company-photos/<int:pk>/", CompanyPhotoDeleteView.as_view(), name="company_photo_delete"),
+    # Content Library (Itinerary/content_library.py)
+    path("content-library/", ContentLibraryCompaniesView.as_view(), name="content_library_companies"),
+    path("content-library/<uuid:company_id>/", ContentLibraryListView.as_view(), name="content_library"),
+    path("content-library/<uuid:company_id>/search/", ContentLibrarySearchView.as_view(), name="content_library_search"),
+    path("content-library/<uuid:company_id>/<str:kind>/<int:item_id>/", ContentLibraryItemView.as_view(), name="content_library_item"),
+    path("content-library/<uuid:company_id>/<str:kind>/<int:item_id>/photos/", ContentLibraryPhotoView.as_view(), name="content_library_photo"),
     path("style-sample/<uuid:company_id>/", CompanyStyleSampleView.as_view(), name="company_style_sample"),
     path("guest-open/<uuid:client_id>/<uuid:version_id>/", GuestOpenView.as_view(), name="guest_open"),
     path("list/itinerary/quotes/", ListItineraryWithVersionView.as_view(), name="list_itinerary_to_staff"),

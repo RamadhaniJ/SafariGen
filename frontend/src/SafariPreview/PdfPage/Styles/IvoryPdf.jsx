@@ -4,7 +4,7 @@
 // stay shown as a postcard with a stamp.
 import { useId } from "react";
 import { roman, usd } from "./pdfModel";
-import { BRAND, brandA, Logo, Photo, RouteMap, letterSize, webHost, PhotoCredits } from "./common";
+import { BRAND, brandA, Logo, Photo, RouteMap, letterSize, webHost, PhotoCredits, VideoLinks } from "./common";
 import { money } from "../../DigitalPage/Cinematic/cinematic";
 import { prettyTag } from "../../DigitalPage/Layouts/shared";
 
@@ -284,7 +284,7 @@ function Route({ m, no }) {
 }
 
 function Day({ item, heading = null }) {
-  const { day, parts, short, nights, moments, coords, lodgeText } = item;
+  const { day, parts, short, nights, moments, coords, lodgeText, videos } = item;
   const last = day.day_number + parts.nights - 1;
   const numeral = last > day.day_number ? `${roman(day.day_number)}–${roman(last)}` : roman(day.day_number);
   const side = parts.photos.slice(1, 2)[0] || parts.lodgePhotos[1];
@@ -320,13 +320,14 @@ function Day({ item, heading = null }) {
                 <p key={i} className={i === 0 ? "first-letter:float-left first-letter:mr-2 first-letter:text-[56px] first-letter:font-semibold first-letter:leading-[0.82] first-letter:text-brand first-letter:[font-family:'Cormorant_Garamond',serif]" : ""}>{p}</p>
               ))}
             </div>
+            <VideoLinks videos={videos} className="mt-4 italic" style={{ fontFamily: G, color: BRAND }} />
             <div className="keep mt-7 py-4" style={{ borderTop: `3px double ${K.line}`, borderBottom: `3px double ${K.line}` }}>
               <p className="mb-3 text-[18px] italic" style={{ fontFamily: C, fontWeight: 600, color: K.ink }}>Field notes</p>
               <div className="space-y-2" style={{ fontFamily: G, color: K.text }}>
                 {moments.map((g) => (
                   <p key={g.key} className="text-[12px] leading-snug">
                     <span className="italic" style={{ color: BRAND }}>{g.label} —</span>{" "}
-                    {g.items.map((a) => `${a.name}${a.place ? `, ${a.place}` : ""}`).join("; ")}
+                    {g.items.map((a) => `${a.name}${a.place ? `, ${a.place}` : ""}${a.note ? ` (${a.note.length > 140 ? `${a.note.slice(0, 137)}…` : a.note})` : ""}`).join("; ")}
                   </p>
                 ))}
                 {parts.meals.length > 0 && (

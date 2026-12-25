@@ -3,6 +3,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import {
   Inbox,
   BedDouble,
+  Library,
   LayoutDashboard,
   User,
   Compass,
@@ -34,6 +35,7 @@ export default function StaffSideBar() {
       { name: "Clients", path: "/staff/dashboard/clients/list/", icon: UserCheck2 },
       { name: "Website requests", path: "/staff/dashboard/website-requests", icon: Inbox },
       { name: "Accommodations", path: "/staff/dashboard/accommodations", icon: BedDouble },
+      { name: "Content library", path: "/staff/dashboard/content-library", icon: Library },
     ] },
     { title: "My account", items: [
       { name: "Profile", path: "/staff/dashboard/profile/", icon: User },

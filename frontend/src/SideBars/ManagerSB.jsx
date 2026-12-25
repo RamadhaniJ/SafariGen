@@ -18,7 +18,8 @@ import {
   Umbrella,
   User2,
   LayoutTemplate,
-  ScrollText
+  ScrollText,
+  Library
 } from "lucide-react";
 import { AuthenticationContext } from "../Apis/AuthProvider";
 import BrandMark from "../Component/BrandMark";
@@ -39,6 +40,7 @@ export default function ManagerSideBar() {
       { name: "Clients", path: "/dashboard/manager/clients/list/", icon: User2 },
       { name: "Website requests", path: "/dashboard/manager/website-requests", icon: Inbox },
       { name: "Accommodations", path: "/dashboard/manager/accommodations", icon: BedDouble },
+      { name: "Content library", path: "/dashboard/manager/content-library", icon: Library },
     ] },
     { title: "Quote settings", items: [
       { name: "Style design", path: "/dashboard/manager/style-design", icon: LayoutTemplate },

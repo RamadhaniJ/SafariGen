@@ -3,7 +3,7 @@
 // open on a full-bleed photo with a pull quote, drop cap and a dark "The day" sidebar.
 import { Check, Minus, Plus, Utensils, BedDouble } from "lucide-react";
 import { usd } from "./pdfModel";
-import { BRAND, BRAND2, brandA, Logo, Photo, RouteMap, letterSize, webHost, PhotoCredits } from "./common";
+import { BRAND, BRAND2, brandA, Logo, Photo, RouteMap, letterSize, webHost, PhotoCredits, VideoLinks, ActivityNote } from "./common";
 import { money } from "../../DigitalPage/Cinematic/cinematic";
 import { prettyTag } from "../../DigitalPage/Layouts/shared";
 
@@ -278,7 +278,7 @@ function DaysOpener({ m, no }) {
 }
 
 function Day({ item }) {
-  const { day, parts, short, nights, moments, coords, lodgeText, quote } = item;
+  const { day, parts, short, nights, moments, coords, lodgeText, quote, videos } = item;
   const big = short.length > 2 ? 96 : 140;
   return (
     <article className="sheet" data-fit="day">
@@ -305,6 +305,7 @@ function Day({ item }) {
                 <p key={i} className={i === 0 ? "first-letter:float-left first-letter:mr-2 first-letter:mt-1 first-letter:text-[50px] first-letter:font-black first-letter:leading-[0.8] first-letter:text-brand first-letter:[font-family:'Playfair_Display',serif]" : ""}>{p}</p>
               ))}
             </div>
+            <VideoLinks videos={videos} className="mt-4 font-semibold" style={{ color: BRAND }} />
           </div>
           <div className="self-start">
           <aside className="keep p-5 text-white" style={{ background: K.ink }}>
@@ -314,7 +315,7 @@ function Day({ item }) {
                 <div key={g.key}>
                   <p className="text-[12px] italic" style={{ fontFamily: D, color: BRAND2 }}>{g.label}</p>
                   {g.items.map((a) => (
-                    <p key={a.id} className="mt-1 text-[10.5px] leading-snug text-white/90">{a.name}{a.place ? <span className="text-white/55"> · {a.place}</span> : null}</p>
+                    <p key={a.id} className="mt-1 text-[10.5px] leading-snug text-white/90">{a.name}{a.place ? <span className="text-white/55"> · {a.place}</span> : null}<ActivityNote note={a.note} style={{ color: "rgba(255,255,255,0.6)" }} /></p>
                   ))}
                 </div>
               ))}

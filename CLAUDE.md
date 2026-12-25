@@ -114,7 +114,7 @@ Other things noticed while reading (not yet fixed):
   Sections marked `data-fit` (each day, price page …) are measured before printing (`fitSheets()` in `common.jsx`):
   if one is a little too tall, its `data-fit-drop` extra photo is hidden, then it is shrunk to fit (CSS zoom, min 0.8). `?style=&primary=&secondary=` previews other looks.
   Included/not included and terms come from `quote_terms` (see Quote terms below; `pdfModel.js` keeps fallbacks). The old `PdfPage/PdfSections/*` are unused.
-  Bump `PDF_CACHE_VERSION` after changing the PDF design (now 10).
+  Bump `PDF_CACHE_VERSION` after changing the PDF design (now 11).
   Style design shows each style as the company's latest quote in a small frame: `GET
   /api/itinerary/style-sample/<company_id>/` finds the quote, and the guest page accepts
   `?style=&primary=&secondary=&embed=1` to show other styles/colours without saving (`embed=1`
@@ -235,6 +235,15 @@ Other things noticed while reading (not yet fixed):
   `pdfModel.js`). Fixed with it: the live price ignored the day's meals when choosing the lodge's meal plan
   (`included_meals` in `price_preview.py`), and the edit screen saved every room as quantity 1 (it sent `quantity` but
   rooms carry `number`); quotes edited before the fix may have too few rooms.
+- Content Library (menu → Content library, managers and staff; `GlobalShare/ContentLibrary/ContentLibraryPage.jsx`,
+  `Itinerary/content_library.py`, model `CompanyContent`): a company's own description, photos (its `CompanyPhoto`s, first =
+  main), cover photo (destinations) and YouTube/Vimeo link for destinations, lodges and activities. Tabs: with content,
+  without (items in the company's current quotes still on SafariGen's content), archived (kept, not used). Used automatically
+  in every quote of that company (`apply_library` in the guest data, before Preview & Edit changes, which still win; the
+  first destination with a library cover gives the cover when none was picked; Preview & Edit offers the library text first).
+  Guest page: `VideoEmbed` / `ActivityExtra` in `Layouts/shared.jsx`; PDF: "Watch the video" links and activity notes
+  (`VideoLinks`, `ActivityNote` in `common.jsx`). Guest data adds `destination_video`, `accommodation_video`, and
+  `library` on activities. APIs `itinerary/content-library/[<company>/[search/ | <kind>/<id>/[photos/]]]`.
 - Logging out doesn't clear the sign-in cookies (`delete_cookie` without
   `samesite="None"`/`secure`), so a stale session keeps showing "Session Ended".
 - Rendering a PDF is slow and uneven (17–108 s locally, 8–9 MB files), mostly
@@ -466,7 +475,7 @@ Deploying it: `pip install -r requirements.txt`, `python manage.py migrate`, the
 
 ```bash
 cd backend
-.venv/bin/python manage.py test backend Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Itinerary.tests_guest_opens Communication.tests_quote_email Clients.tests_request_card Activities.tests_custom Accommodation.tests_company_rates Itinerary.tests_company_photos Itinerary.tests_alternatives
+.venv/bin/python manage.py test backend Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Itinerary.tests_guest_opens Communication.tests_quote_email Clients.tests_request_card Activities.tests_custom Accommodation.tests_company_rates Itinerary.tests_company_photos Itinerary.tests_alternatives Itinerary.tests_content_library
 ```
 
 ### Production (what the server needs)
@@ -502,5 +511,5 @@ the affected test in the same change and say why. Tests mock the Mapbox call.
 
 GitHub Actions (`.github/workflows/tests.yml`) runs on every pull request and every push
 to `main`: Django check, missing-migration check, `manage.py test backend
-Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Itinerary.tests_guest_opens Communication.tests_quote_email Clients.tests_request_card Activities.tests_custom Accommodation.tests_company_rates Itinerary.tests_company_photos Itinerary.tests_alternatives`, and a frontend `npm ci && npm run build`. When adding test
+Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Itinerary.tests_guest_opens Communication.tests_quote_email Clients.tests_request_card Activities.tests_custom Accommodation.tests_company_rates Itinerary.tests_company_photos Itinerary.tests_alternatives Itinerary.tests_content_library`, and a frontend `npm ci && npm run build`. When adding test
 modules, add them to that command until the stray test files are removed.

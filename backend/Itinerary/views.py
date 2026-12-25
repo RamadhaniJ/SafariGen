@@ -233,6 +233,9 @@ class PreviewClientSafariItineraryView(APIView):
 
         # Cover photo chosen in Preview & Edit, else one matching the title, else random.
         selected_hero_image = content_edits.cover_photo_url(version, request)
+        if not selected_hero_image:   # else the company's Content Library cover of the trip's first destination
+            from Itinerary.content_library import library_cover_url
+            selected_hero_image = library_cover_url(version, request)
         tour_title_lower = (version.client_request.tour_title or "").lower()
 
         hero_images = HeroSectionImages.objects.only("image", "image_tag")

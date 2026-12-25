@@ -7,7 +7,7 @@ import { motion } from "framer-motion";
 import { MapPin, ArrowDown, BedDouble } from "lucide-react";
 import { C, serif, reveal, dayId, dayRangeLabel, nightsLabel, formatLongDate, countriesWithFlags, EASE } from "../Cinematic/cinematic";
 import RouteMap from "../Cinematic/RouteMap";
-import { Chip, CoverIntro, ActivityLine, activityRows, MealsLine, LodgeSummary, dayParts, prettyTag, AlternativeStays } from "./shared";
+import { Chip, CoverIntro, ActivityLine, activityRows, MealsLine, LodgeSummary, dayParts, prettyTag, AlternativeStays, VideoEmbed } from "./shared";
 
 export default function TimelineLayout({ clientInfo, days, heroImage, nights }) {
   return (
@@ -153,6 +153,7 @@ function TimelineDay({ day }) {
               {p.story.map((t, i) => <p key={i}>{t}</p>)}
             </div>
           )}
+          <VideoEmbed url={day.destination_video} title={p.dest.name} className="mt-6 max-w-3xl" />
 
           {grid.length > 0 && (
             <div className={`mt-7 grid gap-2 ${grid.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
@@ -199,6 +200,7 @@ function TimelineDay({ day }) {
                 {day.accommodation_description && (
                   <p className="mt-3 text-[15px] leading-relaxed" style={{ color: C.cream }}>{day.accommodation_description}</p>
                 )}
+                <VideoEmbed url={day.accommodation_video} title={day.accommodation_info?.name} className="mt-4" />
                 {p.lodgePhotos.length > 1 && (
                   <div className="mt-4 grid grid-cols-3 gap-2">
                     {p.lodgePhotos.slice(1, 4).map((src) => (
