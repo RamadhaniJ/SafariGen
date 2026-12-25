@@ -3,7 +3,7 @@
 // open on a full-bleed photo with a pull quote, drop cap and a dark "The day" sidebar.
 import { Check, Minus, Plus, Utensils, BedDouble } from "lucide-react";
 import { usd } from "./pdfModel";
-import { BRAND, BRAND2, brandA, Logo, Photo, RouteMap, letterSize, webHost, PhotoCredits, VideoLinks, ActivityNote } from "./common";
+import { BRAND, BRAND2, brandA, Logo, Photo, RouteMap, letterSize, webHost, PhotoCredits, VideoLinks, ActivityNote, TermsDocsPage } from "./common";
 import { money } from "../../DigitalPage/Cinematic/cinematic";
 import { prettyTag } from "../../DigitalPage/Layouts/shared";
 
@@ -442,6 +442,8 @@ export default function DuskPdf({ m }) {
       <DaysOpener m={m} no={nos.days} />
       {m.days.map((item) => <Day key={item.day.id} item={item} />)}
       <Hosts m={m} no={nos.hosts} photo={pick(0)} />
+      <TermsDocsPage m={m} heading={<div className="mb-6"><Kicker color={BRAND}>The small print</Kicker><h2 className="mt-2 text-[30px] leading-tight" style={{ fontFamily: D, fontWeight: 700, color: K.ink }}>Terms &amp; conditions</h2></div>}
+        titleStyle={{ color: K.ink, fontFamily: D }} textStyle={{ color: K.text }} linkColor={BRAND} />
       <BackCover m={m} />
     </div>
   );

@@ -114,7 +114,7 @@ Other things noticed while reading (not yet fixed):
   Sections marked `data-fit` (each day, price page …) are measured before printing (`fitSheets()` in `common.jsx`):
   if one is a little too tall, its `data-fit-drop` extra photo is hidden, then it is shrunk to fit (CSS zoom, min 0.8). `?style=&primary=&secondary=` previews other looks.
   Included/not included and terms come from `quote_terms` (see Quote terms below; `pdfModel.js` keeps fallbacks). The old `PdfPage/PdfSections/*` are unused.
-  Bump `PDF_CACHE_VERSION` after changing the PDF design (now 11).
+  Bump `PDF_CACHE_VERSION` after changing the PDF design (now 12).
   Style design shows each style as the company's latest quote in a small frame: `GET
   /api/itinerary/style-sample/<company_id>/` finds the quote, and the guest page accepts
   `?style=&primary=&secondary=&embed=1` to show other styles/colours without saving (`embed=1`
@@ -248,6 +248,13 @@ Other things noticed while reading (not yet fixed):
   reused): a destination (`Destination.company`, only town/area or beach, no park fees; seen and usable only by that
   company, `visible_destinations()` in the quote builder's search), a company lodge (rates added in Company lodges before
   quoting) or a custom activity.
+- Terms & conditions documents (manager menu → Terms & conditions, `ManagerPages/TermsDocuments/`; model `TermsDocument`,
+  `Itinerary/terms_documents.py`): each company's T&Cs as a PDF (≤10 MB, checked), a text, or a link to its website,
+  with a category. "Always add to quotes" = on every quote; others are ticked per quote in Preview & Edit → "Terms &
+  conditions" (`content_edits["terms_docs"]`; not sent = kept), where staff can also add a new one (saved to the list and
+  ticked, `POST itinerary/content/<version>/terms-documents/`). Sent as `quote_terms["documents"]`; guest page: Price details
+  → Payment terms (text opens in place, PDF/link in a new tab); PDF: `TermsDocsPage` in `common.jsx` before the back cover
+  (text printed, PDF/link as links). The Quote terms "Cancellation terms" stay as they are.
 - Logging out doesn't clear the sign-in cookies (`delete_cookie` without
   `samesite="None"`/`secure`), so a stale session keeps showing "Session Ended".
 - Rendering a PDF is slow and uneven (17–108 s locally, 8–9 MB files), mostly
@@ -479,7 +486,7 @@ Deploying it: `pip install -r requirements.txt`, `python manage.py migrate`, the
 
 ```bash
 cd backend
-.venv/bin/python manage.py test backend Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Itinerary.tests_guest_opens Communication.tests_quote_email Clients.tests_request_card Activities.tests_custom Accommodation.tests_company_rates Itinerary.tests_company_photos Itinerary.tests_alternatives Itinerary.tests_content_library
+.venv/bin/python manage.py test backend Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Itinerary.tests_guest_opens Communication.tests_quote_email Clients.tests_request_card Activities.tests_custom Accommodation.tests_company_rates Itinerary.tests_company_photos Itinerary.tests_alternatives Itinerary.tests_content_library Itinerary.tests_terms_documents
 ```
 
 ### Production (what the server needs)
@@ -515,5 +522,5 @@ the affected test in the same change and say why. Tests mock the Mapbox call.
 
 GitHub Actions (`.github/workflows/tests.yml`) runs on every pull request and every push
 to `main`: Django check, missing-migration check, `manage.py test backend
-Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Itinerary.tests_guest_opens Communication.tests_quote_email Clients.tests_request_card Activities.tests_custom Accommodation.tests_company_rates Itinerary.tests_company_photos Itinerary.tests_alternatives Itinerary.tests_content_library`, and a frontend `npm ci && npm run build`. When adding test
+Users Accommodation Itinerary.tests Itinerary.tests_pdf_cache Itinerary.tests_price_preview Itinerary.tests_dashboard Itinerary.tests_activity_days Itinerary.tests_quote_terms Itinerary.tests_guest_opens Communication.tests_quote_email Clients.tests_request_card Activities.tests_custom Accommodation.tests_company_rates Itinerary.tests_company_photos Itinerary.tests_alternatives Itinerary.tests_content_library Itinerary.tests_terms_documents`, and a frontend `npm ci && npm run build`. When adding test
 modules, add them to that command until the stray test files are removed.

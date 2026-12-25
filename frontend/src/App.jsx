@@ -79,6 +79,7 @@ import PreviewEditPage from "./GlobalShare/Itinerary/PreviewEdit/PreviewEditPage
 import StyleDesignPage from './ManagerPages/StyleDesign/StyleDesign';
 import RequestCardSettings from './ManagerPages/RequestCard/RequestCardSettings';
 import QuoteTermsSettings from './ManagerPages/QuoteTerms/QuoteTermsSettings';
+import TermsDocumentsPage from './ManagerPages/TermsDocuments/TermsDocumentsPage';
 import WebsiteRequestsPage from './GlobalShare/WebsiteRequests/WebsiteRequestsPage';
 import AccommodationsPage from './GlobalShare/Accommodations/AccommodationsPage';
 import ContentLibraryPage from './GlobalShare/ContentLibrary/ContentLibraryPage';
@@ -206,6 +207,7 @@ function App() {
                <Route path='style-design/' element={<StyleDesignPage/>} />
                <Route path='website-card/' element={<RequestCardSettings/>} />
                <Route path='quote-terms/' element={<QuoteTermsSettings/>} />
+               <Route path='terms-conditions/' element={<TermsDocumentsPage/>} />
                <Route path='website-requests/' element={<WebsiteRequestsPage base="/dashboard/manager"/>} />
                <Route path='content-library/' element={<ContentLibraryPage/>} /> <Route path='accommodations/' element={<AccommodationsPage/>} /> <Route path='accommodations/new' element={<LodgeFormPage/>} /> <Route path='accommodations/:lodgeId/edit' element={<LodgeFormPage/>} /> <Route path='accommodations/:lodgeId/rates' element={<LodgeRatesPage/>} />
       

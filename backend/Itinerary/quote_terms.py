@@ -170,8 +170,9 @@ def _extras(days):
     return out
 
 
-def build_quote_terms(version, today=None, apply_quote_edits=True):
+def build_quote_terms(version, today=None, apply_quote_edits=True, request_ctx=None):
     """`apply_quote_edits=False` gives the lists before this quote's own changes (for Preview & Edit)."""
+    from Itinerary.terms_documents import documents_for
     today = today or date.today()
     request = version.client_request
     client = request.client_requested
@@ -250,6 +251,8 @@ def build_quote_terms(version, today=None, apply_quote_edits=True):
             "cancellation": cancellation,
         },
         "terms": terms,
+        # The company's T&C documents on this quote (Itinerary/terms_documents.py): text, PDF or link
+        "documents": documents_for(version, request_ctx),
         "extras": _extras(days),
         "paying_travellers": paying,  # adults + children; infants travel free
     }

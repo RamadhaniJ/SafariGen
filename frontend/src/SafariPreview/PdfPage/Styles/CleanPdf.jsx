@@ -4,7 +4,7 @@
 // columns (Morning / Afternoon / …) under a full-bleed photo with a colour day tile.
 import { Plus, Minus } from "lucide-react";
 import { usd } from "./pdfModel";
-import { BRAND, BRAND_DARK, Logo, Photo, RouteMap, letterSize, webHost, PhotoCredits, VideoLinks, ActivityNote } from "./common";
+import { BRAND, BRAND_DARK, Logo, Photo, RouteMap, letterSize, webHost, PhotoCredits, VideoLinks, ActivityNote, TermsDocsPage } from "./common";
 import { money } from "../../DigitalPage/Cinematic/cinematic";
 import { prettyTag } from "../../DigitalPage/Layouts/shared";
 
@@ -448,6 +448,8 @@ export default function CleanPdf({ m }) {
           ) : null} />
       ))}
       <Contact m={m} no={nContact} />
+      <TermsDocsPage m={m} heading={<div className="mb-6 border-t-2 pt-3" style={{ borderColor: K.ink }}><Label color={BRAND}>Terms</Label><h2 className="mt-1 text-[30px] leading-tight" style={H}>Terms &amp; conditions</h2></div>}
+        titleStyle={{ color: K.ink }} textStyle={{ color: K.text }} linkColor={BRAND_DARK} />
       <BackCover m={m} />
     </div>
   );

@@ -2,7 +2,8 @@
 // Staff see the real guest page (in a frame) next to a list of its sections. Picking a
 // section scrolls the page there and opens its editor on the right: the cover (title,
 // letter to the guest, cover photo), a day (story text, photos, lodge text and photos) or
-// "Included & not included" (hide or add lines for this quote only, e.g. flights).
+// "Included & not included" (hide or add lines for this quote only, e.g. flights) or "Terms & conditions"
+// (tick the company's T&C documents for this quote, or add a new one; Itinerary/terms_documents.py).
 // Texts can be typed or taken from the library. Photos come from the library, or staff upload
 // their own (`itinerary/content/<version_id>/photos/`, Itinerary/company_photos.py): saved to the
 // company's own library, so its other quotes can use them too; other companies never see them.
@@ -12,9 +13,10 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import {
   ArrowLeft, ExternalLink, Check, Loader2, Image as ImageIcon, BookOpen, BedDouble,
-  RotateCcw, Send, Sparkles, X, ListChecks, CircleCheck, CircleX, Upload, Trash2,
+  RotateCcw, Send, Sparkles, X, ListChecks, CircleCheck, CircleX, Upload, Trash2, FileCheck2, PlusCircle,
 } from "lucide-react";
 import api from "../../../Apis/api";
+import AddTermsDocument from "../../../ManagerPages/TermsDocuments/AddTermsDocument";
 
 const PAGE_WIDTH = 1280; // the guest page is shown as on a laptop, scaled to fit
 
@@ -129,6 +131,7 @@ export default function PreviewEditPage() {
       edited: hasEdit(draft.days[d.day_number]),
     })),
     { key: "terms", label: "Included & not included", sub: "For this quote only", anchor: null, edited: hasTermsEdit(draft.terms) },
+    { key: "docs", label: "Terms & conditions", sub: "Documents on this quote", anchor: null, edited: draft.terms_docs.length > 0 },
   ];
   const idx = sections.findIndex((s) => s.key === section);
   const next = sections[idx + 1];
@@ -224,6 +227,17 @@ export default function PreviewEditPage() {
           <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
             {section === "cover" ? (
               <CoverEditor data={data} draft={draft} setDraft={setDraft} versionId={versionId} addPhoto={addPhoto} removePhoto={removePhoto} />
+            ) : section === "docs" ? (
+              <TermsDocsEditor
+                versionId={versionId}
+                docs={data.terms_documents || []}
+                picked={draft.terms_docs}
+                onChange={(ids) => setDraft((d) => ({ ...d, terms_docs: ids }))}
+                onAdded={(doc) => {
+                  setData((d) => ({ ...d, terms_documents: [...(d.terms_documents || []), doc] }));
+                  if (!doc.always_add) setDraft((d) => ({ ...d, terms_docs: [...d.terms_docs, doc.id] }));
+                }}
+              />
             ) : section === "terms" ? (
               <TermsEditor
                 data={data.terms}
@@ -712,6 +726,48 @@ const cleanLines = (a) => [...new Set((a || []).map((x) => x.trim()).filter(Bool
 const hasTermsEdit = (t) => !!t && Object.values(t).some((a) => cleanLines(a).length > 0);
 const hasEdit = (e) => !!e && !!(e.story || e.photos?.length || e.lodge_text || e.lodge_photos?.length);
 
+function TermsDocsEditor({ versionId, docs, picked, onChange, onAdded }) {
+  const [adding, setAdding] = useState(false);
+  const toggle = (id) => onChange(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
+  const kindLabel = { PDF: "PDF", TEXT: "Text", URL: "Link" };
+  return (
+    <>
+      <SectionTitle icon={FileCheck2}>Terms &amp; conditions</SectionTitle>
+      <p className="text-xs leading-relaxed text-[#5E6352]">
+        Tick the documents this guest should get. Guests see them in "Price details" and on the PDF's terms page
+        (text printed, PDFs and links as links). The full list is in the manager menu → Terms &amp; conditions.
+      </p>
+      {docs.length === 0 && <p className="rounded-sm bg-[#F4F6EC] px-3 py-3 text-sm text-[#5E6352]">Your company has no documents yet.</p>}
+      <ul className="space-y-2">
+        {docs.map((d) => (
+          <li key={d.id}>
+            <label className={`flex items-start gap-2.5 rounded-sm border border-[#DDE2CC] bg-white px-3 py-2.5 text-sm ${d.always_add ? "opacity-80" : "cursor-pointer"}`}>
+              <input type="checkbox" disabled={d.always_add} checked={d.always_add || picked.includes(d.id)}
+                onChange={() => toggle(d.id)} className="mt-0.5 accent-[#50583A]" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold text-[#25291E]">{d.title}</span>
+                <span className="block text-xs text-[#5E6352]">
+                  {kindLabel[d.kind]} · {d.category_label}{d.always_add ? " · On every quote" : ""}
+                </span>
+              </span>
+              {d.link && <a href={d.link} target="_blank" rel="noopener noreferrer" className="text-[#50583A]" title="Open"><ExternalLink className="h-4 w-4" /></a>}
+            </label>
+          </li>
+        ))}
+      </ul>
+      <button type="button" onClick={() => setAdding(true)}
+        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#3C4330] hover:underline">
+        <PlusCircle className="h-4 w-4" /> Add a new document
+      </button>
+      <p className="text-xs text-[#9AA08A]">A new document is saved to your company's list too, and ticked for this quote.</p>
+      {adding && (
+        <AddTermsDocument url={`itinerary/content/${versionId}/terms-documents/`} onClose={() => setAdding(false)}
+          onSaved={(doc) => { setAdding(false); onAdded(doc); }} />
+      )}
+    </>
+  );
+}
+
 function dayLabel(d) {
   const last = d.day_number + Math.max(1, d.nights || 1) - 1;
   return last > d.day_number && d.accommodation ? `Day ${d.day_number} – ${last}` : `Day ${d.day_number}`;
@@ -723,6 +779,7 @@ function toDraft(data) {
     cover: { intro: data.cover?.intro || "", photo: data.cover?.photo || "" },
     days: Object.fromEntries(data.days.map((d) => [d.day_number, { ...emptyEdit(), ...d.edit }])),
     terms: { ...emptyTerms(), ...(data.terms?.edit || {}) },
+    terms_docs: (data.terms_documents || []).filter((d) => d.picked && !d.always_add).map((d) => d.id),
   };
 }
 
@@ -732,5 +789,6 @@ function toPayload(draft) {
     cover: draft.cover,
     days: Object.fromEntries(Object.entries(draft.days).filter(([, e]) => hasEdit(e))),
     terms: Object.fromEntries(Object.entries(draft.terms).map(([k, v]) => [k, cleanLines(v)])),
+    terms_docs: draft.terms_docs,
   };
 }

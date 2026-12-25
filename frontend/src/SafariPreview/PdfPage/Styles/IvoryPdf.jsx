@@ -4,7 +4,7 @@
 // stay shown as a postcard with a stamp.
 import { useId } from "react";
 import { roman, usd } from "./pdfModel";
-import { BRAND, brandA, Logo, Photo, RouteMap, letterSize, webHost, PhotoCredits, VideoLinks } from "./common";
+import { BRAND, brandA, Logo, Photo, RouteMap, letterSize, webHost, PhotoCredits, VideoLinks, TermsDocsPage } from "./common";
 import { money } from "../../DigitalPage/Cinematic/cinematic";
 import { prettyTag } from "../../DigitalPage/Layouts/shared";
 
@@ -434,6 +434,8 @@ export default function IvoryPdf({ m }) {
           ) : null} />
       ))}
       <Compliments m={m} no={nThanks} />
+      <TermsDocsPage m={m} heading={<div className="mb-6 text-center"><p className="text-[30px] italic" style={{ fontFamily: C, fontWeight: 600, color: K.ink }}>Terms &amp; conditions</p><Flourish className="mt-3" width={40} /></div>}
+        titleStyle={{ color: K.ink, fontFamily: C, fontStyle: "italic" }} textStyle={{ color: K.text, fontFamily: G }} linkColor={BRAND} />
       <BackCover m={m} />
     </div>
   );

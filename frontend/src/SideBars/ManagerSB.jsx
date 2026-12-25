@@ -19,7 +19,8 @@ import {
   User2,
   LayoutTemplate,
   ScrollText,
-  Library
+  Library,
+  FileCheck2
 } from "lucide-react";
 import { AuthenticationContext } from "../Apis/AuthProvider";
 import BrandMark from "../Component/BrandMark";
@@ -45,6 +46,7 @@ export default function ManagerSideBar() {
     { title: "Quote settings", items: [
       { name: "Style design", path: "/dashboard/manager/style-design", icon: LayoutTemplate },
       { name: "Quote terms", path: "/dashboard/manager/quote-terms", icon: ScrollText },
+      { name: "Terms & conditions", path: "/dashboard/manager/terms-conditions", icon: FileCheck2 },
       { name: "Website card", path: "/dashboard/manager/website-card", icon: Globe },
     ] },
     { title: "Company & team", items: [

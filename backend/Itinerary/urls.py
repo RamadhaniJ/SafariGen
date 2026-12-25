@@ -17,6 +17,7 @@ from Itinerary.view_itinerary_edit import (
                                            )
 from Itinerary.pdf_view import generate_safari_pdf
 from Itinerary.company_photos import CompanyPhotoDeleteView, QuotePhotoUploadView
+from Itinerary.terms_documents import QuoteTermsDocumentView, TermsDocumentsView, TermsDocumentView
 from Itinerary.content_library import (ContentLibraryCompaniesView, ContentLibraryCreateView, ContentLibraryItemView, ContentLibraryListView, ContentLibraryPhotoView,
                                        ContentLibrarySearchView)
 from Itinerary.price_preview import ItineraryPricePreviewView
@@ -47,6 +48,10 @@ urlpatterns = [
     #================LIST========ITINERARY===============
     path("content/<uuid:version_id>/", QuoteContentEditView.as_view(), name="quote_content_edit"),
     path("content/<uuid:version_id>/photos/", QuotePhotoUploadView.as_view(), name="quote_photo_upload"),
+    path("content/<uuid:version_id>/terms-documents/", QuoteTermsDocumentView.as_view(), name="quote_terms_document"),
+    # Terms & conditions documents (Itinerary/terms_documents.py)
+    path("terms-documents/<uuid:company_id>/", TermsDocumentsView.as_view(), name="terms_documents"),
+    path("terms-documents/<uuid:company_id>/<int:pk>/", TermsDocumentView.as_view(), name="terms_document"),
     path("company-photos/<int:pk>/", CompanyPhotoDeleteView.as_view(), name="company_photo_delete"),
     # Content Library (Itinerary/content_library.py)
     path("content-library/", ContentLibraryCompaniesView.as_view(), name="content_library_companies"),

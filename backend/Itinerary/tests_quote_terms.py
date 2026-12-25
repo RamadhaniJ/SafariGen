@@ -104,7 +104,7 @@ class QuoteTermsTests(QuoteTermsBase):
         from Itinerary.Serializer import MainItineraryPreviewSerializer
         make_day(self.version, 1, 1, self.town)
         data = MainItineraryPreviewSerializer(self.version).data
-        self.assertEqual(set(data["quote_terms"]), {"included", "excluded", "payment", "terms", "extras", "paying_travellers"})
+        self.assertEqual(set(data["quote_terms"]), {"included", "excluded", "payment", "terms", "documents", "extras", "paying_travellers"})
 
 
 class PhotoCreditTests(QuoteTermsBase):
