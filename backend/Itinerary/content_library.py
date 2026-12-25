@@ -245,7 +245,10 @@ class ContentLibraryListView(_Base):
         contents = {getattr(c, FK[kind] + "_id"): c for c in CompanyContent.objects.filter(company=company, kind=kind)}
         active = {i for i, c in contents.items() if not c.archived}
         archived = {i for i, c in contents.items() if c.archived}
-        without = used_ids(company, kind) - set(contents)
+        # Items in the company's current quotes, plus everything the company made itself (custom activities,
+        # own lodges and destinations from the quote builder, Company lodges or here), until they get content.
+        own = set(items_for(company, kind).filter(company=company).values_list("id", flat=True))
+        without = (used_ids(company, kind) | own) - set(contents)
         ids = {"with": active, "without": without, "archived": archived}.get(tab, active)
 
         items = items_for(company, kind).filter(id__in=ids)

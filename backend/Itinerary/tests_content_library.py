@@ -177,3 +177,25 @@ class ContentLibraryCreateTests(ContentLibraryTests):
         r = self.new(kind="ACTIVITY", name="Spring snorkelling")
         self.assertEqual(r.status_code, 201, r.content)
         self.assertEqual(ActivityType.objects.get(id=r.json()["item_id"]).company, self.company)
+
+
+class OwnItemsListedTests(ContentLibraryTests):
+    """Custom activities, own lodges and destinations made anywhere (e.g. the quote builder) are listed in the library."""
+
+    def test_company_made_items_show_without_content_until_filled(self):
+        from Activities.models import ActivityType
+        from Accommodation.models import Accommodation
+        ActivityType.objects.create(title="Spring snorkelling", company=self.company)
+        Accommodation.objects.create(name="Mzima Camp", destination=self.dest, company=self.company)
+        ActivityType.objects.create(title="Other company's walk", company=Company.objects.create(name="Other Ltd"))
+
+        acts = self.api.get(self.base, {"kind": "ACTIVITY", "tab": "without"}).json()
+        self.assertEqual([r["name"] for r in acts["rows"]], ["Spring snorkelling"])
+        lodges = self.api.get(self.base, {"kind": "LODGE", "tab": "without"}).json()
+        self.assertEqual(sorted(r["name"] for r in lodges["rows"]), ["Lodge", "Mzima Camp"])
+
+        act_id = acts["rows"][0]["item_id"]
+        self.api.put(self.item("ACTIVITY", act_id), {"description": "Clear water"}, format="json")
+        acts = self.api.get(self.base, {"kind": "ACTIVITY", "tab": "without"}).json()
+        self.assertEqual(acts["rows"], [])
+        self.assertEqual(acts["counts"]["with"], 1)
