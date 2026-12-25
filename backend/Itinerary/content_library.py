@@ -16,6 +16,9 @@ APIs (company = one the user owns or works for):
 - PUT    same                                                              save (description, photos, cover, video, archived)
 - DELETE same                                                              remove the content (photos stay)
 - POST   itinerary/content-library/<company>/<kind>/<item_id>/photos/    upload a photo (multipart `image`)
+- POST   itinerary/content-library/<company>/new/                       add a destination / lodge / activity that
+         isn't on the list ("Create a new … named …"): {kind, name, destination_type (City|Beach), destination_id
+         (lodges)}. Same name already visible = that one is reused. Saved as the company's own (only it sees it).
 """
 import re
 import uuid
@@ -49,7 +52,7 @@ VIDEO_RE = re.compile(r"^https?://(www\.|m\.)?(youtube\.com/(watch\?|embed/|shor
 
 def items_for(company, kind):
     if kind == "DESTINATION":
-        return Destination.objects.all()
+        return Destination.objects.filter(Q(company__isnull=True) | Q(company=company))
     if kind == "LODGE":
         return Accommodation.objects.filter(Q(company__isnull=True) | Q(company=company)).select_related("destination")
     return ActivityType.objects.filter(Q(company__isnull=True) | Q(company=company))
@@ -60,6 +63,11 @@ def item_name(kind, item):
 
 
 def item_subtitle(kind, item):
+    text = _item_subtitle(kind, item)
+    return " · ".join(x for x in [text, "Added by your company" if getattr(item, "company_id", None) else ""] if x)
+
+
+def _item_subtitle(kind, item):
     if kind == "DESTINATION":
         return " · ".join(x for x in [item.destination_type, item.location] if x)
     if kind == "LODGE":
@@ -266,6 +274,48 @@ class ContentLibrarySearchView(_Base):
         items = items.order_by("title" if kind == "ACTIVITY" else "name")[:20]
         return Response([{"item_id": it.id, "name": item_name(kind, it), "subtitle": item_subtitle(kind, it),
                           "has_content": it.id in has} for it in items])
+
+
+NEW_DESTINATION_TYPES = ("City", "Beach")   # parks/mountains need park fees, which SafariGen keeps
+
+
+class ContentLibraryCreateView(_Base):
+    def post(self, request, company_id):
+        company = self.company(request, company_id)
+        if company is None:
+            return self.refuse()
+        data = request.data if isinstance(request.data, dict) else {}
+        kind = self.kind(data.get("kind"))
+        name = " ".join(str(data.get("name") or "").split())[:200]
+        if kind is None:
+            return Response({"detail": "Unknown kind."}, status=status.HTTP_400_BAD_REQUEST)
+        if len(name) < 2:
+            return Response({"detail": "Type the name."}, status=status.HTTP_400_BAD_REQUEST)
+        field = "title" if kind == "ACTIVITY" else "name"
+        existing = items_for(company, kind).filter(**{field + "__iexact": name}).order_by("company_id").first()
+        if existing:
+            return Response({"item_id": existing.id, "name": item_name(kind, existing), "created": False})
+
+        if kind == "DESTINATION":
+            dtype = data.get("destination_type") or "City"
+            if dtype not in NEW_DESTINATION_TYPES:
+                return Response({"detail": "Pick town/area or beach. Parks with entry fees are added by SafariGen."},
+                                status=status.HTTP_400_BAD_REQUEST)
+            location = " ".join(str(data.get("location") or "").split())[:200]
+            item = Destination.objects.create(name=name, destination_type=dtype, location=location or None,
+                                              vat_percent=0, company=company)
+        elif kind == "LODGE":
+            dest = items_for(company, "DESTINATION").filter(id=data.get("destination_id") or None).first()
+            if dest is None:
+                return Response({"detail": "Pick where the lodge is."}, status=status.HTTP_400_BAD_REQUEST)
+            item = Accommodation.objects.create(name=name, destination=dest, tag_label="Lodge", park_status="OutsidePark",
+                                                company=company, created_by=request.user)
+        else:
+            transfer = str(data.get("involve_transport", "")).lower() in ("1", "true", "yes", "on")
+            item = ActivityType.objects.create(title=name, involve_transport=transfer, company=company,
+                                               created_by=request.user)
+        return Response({"item_id": item.id, "name": item_name(kind, item), "created": True},
+                        status=status.HTTP_201_CREATED)
 
 
 class ContentLibraryItemView(_Base):

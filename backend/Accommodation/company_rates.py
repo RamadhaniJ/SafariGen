@@ -111,7 +111,8 @@ def _lodge_details(request, company, lodge=None):
             errors.append(f"Name: \u201c{name}\u201d is already on your list. Open it and use \u201cYour rates\u201d instead.")
         fields["name"] = name
     if creating or "destination" in data:
-        dest = Destination.objects.filter(pk=data.get("destination") or None).first()
+        dest = Destination.objects.filter(Q(company__isnull=True) | Q(company=company),
+                                          pk=data.get("destination") or None).first()
         if dest is None:
             errors.append("Destination: pick where the lodge is.")
         fields["destination"] = dest

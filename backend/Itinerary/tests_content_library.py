@@ -129,3 +129,51 @@ class ContentLibraryTests(PdfCacheTestBase):
         self.api.delete(self.item("DESTINATION", self.dest.id))
         self.assertFalse(CompanyContent.objects.exists())
         self.assertNotEqual(fingerprint(self.version), middle)
+
+
+class ContentLibraryCreateTests(ContentLibraryTests):
+    """Adding a destination, lodge or activity that isn't on the list ("Create a new … named …")."""
+
+    def new(self, api=None, **data):
+        return (api or self.api).post(self.base + "new/", data, format="json")
+
+    def test_new_destination_is_the_companys_own_and_hidden_from_others(self):
+        from Destinations.models import Destination
+        r = self.new(kind="DESTINATION", name="  Mzima   Springs ", destination_type="Beach")
+        self.assertEqual(r.status_code, 201, r.content)
+        dest = Destination.objects.get(id=r.json()["item_id"])
+        self.assertEqual((dest.name, dest.destination_type, dest.company), ("Mzima Springs", "Beach", self.company))
+        # same name again (any case) reuses it
+        self.assertEqual(self.new(kind="DESTINATION", name="mzima springs").json(), {"item_id": dest.id, "name": "Mzima Springs", "created": False})
+        # its content can be saved, and it shows in this company's quote-builder search
+        self.assertEqual(self.api.put(self.item("DESTINATION", dest.id), {"description": "Clear springs"}, format="json").status_code, 200)
+        self.assertEqual([d["name"] for d in self.api.get("/api/destination/live/search/destination/", {"search": "mzima"}).json()], ["Mzima Springs"])
+
+        other = Company.objects.create(name="Other Ltd")
+        outsider = CustomUserModel.objects.create_user(
+            email="out2@library.test", password="x-Strong-pass-123", full_name="Out", role="STAFF", is_active=True)
+        outsider.companies.add(other)
+        api = APIClient()
+        api.force_authenticate(outsider)
+        self.assertEqual(api.get("/api/destination/live/search/destination/", {"search": "mzima"}).json(), [])
+        self.assertEqual(api.get(f"/api/itinerary/content-library/{other.id}/search/", {"kind": "DESTINATION", "q": "mzima"}).json(), [])
+        self.assertEqual(api.get(f"/api/itinerary/content-library/{other.id}/DESTINATION/{dest.id}/").status_code, 404)
+
+    def test_parks_are_not_added_by_companies(self):
+        self.assertEqual(self.new(kind="DESTINATION", name="New Park", destination_type="Park").status_code, 400)
+        self.assertEqual(self.new(kind="DESTINATION", name="x").status_code, 400)
+
+    def test_new_lodge_needs_a_place_and_new_activity(self):
+        from Accommodation.models import Accommodation
+        from Activities.models import ActivityType
+        self.assertEqual(self.new(kind="LODGE", name="Mzima Camp").status_code, 400)
+        r = self.new(kind="LODGE", name="Mzima Camp", destination_id=self.dest.id)
+        self.assertEqual(r.status_code, 201, r.content)
+        lodge = Accommodation.objects.get(id=r.json()["item_id"])
+        self.assertEqual((lodge.company, lodge.destination), (self.company, self.dest))
+        # an existing lodge name is reused, not duplicated
+        self.assertEqual(self.new(kind="LODGE", name=self.lodge.name, destination_id=self.dest.id).json()["item_id"], self.lodge.id)
+
+        r = self.new(kind="ACTIVITY", name="Spring snorkelling")
+        self.assertEqual(r.status_code, 201, r.content)
+        self.assertEqual(ActivityType.objects.get(id=r.json()["item_id"]).company, self.company)

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import {
   Archive, ArchiveRestore, ArrowLeft, BedDouble, Check, ChevronRight, Compass, FileText, Image as ImageIcon,
-  Library, Loader2, MapPin, Plus, Search, Star, Trash2, Upload, Video, X,
+  Library, Lightbulb, Loader2, MapPin, Plus, PlusCircle, Search, Star, Trash2, Upload, Video, X,
 } from "lucide-react";
 import api from "../../Apis/api";
 
@@ -44,7 +44,17 @@ function AddDialog({ company, kind, onPick, onClose }) {
   const [q, setQ] = useState("");
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [creating, setCreating] = useState(null); // name being created (extra details step)
+  const [dtype, setDtype] = useState("City");
+  const [transfer, setTransfer] = useState(false);
+  const [destQ, setDestQ] = useState("");
+  const [dests, setDests] = useState([]);
+  const [dest, setDest] = useState(null);
+  const [saving, setSaving] = useState(false);
   const k = KINDS.find((x) => x.key === kind);
+  const name = q.trim().replace(/\s+/g, " ");
+  const exact = rows.some((r) => r.name.toLowerCase() === name.toLowerCase());
+
   useEffect(() => {
     setLoading(true);
     const t = setTimeout(() => {
@@ -53,38 +63,136 @@ function AddDialog({ company, kind, onPick, onClose }) {
     }, 250);
     return () => clearTimeout(t);
   }, [company, kind, q]);
+  useEffect(() => {
+    if (kind !== "LODGE" || !creating) return;
+    const t = setTimeout(() => {
+      api.get(`itinerary/content-library/${company}/search/`, { params: { kind: "DESTINATION", q: destQ } })
+        .then((r) => setDests(r.data || [])).catch(() => setDests([]));
+    }, 250);
+    return () => clearTimeout(t);
+  }, [company, kind, creating, destQ]);
+
+  const create = async () => {
+    setSaving(true);
+    try {
+      const r = await api.post(`itinerary/content-library/${company}/new/`, {
+        kind, name: creating, destination_type: dtype, destination_id: dest?.item_id, involve_transport: transfer,
+      });
+      toast.success(r.data.created ? `${r.data.name} added. Now add your content.` : `${r.data.name} is already on the list.`);
+      onPick(r.data.item_id);
+    } catch (e) {
+      toast.error(err(e, "Couldn't add it."));
+    } finally {
+      setSaving(false);
+    }
+  };
+  const field = "w-full rounded-lg border border-[#C9CFB6] bg-white px-3 py-2.5 text-sm text-[#25291E] placeholder:text-[#9A9F8C] outline-none focus:border-[#50583A]";
+  const choice = (on) => `flex-1 rounded-lg border px-3 py-2.5 text-left text-sm ${on ? "border-[#50583A] bg-[#E5EBCF] font-semibold text-[#25291E]" : "border-[#C9CFB6] text-[#3A3F31] hover:bg-[#F4F6EC]"}`;
+
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-4 pt-[10vh]" onClick={onClose}>
       <div className="w-full max-w-lg overflow-hidden rounded-xl bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-[#DDE2CC] px-5 py-4">
-          <h2 className="text-base font-bold text-[#25291E]">Add content for a {k.one}</h2>
+          <h2 className="text-base font-bold text-[#25291E]">Choose a {k.one} before adding your content</h2>
           <button onClick={onClose} className="rounded p-1 text-[#5E6352] hover:bg-[#F4F6EC]"><X className="h-5 w-5" /></button>
         </div>
-        <div className="p-5">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9A9F8C]" />
-            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${k.label.toLowerCase()}…`}
-              className="w-full rounded-lg border border-[#C9CFB6] py-2.5 pl-9 pr-3 text-sm bg-white text-[#25291E] placeholder:text-[#9A9F8C] outline-none focus:border-[#50583A]" />
+        {!creating ? (
+          <div className="p-5">
+            <p className="mb-3 flex gap-2 text-xs italic text-[#5E6352]">
+              <Lightbulb className="h-4 w-4 shrink-0 text-[#50583A]" />
+              Pick a {k.one} or add a new one. Then you can upload photos and a video and write your own text.
+            </p>
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9A9F8C]" />
+              <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search or add a ${k.one}…`}
+                className={`${field} pl-9`} />
+            </div>
+            <ul className="mt-3 max-h-80 overflow-y-auto">
+              {name.length >= 2 && !exact && !loading && (
+                <li className="mb-2">
+                  <button onClick={() => setCreating(name)}
+                    className="flex w-full items-center gap-3 rounded-lg border border-[#50583A]/40 bg-[#F4F6EC] px-3 py-3 text-left hover:bg-[#E5EBCF]">
+                    <PlusCircle className="h-6 w-6 shrink-0 text-[#50583A]" />
+                    <span>
+                      <span className="block text-sm text-[#3A3F31]">Create a new {k.one} named:</span>
+                      <span className="block font-bold text-[#50583A]">{name}</span>
+                    </span>
+                  </button>
+                </li>
+              )}
+              {loading && <li className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-[#50583A]" /></li>}
+              {!loading && rows.length === 0 && name.length < 2 && <li className="py-6 text-center text-sm text-[#5E6352]">Type a name to search.</li>}
+              {!loading && rows.map((r) => (
+                <li key={r.item_id}>
+                  <button onClick={() => onPick(r.item_id)}
+                    className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-[#F4F6EC]">
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold text-[#25291E]">{r.name}</span>
+                      {r.subtitle && <span className="block truncate text-xs text-[#5E6352]">{r.subtitle}</span>}
+                    </span>
+                    {r.has_content
+                      ? <span className="shrink-0 rounded bg-[#E5EBCF] px-2 py-0.5 text-xs font-semibold text-[#50583A]">Has content</span>
+                      : <ChevronRight className="h-4 w-4 shrink-0 text-[#9A9F8C]" />}
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="mt-3 max-h-80 overflow-y-auto">
-            {loading && <li className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-[#50583A]" /></li>}
-            {!loading && rows.length === 0 && <li className="py-6 text-center text-sm text-[#5E6352]">Nothing found.</li>}
-            {!loading && rows.map((r) => (
-              <li key={r.item_id}>
-                <button onClick={() => onPick(r.item_id)}
-                  className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-[#F4F6EC]">
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-semibold text-[#25291E]">{r.name}</span>
-                    {r.subtitle && <span className="block truncate text-xs text-[#5E6352]">{r.subtitle}</span>}
-                  </span>
-                  {r.has_content
-                    ? <span className="shrink-0 rounded bg-[#E5EBCF] px-2 py-0.5 text-xs font-semibold text-[#50583A]">Has content</span>
-                    : <ChevronRight className="h-4 w-4 shrink-0 text-[#9A9F8C]" />}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
+        ) : (
+          <div className="space-y-4 p-5">
+            <p className="text-sm text-[#3A3F31]">New {k.one}: <b className="text-[#25291E]">{creating}</b></p>
+            {kind === "DESTINATION" && (
+              <div>
+                <p className="mb-2 text-sm font-semibold text-[#25291E]">What kind of place is it?</p>
+                <div className="flex gap-2">
+                  <button onClick={() => setDtype("City")} className={choice(dtype === "City")}>Town, village or area</button>
+                  <button onClick={() => setDtype("Beach")} className={choice(dtype === "Beach")}>Beach or island</button>
+                </div>
+                <p className="mt-2 text-xs text-[#5E6352]">
+                  National parks and mountains have entry fees that SafariGen keeps up to date. If one is missing, ask SafariGen to add it.
+                </p>
+              </div>
+            )}
+            {kind === "LODGE" && (
+              <div>
+                <p className="mb-2 text-sm font-semibold text-[#25291E]">Where is it?</p>
+                {dest ? (
+                  <div className="flex items-center justify-between rounded-lg border border-[#50583A] bg-[#F4F6EC] px-3 py-2.5 text-sm">
+                    <span className="font-semibold text-[#25291E]">{dest.name}</span>
+                    <button onClick={() => setDest(null)} className="text-xs font-semibold text-[#50583A] hover:underline">Change</button>
+                  </div>
+                ) : (
+                  <>
+                    <input value={destQ} onChange={(e) => setDestQ(e.target.value)} placeholder="Search a destination…" className={field} />
+                    <ul className="mt-2 max-h-48 overflow-y-auto">
+                      {dests.map((d) => (
+                        <li key={d.item_id}>
+                          <button onClick={() => setDest(d)} className="w-full rounded px-3 py-2 text-left text-sm hover:bg-[#F4F6EC]">
+                            {d.name} <span className="text-xs text-[#5E6352]">{d.subtitle}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                <p className="mt-2 text-xs text-[#5E6352]">It's saved as one of your company's lodges. Add its rates in Accommodations → Company lodges before using it in a quote.</p>
+              </div>
+            )}
+            {kind === "ACTIVITY" && (
+              <label className="flex items-center gap-2 text-sm text-[#3A3F31]">
+                <input type="checkbox" checked={transfer} onChange={(e) => setTransfer(e.target.checked)} className="h-4 w-4 accent-[#50583A]" />
+                It's a transfer (from one place to another)
+              </label>
+            )}
+            <div className="flex gap-2 pt-1">
+              <button onClick={create} disabled={saving || (kind === "LODGE" && !dest)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#50583A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#434A30] disabled:opacity-50">
+                {saving && <Loader2 className="h-4 w-4 animate-spin" />} Next: add content
+              </button>
+              <button onClick={() => setCreating(null)} className="rounded-full px-4 py-2 text-sm font-semibold text-[#5E6352] hover:bg-[#F4F6EC]">Back</button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
