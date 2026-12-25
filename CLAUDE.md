@@ -484,6 +484,18 @@ serves `/static/` and `/media/` directly. On the server's environment (or its
   `EMAIL_USE_SSL=True`, `EMAIL_HOST_USER=<mailbox>@safarigen.io`, `EMAIL_HOST_PASSWORD`. A personal Gmail account
   sending in a company's name lands in spam.
 
+Error alerts and backups (server settings in `backend/.env`, never in the code):
+- `ERROR_ALERT_EMAILS`: who gets an email when the site crashes (error 500) with the full error
+  (`backend/error_alerts.py`, `LOGGING` in settings; the same error at most once per `ERROR_ALERT_QUIET_MINUTES`, 15,
+  the next email says how many were held back). Errors also go to `journalctl -u safarigen`.
+  Check it with `manage.py send_test_alert`.
+- Nightly backup: cron `/etc/cron.d/safarigen-backup` runs `manage.py backup_database` at 23:30 UTC (02:30 in
+  Tanzania): a checked, compressed copy in `BACKUP_DIR` (`/root/safarigen-backups/nightly`, 14 days kept), emailed to
+  `BACKUP_EMAIL`. A failed backup emails `ERROR_ALERT_EMAILS`. Log: `/var/log/safarigen-backup.log`.
+- The owner's Mac pulls those copies and all of `media/` every morning (`~/SafariGen-backups/pull-backups.sh`, launchd
+  `io.safarigen.pull-backups`, runs on wake if the Mac was off; database copies kept 90 days there; a macOS
+  notification when it fails). Manual backups before migrations stay in `/root/safarigen-backups/<date>-before-…`.
+
 `Itinerary/tests.py` pins down today's pricing results, including the known-bad
 fallbacks (marked `CURRENT BEHAVIOUR`). When pricing changes on purpose, update
 the affected test in the same change and say why. Tests mock the Mapbox call.
