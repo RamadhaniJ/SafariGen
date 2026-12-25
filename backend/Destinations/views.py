@@ -2,7 +2,7 @@ from django.shortcuts import render
 from Destinations.Serializer import DestinationListSerializer
 from Users.view_auth import IsStaffOrManager, IsManager, IsStaff
 from Users.authentication import CustomJwtCookiesAuth
-from Destinations.models import Destination
+from Destinations.models import Destination, visible_destinations
 from rest_framework.views import APIView
  
  
@@ -26,7 +26,7 @@ class ListDestinationTosearchView(APIView):
         if search_query:
             base_query = Q(name__icontains = search_query) | Q(location__icontains= search_query)
 
-            destination = Destination.objects.filter(
+            destination = visible_destinations(Destination.objects, request.user).filter(
                base_query
             ).annotate(
                 relevance = Case(

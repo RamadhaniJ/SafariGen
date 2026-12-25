@@ -43,11 +43,24 @@ class Destination(models.Model):
                   "18 = Tanzania VAT. Set 0 if the fees below already include VAT.",
     )
 
+    # Empty = SafariGen's shared list. Set = added by that company in its Content Library
+    # (Itinerary/content_library.py, "Create a new destination …"): only that company sees it and can use it.
+    # Companies add towns/areas and beaches only (no park fees), so their quotes still price correctly.
+    company = models.ForeignKey("Users.Company", on_delete=models.CASCADE, null=True, blank=True,
+                                related_name="own_destinations", help_text="Empty = shared with every company.")
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self): 
         return self.name
+
+
+def visible_destinations(queryset, user):
+    """SafariGen's shared destinations plus the ones the user's companies added."""
+    from django.db.models import Q
+    from Accommodation.favourites import companies_of
+    return queryset.filter(Q(company__isnull=True) | Q(company__in=companies_of(user)))
 
 
 

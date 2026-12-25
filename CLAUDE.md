@@ -244,6 +244,10 @@ Other things noticed while reading (not yet fixed):
   Guest page: `VideoEmbed` / `ActivityExtra` in `Layouts/shared.jsx`; PDF: "Watch the video" links and activity notes
   (`VideoLinks`, `ActivityNote` in `common.jsx`). Guest data adds `destination_video`, `accommodation_video`, and
   `library` on activities. APIs `itinerary/content-library/[<company>/[search/ | <kind>/<id>/[photos/]]]`.
+  "Add new content" also creates what isn't on the list ("Create a new … named …", `POST …/<company>/new/`; same name =
+  reused): a destination (`Destination.company`, only town/area or beach, no park fees; seen and usable only by that
+  company, `visible_destinations()` in the quote builder's search), a company lodge (rates added in Company lodges before
+  quoting) or a custom activity.
 - Logging out doesn't clear the sign-in cookies (`delete_cookie` without
   `samesite="None"`/`secure`), so a stale session keeps showing "Session Ended".
 - Rendering a PDF is slow and uneven (17–108 s locally, 8–9 MB files), mostly

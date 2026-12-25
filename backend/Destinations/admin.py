@@ -93,8 +93,12 @@ class DestinationImageInline(TabularInline):
 
 @admin.register(Destination)
 class AdminDestination(ModelAdmin):
-    list_display = ["name", "type_label", "location", "on_map", "fees_count", "bulk_upload_link"]
-    list_filter = ["destination_type"]
+    list_display = ["name", "type_label", "location", "made_by", "on_map", "fees_count", "bulk_upload_link"]
+    list_filter = ["destination_type", ("company", admin.EmptyFieldListFilter)]
+
+    @display(description="Made by")
+    def made_by(self, obj):
+        return obj.company.name if obj.company_id else "SafariGen"
     search_fields = ["name", "location"]
     inlines = [DestinationSeasonInline, DestinationFeeInline, DestinationDescriptionInline, DestinationImageInline]
     fieldsets = [
