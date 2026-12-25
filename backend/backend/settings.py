@@ -239,6 +239,42 @@ DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL") or (
     f"SafariGen <{os.getenv('EMAIL_HOST_USER')}>" if os.getenv("EMAIL_HOST_USER") else "SafariGen <jamessmollel6@gmail.com>"
 )
 
+# ── Error alerts ─────────────────────────────────────────────────────────────
+# When the site crashes (error 500), these addresses get an email with the full error
+# (backend/error_alerts.py; the same error at most once every ERROR_ALERT_QUIET_MINUTES).
+# Comma-separated, set on the server only, e.g. ERROR_ALERT_EMAILS=owner@example.com
+ADMINS = [a.strip() for a in os.getenv("ERROR_ALERT_EMAILS", "").split(",") if a.strip()]
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+EMAIL_SUBJECT_PREFIX = "[SafariGen] "
+ERROR_ALERT_QUIET_MINUTES = float(os.getenv("ERROR_ALERT_QUIET_MINUTES") or 15)
+ERROR_ALERT_STATE_DIR = os.getenv("ERROR_ALERT_STATE_DIR", "")
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        # Full errors also go to the server log (journalctl -u safarigen).
+        "console": {"class": "logging.StreamHandler", "level": "WARNING"},
+        "alert_email": {
+            "class": "backend.error_alerts.ThrottledAdminEmailHandler",
+            "level": "ERROR",
+            "filters": ["require_debug_false"],
+        },
+    },
+    "filters": {"require_debug_false": {"()": "django.utils.log.RequireDebugFalse"}},
+    "loggers": {
+        "django.request": {"handlers": ["console", "alert_email"], "level": "ERROR", "propagate": False},
+        "django": {"handlers": ["console"], "level": "WARNING"},
+    },
+}
+
+# ── Nightly backups ──────────────────────────────────────────────────────────
+# manage.py backup_database (cron on the server) saves BACKUP_DIR/db-<date>.sqlite3.gz, keeps
+# BACKUP_KEEP_DAYS days and emails it to BACKUP_EMAIL (comma-separated; empty = no email).
+BACKUP_DIR = os.getenv("BACKUP_DIR") or str(BASE_DIR / "backups")
+BACKUP_KEEP_DAYS = int(os.getenv("BACKUP_KEEP_DAYS") or 14)
+BACKUP_EMAIL = os.getenv("BACKUP_EMAIL", "")
+
 # ⚠️ NIMEONDOA HIYO SPACE MWANZO (" http..." -> "http...")
 # FRONTEND_URL = "http://localhost:5173" 
 FRONTEND_URL = "https://app.safarigen.io" 

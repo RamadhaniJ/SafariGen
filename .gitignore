@@ -28,3 +28,7 @@ backend/pdf_cache/
 
 # collectstatic output
 backend/staticfiles/
+
+# Nightly database backups and error-alert counters (made on the server)
+backend/backups/
+backend/error_alert_state/
