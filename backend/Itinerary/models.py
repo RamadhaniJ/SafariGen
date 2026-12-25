@@ -591,3 +591,39 @@ class CompanyContent(models.Model):
 
     def __str__(self):
         return f"{self.company} · {self.get_kind_display()} · {self.item}"
+
+
+class TermsDocument(models.Model):
+    """A company's terms & conditions document (manager menu → Terms & conditions,
+    Itinerary/terms_documents.py): a PDF, a text, or a link to its website.
+
+    `always_add` = on every quote of the company. Others can be ticked for one quote in
+    Preview & Edit (`content_edits["terms_docs"]`). Guests see them in Price details and on
+    the PDF's "Terms & conditions" page (text printed, PDF and link as links).
+    """
+    KIND_CHOICES = [("PDF", "PDF"), ("TEXT", "Text"), ("URL", "Link")]
+    CATEGORY_CHOICES = [
+        ("BOOKING", "Booking conditions"), ("CANCELLATION", "Cancellation & refunds"),
+        ("PAYMENT", "Payment"), ("TRAVEL", "Travel, health & visas"), ("INSURANCE", "Insurance"),
+        ("PARK", "Park & activity rules"), ("OTHER", "Other"),
+    ]
+
+    company = models.ForeignKey("Users.Company", on_delete=models.CASCADE, related_name="terms_documents")
+    title = models.CharField(max_length=200)
+    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default="BOOKING")
+    kind = models.CharField(max_length=4, choices=KIND_CHOICES)
+    file = models.FileField(upload_to="TermsDocuments", blank=True)
+    text = models.TextField(blank=True)
+    url = models.URLField(max_length=500, blank=True)
+    always_add = models.BooleanField("Always add to quotes", default=False)
+    created_by = models.ForeignKey(CustomUserModel, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "terms & conditions document"
+        verbose_name_plural = "terms & conditions documents"
+
+    def __str__(self):
+        return f"{self.company} · {self.title}"

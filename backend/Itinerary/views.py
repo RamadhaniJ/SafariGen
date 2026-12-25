@@ -378,7 +378,17 @@ class QuoteContentEditView(APIView):
                    if k in ("included", "excluded")},
                 "edit": content_edits.terms_edit(version),
             },
+            # T&C documents: always-add ones are on every quote; others can be ticked for this one
+            "terms_documents": self._terms_documents(request, version),
         }
+
+    def _terms_documents(self, request, version):
+        from Itinerary.models import TermsDocument
+        from Itinerary.terms_documents import doc_json, picked_ids
+        company = version.client_request.client_requested.company
+        picked = set(picked_ids(version))
+        docs = TermsDocument.objects.filter(company=company).order_by("-always_add", "title") if company else []
+        return [doc_json(d, request, picked=d.always_add or d.id in picked) for d in docs]
 
     def get(self, request, version_id):
         version = self._version(request, version_id)

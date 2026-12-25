@@ -178,7 +178,39 @@ function Payment({ terms }) {
           )}
         </section>
       ))}
+      <TermsDocuments docs={terms.documents} />
     </div>
+  );
+}
+
+// The company's terms & conditions documents (Itinerary/terms_documents.py): text opens here, PDF/link in a new tab.
+function TermsDocuments({ docs }) {
+  const [open, setOpen] = useState(null);
+  if (!docs?.length) return null;
+  return (
+    <section className="space-y-2 border-t border-stone-200 pt-5">
+      <h5 className="font-semibold text-stone-900">Terms &amp; conditions</h5>
+      <ul className="space-y-2">
+        {docs.map((d, i) => (
+          <li key={`${d.title}-${i}`} className="rounded-xl bg-stone-50">
+            {d.kind === "TEXT" ? (
+              <>
+                <button onClick={() => setOpen(open === i ? null : i)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left">
+                  <span><span className="block font-semibold text-stone-900">{d.title}</span><span className="text-xs text-stone-500">{d.category}</span></span>
+                  <span className="text-xs font-semibold text-brand">{open === i ? "Hide" : "Read"}</span>
+                </button>
+                {open === i && <p className="max-h-80 overflow-y-auto whitespace-pre-line px-4 pb-4 text-[13px] leading-relaxed">{d.text}</p>}
+              </>
+            ) : (
+              <a href={d.link} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between gap-3 px-4 py-3">
+                <span><span className="block font-semibold text-stone-900">{d.title}</span><span className="text-xs text-stone-500">{d.category}</span></span>
+                <span className="shrink-0 text-xs font-semibold text-brand">{d.kind === "PDF" ? "Open PDF ↗" : "Open ↗"}</span>
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

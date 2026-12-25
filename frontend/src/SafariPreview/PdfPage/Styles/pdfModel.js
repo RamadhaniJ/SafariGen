@@ -259,6 +259,8 @@ export function buildPdfModel(safariData) {
     included: it.quote_terms?.included?.length ? it.quote_terms.included : INCLUDED,
     excluded: it.quote_terms?.excluded?.length ? it.quote_terms.excluded : EXCLUDED,
     terms: it.quote_terms?.terms?.length ? it.quote_terms.terms : TERMS,
+    // The company's T&C documents (Itinerary/terms_documents.py): text printed, PDF/link as a link
+    documents: it.quote_terms?.documents || [],
     contacts,
     socials,
     // Photographers to name for free photos (Destination.featured_img_credit)

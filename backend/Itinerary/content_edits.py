@@ -239,6 +239,11 @@ def clean_edits(version, payload):
     terms = {k: _clean_lines(terms_in.get(k), f"terms.{k}") for k in TERMS_KEYS}
 
     out = {}
+    # T&C documents ticked for this quote (Itinerary/terms_documents.py); not sent = keep the current ticks
+    from Itinerary.terms_documents import clean_picked, picked_ids
+    docs = clean_picked(version, payload["terms_docs"]) if "terms_docs" in payload else picked_ids(version)
+    if docs:
+        out["terms_docs"] = docs
     if any(terms.values()):
         out["terms"] = terms
     if cover["intro"] or cover["photo"]:

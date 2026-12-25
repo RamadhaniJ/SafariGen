@@ -4,7 +4,7 @@ from django.utils.html import format_html
 from unfold.admin import ModelAdmin, TabularInline
 from unfold.decorators import action, display
 
-from Itinerary.models import (CompanyContent, 
+from Itinerary.models import (CompanyContent, TermsDocument, 
     MainDayByDayItinerary,
     SelectedDayRoom,
     ItineraryPricingSnapshot,
@@ -183,6 +183,15 @@ class CompanyPhotoAdmin(ModelAdmin):
     @display(description="For")
     def place(self, obj):
         return obj.destination or obj.accommodation or obj.activity_type or "Cover"
+
+
+@admin.register(TermsDocument)
+class TermsDocumentAdmin(ModelAdmin):
+    """Companies' T&C documents (manager menu → Terms & conditions in the app)."""
+    list_display = ["title", "company", "category", "kind", "always_add", "created_by", "created_at"]
+    list_filter = ["kind", "category", "always_add", "company"]
+    search_fields = ["title", "text", "company__name"]
+    readonly_fields = ["created_at", "updated_at"]
 
 
 @admin.register(CompanyContent)

@@ -909,7 +909,7 @@ class MainItineraryPreviewSerializer(serializers.Serializer):
 
     def get_quote_terms(self, obj):
         from Itinerary.quote_terms import build_quote_terms
-        return build_quote_terms(obj)
+        return build_quote_terms(obj, request_ctx=self.context.get("request"))
 
     # Photographers to name (free photos, e.g. CC BY-SA): one line per destination of the quote
     # whose main photo has a credit. Shown at the end of the guest page and the PDF.

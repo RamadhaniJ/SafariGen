@@ -160,6 +160,44 @@ export function fitSheets(root = document) {
 }
 
 /* Small "Photo credits" line for the back cover (free photos that must name the photographer). */
+/**
+ * The company's terms & conditions documents, on their own page(s) before the back cover. Text is printed in
+ * full (it flows onto more pages if long); PDFs and website links are listed as clickable links. Each style
+ * passes its own heading and colours. Hidden when the quote has none.
+ */
+export function TermsDocsPage({ m, heading, titleStyle, textStyle, linkColor, className = "" }) {
+  const docs = m.documents || [];
+  if (!docs.length) return null;
+  const links = docs.filter((d) => d.kind !== "TEXT" && d.link);
+  const texts = docs.filter((d) => d.kind === "TEXT" && d.text);
+  return (
+    <section className={`sheet ${className}`}>
+      <div className="pad">
+        {heading}
+        {links.length > 0 && (
+          <div className="keep mb-8 space-y-2">
+            {links.map((d, i) => (
+              <p key={`l-${i}`} className="text-[11px]" style={textStyle}>
+                <span className="font-semibold" style={titleStyle}>{d.title}</span>
+                <span style={{ opacity: 0.7 }}> · {d.category} · </span>
+                <a href={d.link} style={{ color: linkColor, textDecoration: "underline", wordBreak: "break-all" }}>
+                  {d.kind === "PDF" ? "Open the PDF" : d.link}
+                </a>
+              </p>
+            ))}
+          </div>
+        )}
+        {texts.map((d, i) => (
+          <div key={`t-${i}`} className="mb-7">
+            <p className="keep mb-2 text-[14px] font-semibold" style={titleStyle}>{d.title}</p>
+            <div className="cols-2 whitespace-pre-line text-[9.5px] leading-[1.6]" style={textStyle}>{d.text}</div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /** Content Library videos of a day as links (a PDF can't play video). Hidden when there are none. */
 export function VideoLinks({ videos, className = "", style, linkStyle }) {
   if (!videos?.length) return null;
