@@ -498,12 +498,15 @@ class CompanyPhoto(models.Model):
     (`destination`) or of the lodge (`accommodation`) in the company's quotes.
     SafariGen's own library (destination / lodge / cover photos) is not changed.
     """
-    KIND_CHOICES = [("COVER", "Cover photo"), ("DESTINATION", "Destination photo"), ("LODGE", "Lodge photo")]
+    KIND_CHOICES = [("COVER", "Cover photo"), ("DESTINATION", "Destination photo"), ("LODGE", "Lodge photo"),
+                    ("ACTIVITY", "Activity photo")]
 
     company = models.ForeignKey("Users.Company", on_delete=models.CASCADE, related_name="photos")
     kind = models.CharField(max_length=12, choices=KIND_CHOICES)
     destination = models.ForeignKey(Destination, null=True, blank=True, on_delete=models.CASCADE, related_name="company_photos")
     accommodation = models.ForeignKey(Accommodation, null=True, blank=True, on_delete=models.CASCADE, related_name="company_photos")
+    activity_type = models.ForeignKey("Activities.ActivityType", null=True, blank=True, on_delete=models.CASCADE,
+                                      related_name="company_photos")
     image = models.ImageField(upload_to="CompanyPhotos")
     description = models.CharField(max_length=200, blank=True)
     uploaded_by = models.ForeignKey(CustomUserModel, null=True, blank=True, on_delete=models.SET_NULL, related_name="uploaded_photos")
@@ -515,7 +518,7 @@ class CompanyPhoto(models.Model):
         verbose_name_plural = "company photos"
 
     def __str__(self):
-        place = self.destination or self.accommodation or "cover"
+        place = self.destination or self.accommodation or self.activity_type or "cover"
         return f"{self.company} · {place} · {self.description or self.image.name}"
 
 
@@ -542,3 +545,49 @@ class AlternativeRoom(models.Model):
     alternative = models.ForeignKey(AlternativeAccommodation, on_delete=models.CASCADE, related_name="rooms")
     room_type = models.ForeignKey(AccommodationRoomType, on_delete=models.CASCADE, related_name="alternative_rooms")
     quantity = models.PositiveIntegerField(default=1)
+
+
+class CompanyContent(models.Model):
+    """A company's own content for a destination, a lodge or an activity (Content Library,
+    Itinerary/content_library.py): its description, photos (its own `CompanyPhoto`s, in order,
+    the first is the main one), a cover photo (destinations) and a video link.
+
+    Used automatically in every quote of that company instead of SafariGen's text and photos
+    (a change made to one quote in Preview & Edit still wins). Archived = kept but not used.
+    """
+    KIND_CHOICES = [("DESTINATION", "Destination"), ("LODGE", "Lodge"), ("ACTIVITY", "Activity")]
+
+    company = models.ForeignKey("Users.Company", on_delete=models.CASCADE, related_name="content_library")
+    kind = models.CharField(max_length=12, choices=KIND_CHOICES)
+    destination = models.ForeignKey(Destination, null=True, blank=True, on_delete=models.CASCADE, related_name="company_content")
+    accommodation = models.ForeignKey(Accommodation, null=True, blank=True, on_delete=models.CASCADE, related_name="company_content")
+    activity_type = models.ForeignKey("Activities.ActivityType", null=True, blank=True, on_delete=models.CASCADE,
+                                      related_name="company_content")
+    description = models.TextField(blank=True)
+    photos = models.JSONField(default=list, blank=True, help_text="CompanyPhoto ids in order; the first is the main photo.")
+    cover_photo = models.ForeignKey(CompanyPhoto, null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+                                    help_text="Destinations: the quote's cover photo when the quote has none chosen.")
+    video_url = models.URLField(blank=True, help_text="YouTube or Vimeo link, played on the guest web page.")
+    archived = models.BooleanField(default=False)
+    updated_by = models.ForeignKey(CustomUserModel, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "company content"
+        verbose_name_plural = "company content library"
+        constraints = [
+            models.UniqueConstraint(fields=["company", "destination"], condition=models.Q(kind="DESTINATION"),
+                                    name="unique_company_destination_content"),
+            models.UniqueConstraint(fields=["company", "accommodation"], condition=models.Q(kind="LODGE"),
+                                    name="unique_company_lodge_content"),
+            models.UniqueConstraint(fields=["company", "activity_type"], condition=models.Q(kind="ACTIVITY"),
+                                    name="unique_company_activity_content"),
+        ]
+
+    @property
+    def item(self):
+        return self.destination or self.accommodation or self.activity_type
+
+    def __str__(self):
+        return f"{self.company} · {self.get_kind_display()} · {self.item}"

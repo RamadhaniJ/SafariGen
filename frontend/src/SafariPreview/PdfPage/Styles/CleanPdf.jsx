@@ -4,7 +4,7 @@
 // columns (Morning / Afternoon / …) under a full-bleed photo with a colour day tile.
 import { Plus, Minus } from "lucide-react";
 import { usd } from "./pdfModel";
-import { BRAND, BRAND_DARK, Logo, Photo, RouteMap, letterSize, webHost, PhotoCredits } from "./common";
+import { BRAND, BRAND_DARK, Logo, Photo, RouteMap, letterSize, webHost, PhotoCredits, VideoLinks, ActivityNote } from "./common";
 import { money } from "../../DigitalPage/Cinematic/cinematic";
 import { prettyTag } from "../../DigitalPage/Layouts/shared";
 
@@ -284,7 +284,7 @@ function MapAndPlan({ m, no }) {
 }
 
 function Day({ item, heading }) {
-  const { day, parts, short, nights, moments, lodgeText } = item;
+  const { day, parts, short, nights, moments, lodgeText, videos } = item;
   const cols = Math.min(4, Math.max(1, moments.length));
   return (
     <article className="sheet" data-fit="day">
@@ -308,7 +308,7 @@ function Day({ item, heading }) {
                 <Label color={BRAND}>{g.label}</Label>
                 {g.items.map((a) => (
                   <p key={a.id} className="mt-1.5 text-[10.5px] leading-snug" style={{ color: K.text }}>
-                    <span className="font-semibold" style={{ color: K.ink }}>{a.name}</span>{a.place ? <span className="block text-[9.5px]" style={{ color: K.muted }}>{a.place}</span> : null}
+                    <span className="font-semibold" style={{ color: K.ink }}>{a.name}</span>{a.place ? <span className="block text-[9.5px]" style={{ color: K.muted }}>{a.place}</span> : null}<ActivityNote note={a.note} style={{ color: K.muted }} />
                   </p>
                 ))}
               </div>
@@ -318,6 +318,7 @@ function Day({ item, heading }) {
         <div className="cols-2 mt-7 text-[11px] leading-[1.7]" style={{ color: K.text }}>
           {parts.story.map((p, i) => <p key={i} className="mb-3">{p}</p>)}
         </div>
+        <VideoLinks videos={videos} className="mt-2 font-semibold" style={{ color: BRAND_DARK }} />
         {parts.acc && (
           <div className="keep mt-6 grid grid-cols-[40mm_1fr] gap-5 border-t-2 pt-5" style={{ borderColor: K.ink }}>
             <div className="h-[40mm]"><Photo src={parts.lodgePhotos[0]} /></div>

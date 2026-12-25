@@ -4,7 +4,7 @@ import {
   MapPin, Plus, BedDouble, Utensils, CalendarDays, ArrowRight,
 } from "lucide-react";
 import { C, serif, reveal, dayId, dayRangeLabel, nightsLabel, splitMeals, firstPhoto, money, activityOffset } from "./cinematic";
-import { activityRows, dayParts, AlternativeStays } from "../Layouts/shared";
+import { activityRows, dayParts, AlternativeStays, VideoEmbed, ActivityExtra } from "../Layouts/shared";
 
 const PER_LABEL = { "Per Personal": "per person", "Per Group": "per group", "Per Vehicle": "per vehicle" };
 
@@ -72,6 +72,10 @@ export default function DaySection({ day, index, total }) {
                 {story.map((p, i) => <p key={i}>{p}</p>)}
               </div>
             </Card>
+          )}
+
+          {day.destination_video && (
+            <motion.div {...reveal(0.05, 24)}><VideoEmbed url={day.destination_video} title={day.destination_info?.name} /></motion.div>
           )}
 
           {gallery.length > 0 && (
@@ -205,6 +209,7 @@ function ActivityRow({ row, i, optional }) {
             {money(a.optional_activity_price)} {PER_LABEL[a.price_per] || ""}
           </span>
         )}
+        <ActivityExtra a={a} light={!optional} />
       </span>
     </motion.li>
   );
@@ -253,6 +258,7 @@ function StayCard({ day }) {
         {day.accommodation_description && (
           <p className="mt-4 text-[15px] leading-relaxed" style={{ color: "rgb(var(--fg-strong-rgb) / 0.82)" }}>{day.accommodation_description}</p>
         )}
+        <VideoEmbed url={day.accommodation_video} title={acc.name} className="mt-5" />
         {photos.length > 1 && (
           <div className="mt-5 grid grid-cols-3 gap-2">
             {photos.slice(1, 4).map((src) => (

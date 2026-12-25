@@ -160,6 +160,26 @@ export function fitSheets(root = document) {
 }
 
 /* Small "Photo credits" line for the back cover (free photos that must name the photographer). */
+/** Content Library videos of a day as links (a PDF can't play video). Hidden when there are none. */
+export function VideoLinks({ videos, className = "", style, linkStyle }) {
+  if (!videos?.length) return null;
+  return (
+    <p className={`keep text-[10px] leading-snug ${className}`} style={style}>
+      {videos.map((v, i) => (
+        <span key={v.url}>
+          {i > 0 && "  ·  "}▶ <a href={v.url} style={{ textDecoration: "underline", ...linkStyle }}>Watch the video of {v.label}</a>
+        </span>
+      ))}
+    </p>
+  );
+}
+
+/** The company's own short text under an activity (Content Library), clamped to two lines. */
+export function ActivityNote({ note, style }) {
+  if (!note) return null;
+  return <span className="mt-0.5 block line-clamp-2 text-[9px] leading-snug" style={style}>{note}</span>;
+}
+
 export function PhotoCredits({ m, className = "", style }) {
   if (!m.photoCredits?.length) return null;
   return (

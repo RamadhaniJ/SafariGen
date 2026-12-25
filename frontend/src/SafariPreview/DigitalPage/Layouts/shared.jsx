@@ -121,8 +121,52 @@ export function ActivityLine({ a, text, place, optional, heading, when }) {
             {money(a.optional_activity_price)} {PER_LABEL[a.price_per] || ""}
           </span>
         )}
+        <ActivityExtra a={a} />
       </span>
     </li>
+  );
+}
+
+/** A YouTube / Vimeo link (Content Library) as an embeddable player address, else null. */
+export function videoEmbedUrl(url) {
+  if (!url) return null;
+  let m = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/i);
+  if (m) return `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0`;
+  m = url.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
+  if (m) return `https://player.vimeo.com/video/${m[1]}`;
+  return null;
+}
+
+/** The company's video for a destination or lodge (Content Library). Hidden when there's none. */
+export function VideoEmbed({ url, title, className = "" }) {
+  const src = videoEmbedUrl(url);
+  if (!src) return null;
+  return (
+    <div className={`overflow-hidden rounded-md bg-black shadow-lg ${className}`}>
+      <iframe src={src} title={title || "Video"} loading="lazy" className="aspect-video w-full"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+        allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+    </div>
+  );
+}
+
+/** The company's own text, photo and video for an activity (Content Library), under the activity's name. */
+export function ActivityExtra({ a, light = false }) {
+  const lib = a?.library;
+  if (!lib || !(lib.description || lib.photo || lib.video)) return null;
+  const video = videoEmbedUrl(lib.video);
+  return (
+    <span className="mt-2 flex gap-3">
+      {lib.photo && <img src={lib.photo} alt="" loading="lazy" className="h-16 w-24 shrink-0 rounded object-cover" />}
+      <span className="min-w-0 text-[13px] leading-relaxed" style={{ opacity: light ? 0.85 : 0.8 }}>
+        {lib.description && <span className="block whitespace-pre-line">{lib.description}</span>}
+        {video && (
+          <a href={lib.video} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block font-semibold underline">
+            ▶ Watch the video
+          </a>
+        )}
+      </span>
+    </span>
   );
 }
 

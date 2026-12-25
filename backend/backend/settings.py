@@ -290,7 +290,7 @@ PDF_CACHE_DIR = os.getenv("PDF_CACHE_DIR", str(BASE_DIR / "pdf_cache"))
 PDF_CACHE_MAX_AGE_HOURS = float(os.getenv("PDF_CACHE_MAX_AGE_HOURS", "168"))  # 7 days
 # Change this (e.g. 2 -> 3) after changing the PDF design, so every saved PDF is rebuilt.
 # 2: removed hard-coded company details (phone, email, socials) from the PDF.
-PDF_CACHE_VERSION = os.getenv("PDF_CACHE_VERSION", "10")  # 10: alternative lodges, 9: guest currency, 8: discount line, 7: photo credits, 6: real quote terms (5: meals per day, 4: activities per day)
+PDF_CACHE_VERSION = os.getenv("PDF_CACHE_VERSION", "11")  # 11: content library (video links, activity texts), 10: alternative lodges, 9: guest currency, 8: discount line, 7: photo credits, 6: real quote terms (5: meals per day, 4: activities per day)
 # Pre-build PDFs in the background when a quote is saved or its preview is opened.
 PDF_PREBUILD_ENABLED = os.getenv("PDF_PREBUILD_ENABLED", "true").strip().lower() not in ("0", "false", "no", "off")
 
@@ -397,6 +397,7 @@ UNFOLD = {
                     _admin_link("Default vehicle price", "directions_car", "Configuration", "configurationdata"),
                     _admin_link("Quote cover photos", "photo_library", "Configuration", "herosectionimages"),
                     _admin_link("Company photos", "add_photo_alternate", "Itinerary", "companyphoto"),
+                    _admin_link("Company content library", "collections_bookmark", "Itinerary", "companycontent"),
                     _admin_link("Email templates", "mail", "Communication", "emailtemplate"),
                 ],
             },

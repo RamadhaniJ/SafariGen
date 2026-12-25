@@ -964,7 +964,10 @@ class MainItineraryPreviewSerializer(serializers.Serializer):
             serializer = DayByDayPreviewSerializer(day, context = self.context)
             result.append(dict(serializer.data))
 
-        # Texts and photos staff changed in Preview & Edit replace the automatic ones.
+        # The company's Content Library replaces SafariGen's texts and photos; then the changes
+        # staff made to this quote in Preview & Edit replace both.
+        from Itinerary.content_library import apply_library
+        apply_library(obj, list(all_days), result, self.context.get("request"))
         return apply_day_edits(obj, list(all_days), result, self.context.get("request"))
 
     

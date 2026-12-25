@@ -63,6 +63,7 @@ def _company_of(version):
 def day_library(day, request=None, company=None):
     """Texts and photos staff can choose from for one day (the company's own photos first)."""
     from Itinerary.company_photos import company_photos_for
+    from Itinerary.content_library import library_texts
     dest, lodge = day.destination, day.accommodation
     lib = {
         "story_options": [], "photo_options": [],
@@ -74,6 +75,9 @@ def day_library(day, request=None, company=None):
             lib["photo_options"].append(_photo(request, dest.featured_img, "Main photo"))
         lib["photo_options"] += [_photo(request, i.images) for i in dest.destination_images.all() if i.images]
         lib["story_options"] = [d.content for d in dest.destination_desc.all() if d.content]
+        own = library_texts(company, destination=dest)
+        if own:
+            lib["story_options"] = [own] + [t for t in lib["story_options"] if t != own]
     if lodge:
         lib["lodge_photo_options"] += [own_photo(request, p) for p in company_photos_for(company, "LODGE", accommodation=lodge)]
         if lodge.featured_image:
@@ -83,6 +87,9 @@ def day_library(day, request=None, company=None):
             for i in lodge.accommodation_images.all() if i.images
         ]
         lib["lodge_text_options"] = [d.description for d in lodge.accommodation_desc.all() if d.description]
+        own = library_texts(company, accommodation=lodge)
+        if own:
+            lib["lodge_text_options"] = [own] + [t for t in lib["lodge_text_options"] if t != own]
     return lib
 
 

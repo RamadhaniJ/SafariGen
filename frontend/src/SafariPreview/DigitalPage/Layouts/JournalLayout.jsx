@@ -7,7 +7,7 @@ import { motion } from "framer-motion";
 import { MapPin, BedDouble } from "lucide-react";
 import { C, serif, reveal, dayId, dayRangeLabel, nightsLabel, formatLongDate, countriesWithFlags } from "../Cinematic/cinematic";
 import RouteMap from "../Cinematic/RouteMap";
-import { Chip, CoverIntro, PhotoStack, ActivityLine, activityRows, MealsLine, LodgeSummary, dayParts, prettyTag, AlternativeStays } from "./shared";
+import { Chip, CoverIntro, PhotoStack, ActivityLine, activityRows, MealsLine, LodgeSummary, dayParts, prettyTag, AlternativeStays, VideoEmbed } from "./shared";
 
 export default function JournalLayout({ clientInfo, days, heroImage, nights }) {
   return (
@@ -130,6 +130,7 @@ function JournalDay({ day }) {
           {p.story.map((t, i) => <p key={i}>{t}</p>)}
         </div>
       )}
+      <VideoEmbed url={day.destination_video} title={p.dest.name} className="mt-6" />
 
       <PhotoStack photos={p.photos} caption={p.dest.name} className="mt-8" />
 
@@ -170,6 +171,7 @@ function JournalDay({ day }) {
           {day.accommodation_description && (
             <p className="mt-4 text-[15px] leading-relaxed" style={{ color: C.cream }}>{day.accommodation_description}</p>
           )}
+          <VideoEmbed url={day.accommodation_video} title={day.accommodation_info?.name} className="mt-5" />
           <PhotoStack photos={p.lodgePhotos} caption={p.acc.name} max={2} className="mt-6" />
           <AlternativeStays day={day} className="mt-6" />
         </div>
