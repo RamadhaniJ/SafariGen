@@ -517,7 +517,7 @@ export default function ActivitiesComponentGlobal({
                       className="w-full text-left px-3 py-2 flex items-center gap-2.5 text-xs text-[#1D4E68] hover:bg-[#E2EEF4] disabled:opacity-60">
                       <Bus className="w-4 h-4 shrink-0" /> …or as a transfer (from → to)
                     </button>
-                    <p className="px-3 py-2 text-[11px] text-[#5E6352]">Saved for your company only. Set its price on the day as usual.</p>
+                    <p className="px-3 py-2 text-[11px] text-[#5E6352]">Saved for your company only and listed in your Content library. Set its price on the day as usual.</p>
                   </>
                 )}
               </div>

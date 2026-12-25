@@ -527,7 +527,7 @@ export default function ContentLibraryPage() {
                     </button>
                   </div>
                   {tab === "without" && (
-                    <p className="mb-3 text-xs text-[#5E6352]">{k.label} in your current quotes that still use SafariGen's content.</p>
+                    <p className="mb-3 text-xs text-[#5E6352]">{k.label} your company added, and those in your current quotes, that don't have your content yet.</p>
                   )}
 
                   <div className="overflow-x-auto rounded-lg border border-[#DDE2CC]">
